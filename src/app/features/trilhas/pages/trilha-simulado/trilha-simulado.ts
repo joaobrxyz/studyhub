@@ -18,16 +18,17 @@ export class TrilhaSimulado {
 
   readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug')!;
   readonly info = buscarTrilhaInfo(this.slug);
-  gerando = false;
+  /** Slug da prova que está sendo sorteada. */
+  gerando: string | null = null;
   erro: 'limite' | 'falha' | null = null;
 
-  comecar(): void {
-    this.gerando = true;
+  comecar(prova: string): void {
+    this.gerando = prova;
     this.erro = null;
-    this.trilhaService.gerarProva(this.slug).subscribe({
+    this.trilhaService.gerarProva(this.slug, prova).subscribe({
       next: ({ id }) => this.router.navigate(['/trilhas', this.slug, 'simulado', id]),
       error: (err) => {
-        this.gerando = false;
+        this.gerando = null;
         this.erro = err.status === 429 ? 'limite' : 'falha';
       }
     });

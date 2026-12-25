@@ -9,13 +9,14 @@ import { QuestionCard } from '../../../questions/components/question-card/questi
 import Swal from 'sweetalert2';
 import { HistoricoService } from '../../../questions/services/historico-service';
 import { RegistrarTentativaDTO } from '../../../questions/services/historico-service';
+import { Cronometro } from '../../components/cronometro/cronometro';
 import { Auth } from '../../../../core/services/auth';
 import { take } from 'rxjs';
 
 @Component({
   selector: 'app-simulado-responder',
   standalone: true,
-  imports: [CommonModule, RouterModule, QuestionCard], 
+  imports: [CommonModule, RouterModule, QuestionCard, Cronometro], 
   templateUrl: './simulado-responder.html',
   styleUrls: ['./simulado-responder.css']
 })
@@ -44,7 +45,6 @@ export class SimuladoResponder implements OnInit {
   tempoFormatado: string = '00:00:00';
   cronometroVisivel: boolean = true;
   private intervalId: any;
-  cronometroRecolhido: boolean = false;
 
   // Variáveis de Resultado
   resultado = {
@@ -145,14 +145,6 @@ export class SimuladoResponder implements OnInit {
 
     this.tempoFormatado = 
       `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segs.toString().padStart(2, '0')}`;
-  }
-
-  alternarVisibilidadeCronometro() {
-    this.cronometroVisivel = !this.cronometroVisivel;
-  }
-
-  alternarRecolhimento() {
-    this.cronometroRecolhido = !this.cronometroRecolhido;
   }
 
   carregarDados(simuladoId: string) {

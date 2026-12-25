@@ -25,7 +25,7 @@
             <strong>{{ progresso }}%</strong> da trilha,
             <strong>{{ trilha.temasConcluidos }}</strong> de {{ trilha.totalTemas }} temas concluídos<ng-container
             *ngIf="trilha.respondidas > 0">,
-            <strong>{{ taxaAcerto }}%</strong> de acerto{{ info?.prova ? ' (a prova pede 50%)' : '' }}</ng-container>
+            <strong>{{ taxaAcerto }}%</strong> de acerto{{ info?.acertoMinimo ? ' (a prova pede ' + info?.acertoMinimo + '%)' : '' }}</ng-container>
           </p>
         </div>
 
@@ -46,7 +46,7 @@
         </div>
       </section>
 
-      <div class="row g-3" [ngClass]="info?.prova ? 'mb-3' : 'mb-5'">
+      <div class="row g-3" [ngClass]="info ? 'mb-3' : 'mb-5'">
         <section class="col-lg-7" *ngIf="trilha.proximos.length > 0">
           <div class="painel h-100">
             <h2 class="secao mb-3">Próximos temas</h2>
@@ -83,10 +83,10 @@
         </section>
       </div>
 
-      <a *ngIf="info?.prova as prova" class="simulado" [routerLink]="['/trilhas', slug, 'simulado']">
+      <a *ngIf="info" class="simulado" [routerLink]="['/trilhas', slug, 'simulado']">
         <span>
-          <strong class="d-block fs-5">Você passaria na {{ prova.nome }} hoje?</strong>
-          <span class="detalhe">Faça um simulado igual à prova: {{ prova.questoes }} questões em {{ prova.horas }} horas.</span>
+          <strong class="d-block fs-5">{{ info.chamadaSimulado }}</strong>
+          <span class="detalhe">Faça um simulado com tempo marcado e veja seu resultado por matéria.</span>
         </span>
         <span class="acao">Fazer simulado</span>
       </a>

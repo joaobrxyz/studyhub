@@ -1,3 +1,10 @@
+/** Formato de um simulado. As questões são sorteadas pela API, que usa o mesmo slug. */
+export interface ProvaInfo {
+  slug: string;
+  titulo: string;
+  detalhe: string;
+}
+
 export interface TrilhaInfo {
   slug: string;
   area: string;
@@ -9,8 +16,13 @@ export interface TrilhaInfo {
   materias: number;
   /** Texto usado para procurar aulas no YouTube quando o tema não tem uma cadastrada. */
   busca: string;
-  /** Regras da prova, para as trilhas que têm simulado no formato dela. */
-  prova?: { nome: string; questoes: number; horas: number; acertosParaPassar: number };
+  /** Convite para o simulado, na página da trilha. */
+  chamadaSimulado: string;
+  /** Como o simulado divide as questões. */
+  divisaoSimulado: string;
+  provas: ProvaInfo[];
+  /** Acerto mínimo na prova, quando existe. */
+  acertoMinimo?: number;
 }
 
 /** Trilhas na ordem em que aparecem na tela. O conteúdo de cada uma vem da API. */
@@ -23,7 +35,10 @@ export const TRILHAS: TrilhaInfo[] = [
     cor: '#9f1239',
     materias: 20,
     busca: 'OAB',
-    prova: { nome: 'OAB', questoes: 80, horas: 5, acertosParaPassar: 40 }
+    chamadaSimulado: 'Você passaria na OAB hoje?',
+    divisaoSimulado: 'Cada matéria tem o mesmo número de questões da prova.',
+    provas: [{ slug: 'prova', titulo: 'Simulado OAB', detalhe: '80 questões em 5 horas. Para passar, acerte pelo menos 40.' }],
+    acertoMinimo: 50
   },
   {
     slug: 'enem',
@@ -32,7 +47,14 @@ export const TRILHAS: TrilhaInfo[] = [
     descricao: 'As quatro áreas separadas por matéria e tema, com questões de provas anteriores.',
     cor: '#1d4ed8',
     materias: 13,
-    busca: 'ENEM'
+    busca: 'ENEM',
+    chamadaSimulado: 'Teste seu ritmo para o ENEM',
+    divisaoSimulado: 'São 45 questões de cada área, como na prova. A redação não entra, e o resultado é em acertos, não na nota do ENEM.',
+    provas: [
+      { slug: 'dia-1-ingles', titulo: '1º dia, com inglês', detalhe: '90 questões de Linguagens e Humanas em 5h30, o tempo da prova com a redação.' },
+      { slug: 'dia-1-espanhol', titulo: '1º dia, com espanhol', detalhe: '90 questões de Linguagens e Humanas em 5h30, o tempo da prova com a redação.' },
+      { slug: 'dia-2', titulo: '2º dia', detalhe: '90 questões de Natureza e Matemática em 5 horas.' }
+    ]
   },
   {
     slug: 'concursos',
@@ -41,7 +63,10 @@ export const TRILHAS: TrilhaInfo[] = [
     descricao: 'Raciocínio lógico, português, direito e TI, as matérias que se repetem entre as bancas.',
     cor: '#0f766e',
     materias: 5,
-    busca: 'concurso'
+    busca: 'concurso',
+    chamadaSimulado: 'Teste seu nível para concursos',
+    divisaoSimulado: 'As cinco matérias da trilha entram. Cada banca tem seu formato, então este é um treino geral.',
+    provas: [{ slug: 'geral', titulo: 'Simulado Concursos', detalhe: '50 questões em 3 horas.' }]
   },
   {
     slug: 'engenharia-de-software',
@@ -50,7 +75,10 @@ export const TRILHAS: TrilhaInfo[] = [
     descricao: 'Arquitetura, requisitos, gestão de projetos, segurança, Flutter, C#, C e bancos NoSQL.',
     cor: '#5b21b6',
     materias: 9,
-    busca: 'engenharia de software'
+    busca: 'engenharia de software',
+    chamadaSimulado: 'Teste o que você já sabe',
+    divisaoSimulado: 'São 5 questões de cada matéria.',
+    provas: [{ slug: 'geral', titulo: 'Simulado Engenharia de Software', detalhe: '45 questões em 2h15.' }]
   },
   {
     slug: 'jogos-digitais',
@@ -59,7 +87,10 @@ export const TRILHAS: TrilhaInfo[] = [
     descricao: 'Game design, Construct, cenários e personagens, arte digital e som.',
     cor: '#b45309',
     materias: 4,
-    busca: 'jogos digitais'
+    busca: 'jogos digitais',
+    chamadaSimulado: 'Teste o que você já sabe',
+    divisaoSimulado: 'São 10 questões de cada matéria.',
+    provas: [{ slug: 'geral', titulo: 'Simulado Jogos Digitais', detalhe: '40 questões em 2 horas.' }]
   }
 ];
 

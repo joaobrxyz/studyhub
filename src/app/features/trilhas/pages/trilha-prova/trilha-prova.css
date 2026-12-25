@@ -1,22 +1,10 @@
-.barra {
-  position: sticky;
-  top: 0.75rem;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem 2rem;
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1.25rem;
-  background: #fff;
-  border: 1px solid #cbd5e1;
-  border-radius: 1rem;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+/* Deixa livre o canto onde fica o cronômetro flutuante */
+.cabecalho { padding-top: 4rem; }
+@media (min-width: 992px) {
+  .cabecalho { padding-top: 0; padding-right: 7rem; }
 }
-.barra .btn { margin-left: auto; }
-.tempo { font-size: 1.2rem; line-height: 1.2; color: #0f172a; }
-.tempo.acabando { color: #b91c1c; }
 
-#questao { scroll-margin-top: 6.5rem; }
+#questao { scroll-margin-top: 1rem; }
 
 .placar { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.28); }
 .placar span { display: block; height: 100%; border-radius: 7px; background: #fff; }
@@ -45,12 +33,6 @@
 .mapa { display: grid; gap: 1rem; padding-top: 0.75rem; }
 .bolinha.respondida { background: var(--cor); color: #fff; }
 .bolinha.atual { border-color: #0f172a; }
-
-@media (max-width: 575px) {
-  .barra { gap: 0.75rem 1rem; padding: 0.6rem 0.9rem; }
-  .barra .btn { padding-inline: 0.9rem !important; font-size: 0.9rem; }
-  .tempo { font-size: 1.05rem; }
-}
 
 @media (min-width: 768px) {
   .mapa { grid-template-columns: 1fr 1fr; }

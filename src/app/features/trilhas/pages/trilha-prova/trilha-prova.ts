@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { Questao } from '../../../../core/models/Question';
 import { QuestionCard } from '../../../questions/components/question-card/question-card';
 import { HistoricoService } from '../../../questions/services/historico-service';
+import { Cronometro } from '../../../simulados/components/cronometro/cronometro';
 import { SimuladoService } from '../../../simulados/services/simulado';
 import { ItemProva, Prova, TrilhaService } from '../../services/trilha-service';
 import { buscarTrilhaInfo } from '../../trilhas-info';
@@ -37,7 +38,7 @@ const MAXIMO_ENTRE_TIQUES = 120;
 @Component({
   selector: 'app-trilha-prova',
   standalone: true,
-  imports: [CommonModule, RouterModule, QuestionCard],
+  imports: [CommonModule, RouterModule, QuestionCard, Cronometro],
   templateUrl: './trilha-prova.html',
   styleUrls: ['../../trilhas.css', '../../questoes.css', './trilha-prova.css']
 })
@@ -61,6 +62,7 @@ export class TrilhaProva implements OnInit, OnDestroy {
   erroAoSalvar = false;
   salvando = false;
   tempoEsgotado = false;
+  cronometroVisivel = true;
 
   private relogio?: ReturnType<typeof setInterval>;
   private ultimoTique = 0;
@@ -109,16 +111,23 @@ export class TrilhaProva implements OnInit, OnDestroy {
     return Math.max(0, Math.ceil(this.prova!.duracaoMinutos * 60 - this.andamento.segundos));
   }
 
-  get tempoRestante(): string {
-    return this.formatar(this.segundosRestantes);
-  }
-
   get tempoGasto(): string {
     return this.formatar(Math.floor(this.andamento.segundos));
   }
 
-  get passou(): boolean {
-    return this.acertos >= this.prova!.acertosParaPassar;
+  get percentual(): number {
+    return Math.round((this.acertos / this.prova!.questoes.length) * 100);
+  }
+
+  /** Quantos acertos faltaram para o mínimo; null quando a prova não tem mínimo. */
+  get faltaram(): number | null {
+    const minimo = this.prova!.acertosParaPassar;
+    return minimo === null ? null : Math.max(0, minimo - this.acertos);
+  }
+
+  get limite(): string {
+    const minutos = this.prova!.duracaoMinutos % 60;
+    return `${Math.floor(this.prova!.duracaoMinutos / 60)}h${minutos ? String(minutos).padStart(2, '0') : ''}`;
   }
 
   acertou(q: Questao): boolean {
