@@ -5,17 +5,23 @@
     <span aria-hidden="true">/</span> <span aria-current="page">Simulado</span>
   </nav>
 
-  <p *ngIf="!info?.prova" class="painel text-center">Esta trilha não tem simulado da prova.</p>
+  <p *ngIf="!info" class="painel text-center">Esta trilha não tem simulado.</p>
 
-  <ng-container *ngIf="info?.prova as prova">
+  <ng-container *ngIf="info">
     <section class="faixa mb-4">
-      <h1 class="titulo">Simulado {{ prova.nome }}</h1>
-      <p class="fs-5 mb-4">
-        {{ prova.questoes }} questões em {{ prova.horas }} horas. Para passar, acerte pelo menos {{ prova.acertosParaPassar }}.
-      </p>
-      <button type="button" class="btn btn-claro rounded-pill px-4 py-2" [disabled]="gerando" (click)="comecar()">
-        {{ gerando ? 'Montando a prova...' : 'Começar simulado' }}
-      </button>
+      <h1 class="titulo">Simulado {{ info.titulo }}</h1>
+      <ul class="provas">
+        <li *ngFor="let prova of info.provas">
+          <span>
+            <strong *ngIf="info.provas.length > 1" class="d-block fs-5">{{ prova.titulo }}</strong>
+            {{ prova.detalhe }}
+          </span>
+          <button type="button" class="btn btn-claro rounded-pill px-4 py-2" [disabled]="gerando !== null" (click)="comecar(prova.slug)"
+                  [attr.aria-label]="info.provas.length > 1 ? 'Começar ' + prova.titulo : null">
+            {{ gerando === prova.slug ? 'Sorteando questões...' : info.provas.length > 1 ? 'Começar' : 'Começar simulado' }}
+          </button>
+        </li>
+      </ul>
     </section>
 
     <div *ngIf="erro === 'limite'" class="painel mb-4" role="alert">
@@ -24,13 +30,13 @@
       <a class="btn btn-cor rounded-pill px-4 me-2 mb-2" routerLink="/premium">Conhecer o Premium</a>
       <a class="btn btn-light border rounded-pill px-4 mb-2" routerLink="/simulados">Ver meus simulados</a>
     </div>
-    <p *ngIf="erro === 'falha'" class="painel mb-4" role="alert">Não foi possível montar a prova. Tente de novo.</p>
+    <p *ngIf="erro === 'falha'" class="painel mb-4" role="alert">Não foi possível sortear as questões. Tente de novo.</p>
 
     <ul class="regras">
-      <li><strong>Proporção real.</strong> Cada matéria tem o mesmo número de questões da prova.</li>
-      <li><strong>Questões novas primeiro.</strong> As que você ainda não respondeu têm preferência no sorteio.</li>
-      <li><strong>Correção só no fim.</strong> Você vê se passaria e quais temas estudar.</li>
-      <li><strong>Pode parar e voltar.</strong> As respostas e o tempo ficam guardados neste navegador.</li>
+      <li><strong>Sempre diferente.</strong> As questões são sorteadas na hora, e as que você ainda não viu vêm primeiro.</li>
+      <li><strong>Divisão das questões.</strong> {{ info.divisaoSimulado }}</li>
+      <li><strong>Correção só no fim.</strong> Você vê seu resultado por matéria e quais temas estudar.</li>
+      <li><strong>Pode parar e voltar.</strong> As respostas e o tempo ficam guardados neste navegador, e a prova continua em Meus Simulados.</li>
       <li><strong>Sem Premium, são 2 por mês.</strong> O limite vale junto com o gerador automático.</li>
     </ul>
   </ng-container>

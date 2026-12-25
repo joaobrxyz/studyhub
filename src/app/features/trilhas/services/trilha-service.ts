@@ -95,7 +95,7 @@ export interface Prova {
   nome: string;
   dificuldade: Dificuldade;
   duracaoMinutos: number;
-  acertosParaPassar: number;
+  acertosParaPassar: number | null; // Null quando a prova não tem mínimo
   questoes: Questao[];
   itens: ItemProva[]; // Mesma ordem de "questoes"
 }
@@ -130,8 +130,8 @@ export class TrilhaService {
     return this.http.get<Questao[]>(`${this.API}/${slug}/revisao`, { headers: this.getHeaders() });
   }
 
-  gerarProva(slug: string): Observable<{ id: string }> {
-    return this.http.post<{ id: string }>(`${this.API}/${slug}/simulado`, {}, { headers: this.getHeaders() });
+  gerarProva(slug: string, prova: string): Observable<{ id: string }> {
+    return this.http.post<{ id: string }>(`${this.API}/${slug}/simulado`, {}, { headers: this.getHeaders(), params: { prova } });
   }
 
   getProva(slug: string, id: string): Observable<Prova> {

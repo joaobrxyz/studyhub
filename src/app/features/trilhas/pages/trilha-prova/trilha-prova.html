@@ -15,34 +15,30 @@
   <p *ngIf="prova && prova.questoes.length === 0" class="painel text-center">Este simulado não tem questões.</p>
 
   <ng-container *ngIf="prova && prova.questoes.length > 0">
-    <div *ngIf="!andamento.finalizado" class="barra">
-      <div>
-        <span class="detalhe d-block">Tempo restante</span>
-        <strong class="tempo numeros" [class.acabando]="segundosRestantes <= 900" role="timer">{{ tempoRestante }}</strong>
-      </div>
-      <div>
-        <span class="detalhe d-block">Respondidas</span>
-        <strong class="tempo numeros">{{ respondidas }}/{{ prova.questoes.length }}</strong>
-      </div>
-      <button type="button" class="btn btn-cor rounded-pill px-4" (click)="entregar()">Entregar prova</button>
+    <app-cronometro *ngIf="!andamento.finalizado" [tempo]="tempoGasto" [(visivel)]="cronometroVisivel"></app-cronometro>
+
+    <div *ngIf="!andamento.finalizado" class="cabecalho">
+      <h1 class="titulo">{{ prova.nome }}</h1>
+      <p class="subtitulo numeros">{{ respondidas }} de {{ prova.questoes.length }} respondidas. O limite é de {{ limite }}.</p>
     </div>
 
     <ng-container *ngIf="andamento.finalizado">
       <section class="faixa mb-4">
         <p *ngIf="tempoEsgotado" class="mb-2">O tempo acabou e a prova foi entregue.</p>
-        <h1 class="titulo">{{ passou ? 'Você passaria' : 'Ainda não foi desta vez' }}</h1>
+        <h1 class="titulo">
+          {{ faltaram === null ? percentual + '% de acerto' : faltaram === 0 ? 'Você passaria' : 'Ainda não foi desta vez' }}
+        </h1>
         <p class="fs-5 mb-4">
           Você acertou <strong>{{ acertos }} de {{ prova.questoes.length }}</strong> em {{ tempoGasto }}.
-          <ng-container *ngIf="!passou">
-            {{ prova.acertosParaPassar - acertos === 1 ? 'Faltou 1 acerto' : 'Faltaram ' + (prova.acertosParaPassar - acertos) + ' acertos' }}
-            para passar.
+          <ng-container *ngIf="faltaram !== null">
+            {{ faltaram === 0 ? 'O mínimo é ' + prova.acertosParaPassar + '.'
+              : faltaram === 1 ? 'Faltou 1 acerto para passar.' : 'Faltaram ' + faltaram + ' acertos para passar.' }}
           </ng-container>
-          <ng-container *ngIf="passou">O mínimo é {{ prova.acertosParaPassar }}.</ng-container>
         </p>
-        <!-- Placar: a marca mostra o mínimo para passar -->
+        <!-- Placar: a marca mostra o mínimo para passar, quando existe -->
         <div class="placar mb-4" aria-hidden="true">
           <span [style.width.%]="(acertos / prova.questoes.length) * 100"></span>
-          <i [style.left.%]="(prova.acertosParaPassar / prova.questoes.length) * 100"></i>
+          <i *ngIf="prova.acertosParaPassar !== null" [style.left.%]="(prova.acertosParaPassar / prova.questoes.length) * 100"></i>
         </div>
         <a class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" [routerLink]="['/trilhas', slug, 'simulado']">Fazer outro simulado</a>
         <button type="button" class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" [disabled]="salvando" (click)="refazer()">Refazer este</button>
@@ -120,8 +116,8 @@
 
       <button *ngIf="andamento.indice < prova.questoes.length - 1" type="button"
               class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="irPara(andamento.indice + 1)">Próxima questão</button>
-      <button *ngIf="andamento.indice === prova.questoes.length - 1 && !andamento.finalizado" type="button"
-              class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="entregar()">Entregar prova</button>
+      <button *ngIf="!andamento.finalizado" type="button" class="btn btn-lg rounded-pill w-100 mt-2"
+              [ngClass]="andamento.indice === prova.questoes.length - 1 ? 'btn-cor' : 'btn-light border'" (click)="entregar()">Entregar prova</button>
     </section>
   </ng-container>
 </div>
