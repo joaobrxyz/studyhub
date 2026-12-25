@@ -1,0 +1,19 @@
+.temas li + li { margin-top: 0.5rem; }
+
+.tema { display: flex; align-items: center; gap: 1rem; }
+.tema.atual { border-color: #2563eb; }
+
+.numero {
+  flex: 0 0 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+}
+.numero.feito { background: #dcfce7; color: #15803d; }
+
+.situacao { text-align: right; white-space: nowrap; }
+.hoje { color: #2563eb; font-weight: 700; }

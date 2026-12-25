@@ -1,0 +1,37 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Disciplina, TemaResumo, TrilhaService } from '../../services/trilha-service';
+
+@Component({
+  selector: 'app-trilha-disciplina',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './trilha-disciplina.html',
+  styleUrls: ['../../trilhas.css', './trilha-disciplina.css']
+})
+export class TrilhaDisciplina implements OnInit {
+  private route = inject(ActivatedRoute);
+  private trilhaService = inject(TrilhaService);
+
+  readonly slug = 'oab';
+  readonly hoje = TrilhaService.dataLocal();
+  disciplina: Disciplina | null = null;
+  erro = false;
+
+  ngOnInit(): void {
+    this.carregar();
+  }
+
+  carregar(): void {
+    this.erro = false;
+    this.trilhaService.getDisciplina(this.slug, this.route.snapshot.paramMap.get('disciplina')!).subscribe({
+      next: (disciplina) => (this.disciplina = disciplina),
+      error: () => (this.erro = true)
+    });
+  }
+
+  concluido(tema: TemaResumo): boolean {
+    return tema.respondidas === tema.totalQuestoes;
+  }
+}

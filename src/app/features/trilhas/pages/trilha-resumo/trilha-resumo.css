@@ -1,0 +1,8 @@
+.resumo { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; }
+.grande { display: block; font-size: 2rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.grande small { font-size: 1.1rem; font-weight: 500; color: #cbd5e1; }
+
+.proximos { margin: 0; padding-left: 1.25rem; }
+.proximos li + li { margin-top: 0.75rem; }
+.proximos a { font-weight: 600; text-decoration: none; }
+.proximos a:hover { text-decoration: underline; }

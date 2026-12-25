@@ -1,0 +1,27 @@
+<div class="container pagina">
+  <h1 class="titulo">Trilhas de estudo</h1>
+  <p class="subtitulo">Aula, questões e revisão dos erros, na ordem certa até a sua prova.</p>
+
+  <section aria-labelledby="direito">
+    <h2 id="direito" class="secao mb-3">Direito</h2>
+
+    <div class="destaque">
+      <h3 class="h3 fw-bold mb-2">Trilha OAB, 1ª fase</h3>
+      <p class="mb-4">
+        As 20 disciplinas da prova divididas em temas, com questões reais da FGV e cronograma até o dia do exame.
+      </p>
+
+      <div *ngIf="oab && oab.respondidas > 0" class="mb-4">
+        <div class="d-flex justify-content-between mb-2 numeros">
+          <span>{{ oab.respondidas }} de {{ oab.totalQuestoes }} questões</span>
+          <span class="detalhe">{{ oab.temasConcluidos }} de {{ oab.totalTemas }} temas</span>
+        </div>
+        <div class="medidor"><span [style.width.%]="(oab.respondidas / oab.totalQuestoes) * 100"></span></div>
+      </div>
+
+      <a class="btn btn-primary rounded-pill px-4" routerLink="/trilhas/oab">
+        {{ oab && oab.respondidas > 0 ? 'Continuar trilha' : 'Abrir trilha' }}
+      </a>
+    </div>
+  </section>
+</div>
