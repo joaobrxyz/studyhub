@@ -71,25 +71,24 @@ export class QuestionService {
       });
     }
 
-    const token = this.authService.getToken();
-    let headers = new HttpHeaders().set('Content-Type', 'application/json');
-
-    if (token) {
-      // Se tiver logado, adiciona o Authorization
-      headers = headers.set('Authorization', `Bearer ${token}`);
-    } 
-
-    return this.http.get<PageableResponse<Questao>>(API_URL, { params: params,  headers });
+    return this.http.get<PageableResponse<Questao>>(API_URL, { params, headers: this.getHeaders() });
   }
 
   getQuestaoById(id: string): Observable<Questao> {
-    return this.http.get<Questao>(`${API_URL}/${id}`);
+    return this.http.get<Questao>(`${API_URL}/${id}`, { headers: this.getHeaders() });
   }
 
   buscarPorIds(ids: string[]): Observable<Questao[]> {
     
     let params = new HttpParams().set('ids', ids.join(','));
 
-    return this.http.get<Questao[]>(`${API_URL}/lista`, { params });
+    return this.http.get<Questao[]>(`${API_URL}/lista`, { params, headers: this.getHeaders() });
+  }
+
+  // As rotas são públicas, mas a API só devolve a resolução para quem está logado e é Premium
+  private getHeaders(): HttpHeaders {
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    return token ? headers.set('Authorization', `Bearer ${token}`) : headers;
   }
 }
