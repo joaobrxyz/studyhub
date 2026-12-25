@@ -123,6 +123,24 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'flashcards',
+    loadComponent: () =>
+      import('./features/flashcards/pages/flashcards-inicio/flashcards-inicio').then((c) => c.FlashcardsInicio),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'flashcards/estudar',
+    loadComponent: () =>
+      import('./features/flashcards/pages/flashcards-estudo/flashcards-estudo').then((c) => c.FlashcardsEstudo),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'flashcards/publicar',
+    loadComponent: () =>
+      import('./features/flashcards/pages/flashcards-admin/flashcards-admin').then((c) => c.FlashcardsAdmin),
+    canActivate: [authGuard]
+  },
+  {
     path: 'dashboard',
     component: Dashboard,
     canActivate: [authGuard]

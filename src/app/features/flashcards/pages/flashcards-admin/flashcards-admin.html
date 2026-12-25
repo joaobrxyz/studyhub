@@ -1,0 +1,45 @@
+<div class="container pagina estreita">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/flashcards">Flashcards</a> <span aria-hidden="true">/</span> <span aria-current="page">Publicar</span>
+  </nav>
+
+  <h1 class="titulo">Cartões para publicar</h1>
+  <p class="subtitulo">Os alunos só veem um cartão pronto depois que você publica.</p>
+
+  <p *ngIf="erro" class="painel text-danger" role="alert">{{ erro }}</p>
+  <p *ngIf="aviso" class="painel" role="status">{{ aviso }}</p>
+
+  <ng-container *ngIf="grupos">
+    <div class="painel mb-4">
+      <label for="arquivo" class="form-label fw-semibold">Importar cartões de um arquivo JSON</label>
+      <input id="arquivo" type="file" accept=".json,application/json" class="form-control" [disabled]="ocupado" (change)="importar($event)">
+    </div>
+
+    <p *ngIf="total === 0" class="painel text-center">Nenhum cartão esperando revisão.</p>
+
+    <section *ngFor="let g of grupos" class="mb-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="secao">{{ g.titulo }}</h2>
+        <button type="button" class="btn btn-cor rounded-pill px-4" [disabled]="ocupado" (click)="publicar(g.cartoes)">
+          Publicar {{ g.cartoes.length === 1 ? '1 cartão' : 'os ' + g.cartoes.length }}
+        </button>
+      </div>
+      <ul class="lista">
+        <li *ngFor="let c of g.cartoes" class="proprio">
+          <app-flashcard-form *ngIf="editando === c.id; else ver" [inicial]="c" [temaFixo]="true"
+                              (salvo)="aoSalvar()" (cancelado)="editando = null"></app-flashcard-form>
+          <ng-template #ver>
+            <p class="fw-semibold mb-1 quebra">{{ c.frente }}</p>
+            <p class="mb-1 quebra">{{ c.verso }}</p>
+            <p *ngIf="c.fonte" class="detalhe mb-2">{{ c.fonte }}</p>
+            <div class="d-flex flex-wrap gap-3">
+              <button type="button" class="acao" [disabled]="ocupado" (click)="publicar([c])" [attr.aria-label]="'Publicar: ' + c.frente">Publicar só este</button>
+              <button type="button" class="acao" (click)="editando = c.id" [attr.aria-label]="'Editar: ' + c.frente">Editar</button>
+              <button type="button" class="acao" (click)="excluir(c)" [attr.aria-label]="'Excluir: ' + c.frente">Excluir</button>
+            </div>
+          </ng-template>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+</div>

@@ -1,0 +1,12 @@
+.lista { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+.lista li + li { border-top: 1px solid #eef2f6; }
+
+.linha { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; padding: 0.95rem 1.25rem; color: #0f172a; text-decoration: none; }
+.pagina .linha:hover { color: #0f172a; background: color-mix(in srgb, var(--cor) 6%, #fff); }
+.texto { flex: 1 1 200px; }
+.hoje { color: var(--cor); font-weight: 700; }
+
+.proprio { padding: 1.1rem 1.25rem; }
+.quebra { white-space: pre-line; overflow-wrap: anywhere; }
+.acao { border: 0; background: none; padding: 0.25rem 0; color: #475569; text-decoration: underline; text-underline-offset: 3px; }
+.acao:hover { color: #0f172a; }

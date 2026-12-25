@@ -13,6 +13,7 @@ export interface Usuario {
   streakAtual: number
   premium: boolean;
   dataFimPremium: string;
+  admin?: boolean;
 }
 
 @Injectable({

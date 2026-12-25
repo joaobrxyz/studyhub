@@ -62,7 +62,16 @@
             <span *ngIf="!premium" class="selo">Premium</span>
           </a>
         </li>
-        <li *ngIf="p.temas.length === 0 && p.revisoes === 0" class="mais detalhe">Nada pendente nesta trilha.</li>
+        <li *ngIf="p.cartoes > 0">
+          <a routerLink="/flashcards/estudar" [queryParams]="{ trilha: p.trilha }">
+            <span class="marca"></span>
+            <span class="texto">
+              <span class="nome">Revisar {{ p.cartoes }} {{ p.cartoes === 1 ? 'cartão' : 'cartões' }}</span>
+              <span class="detalhe">Flashcards que voltaram hoje</span>
+            </span>
+          </a>
+        </li>
+        <li *ngIf="p.temas.length === 0 && p.revisoes === 0 && !p.cartoes" class="mais detalhe">Nada pendente nesta trilha.</li>
       </ul>
     </article>
   </div>

@@ -43,6 +43,7 @@ export interface PlanoDoDia {
   metaTemas: number;
   temasFeitos: number;
   revisoes: number;
+  cartoes: number; // Flashcards para rever hoje
   temas: TemaDoDia[]; // Pode ser menor que a meta quando a prova está muito perto
 }
 
@@ -100,6 +101,7 @@ export interface TemaDetalhe {
   questoes: Questao[];
   resultados: Record<string, boolean>;
   proximoTema: string | null;
+  cartoes: number;
 }
 
 export interface ItemProva {

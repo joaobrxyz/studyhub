@@ -1,0 +1,68 @@
+<div class="container pagina estreita" [style.--cor]="cor">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/flashcards">Flashcards</a> <span aria-hidden="true">/</span>
+    <a *ngIf="filtro.tema" [routerLink]="['/trilhas', filtro.trilha, filtro.disciplina, filtro.tema]">Voltar ao tema</a>
+    <span *ngIf="!filtro.tema" aria-current="page">Estudar</span>
+  </nav>
+
+  <p *ngIf="carregando" class="text-muted text-center py-5" role="status">Carregando cartões...</p>
+
+  <div *ngIf="erro" class="painel text-center">
+    <p class="mb-3">Não foi possível carregar os cartões.</p>
+    <button class="btn btn-cor rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <div *ngIf="limite" class="painel">
+    <h1 class="h4 fw-bold">Você usou as revisões gratuitas de hoje</h1>
+    <p>Amanhã você continua de onde parou. Com o Premium, não há limite.</p>
+    <a class="btn btn-cor rounded-pill px-4 me-2 mb-2" routerLink="/premium">Conhecer o Premium</a>
+    <a class="btn btn-light border rounded-pill px-4 mb-2" routerLink="/flashcards">Ver flashcards</a>
+  </div>
+
+  <ng-container *ngIf="!carregando && !erro && !limite">
+    <ng-container *ngIf="cartao as c; else fim">
+      <div class="medidor mb-2" role="progressbar" aria-label="Cartões concluídos" [attr.aria-valuenow]="feitos" aria-valuemin="0" [attr.aria-valuemax]="total">
+        <span [style.width.%]="(feitos / total) * 100"></span>
+      </div>
+      <p class="detalhe numeros mb-4">{{ fila.length }} {{ fila.length === 1 ? 'cartão restante' : 'cartões restantes' }}</p>
+
+      <article class="cartao" [class.virado]="virado">
+        <p class="detalhe mb-0">{{ c.tituloDisciplina }}, {{ c.tituloTema }}</p>
+        <h1 class="frente">{{ c.frente }}</h1>
+        <div *ngIf="virado" class="verso" aria-live="polite">
+          <p class="mb-0">{{ c.verso }}</p>
+          <p *ngIf="c.fonte" class="detalhe mt-3 mb-0">{{ c.fonte }}</p>
+        </div>
+      </article>
+
+      <button *ngIf="!virado" type="button" class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="virado = true">Ver resposta</button>
+
+      <div *ngIf="virado" class="avaliar" role="group" aria-label="Você lembrou?">
+        <button type="button" class="nao" [disabled]="respondendo" (click)="responder('NAO_LEMBREI')">
+          Não lembrei <span>volta hoje</span>
+        </button>
+        <button type="button" class="dificil" [disabled]="respondendo" (click)="responder('DIFICIL')">
+          Foi difícil <span>volta amanhã</span>
+        </button>
+        <button type="button" class="sim" [disabled]="respondendo" (click)="responder('LEMBREI')">
+          Lembrei <span>volta em alguns dias</span>
+        </button>
+      </div>
+      <p *ngIf="erroAoResponder" class="text-danger mt-3 mb-0" role="alert">Não foi possível salvar sua resposta. Tente de novo.</p>
+      <p class="detalhe atalhos">No teclado: espaço mostra a resposta; 1, 2 e 3 avaliam.</p>
+    </ng-container>
+
+    <ng-template #fim>
+      <section class="faixa">
+        <h1 class="titulo">{{ total > 0 ? 'Sessão concluída' : 'Nenhum cartão para agora' }}</h1>
+        <p class="fs-5 mb-4">
+          <ng-container *ngIf="total > 0">Você revisou {{ total }} {{ total === 1 ? 'cartão' : 'cartões' }}.</ng-container>
+          <ng-container *ngIf="total === 0 && proximaRevisao">O próximo volta em {{ proximaRevisao | date: 'dd/MM' }}.</ng-container>
+          <ng-container *ngIf="total === 0 && !proximaRevisao">Escolha uma matéria para começar.</ng-container>
+        </p>
+        <button *ngIf="total > 0" type="button" class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" (click)="carregar()">Buscar mais cartões</button>
+        <a class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" routerLink="/flashcards">Ver flashcards</a>
+      </section>
+    </ng-template>
+  </ng-container>
+</div>

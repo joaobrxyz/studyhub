@@ -1,0 +1,42 @@
+<form (ngSubmit)="salvar()">
+  <div *ngIf="!temaFixo" class="escolhas">
+    <div>
+      <label class="form-label" [for]="uid + '-trilha'">Trilha</label>
+      <select class="form-select" [id]="uid + '-trilha'" name="trilha" [(ngModel)]="dados.trilha" (ngModelChange)="mudarTrilha()">
+        <option value="">Escolha</option>
+        <option *ngFor="let t of trilhas" [value]="t.slug">{{ t.titulo }}</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" [for]="uid + '-disciplina'">Matéria</label>
+      <select class="form-select" [id]="uid + '-disciplina'" name="disciplina" [disabled]="disciplinas.length === 0"
+              [(ngModel)]="dados.disciplina" (ngModelChange)="mudarDisciplina()">
+        <option value="">Escolha</option>
+        <option *ngFor="let d of disciplinas" [value]="d.slug">{{ d.titulo }}</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" [for]="uid + '-tema'">Tema</label>
+      <select class="form-select" [id]="uid + '-tema'" name="tema" [disabled]="temas.length === 0" [(ngModel)]="dados.tema">
+        <option value="">Escolha</option>
+        <option *ngFor="let t of temas" [value]="t.slug">{{ t.titulo }}</option>
+      </select>
+    </div>
+  </div>
+
+  <label class="form-label" [for]="uid + '-frente'">Frente (a pergunta)</label>
+  <textarea class="form-control mb-3" [id]="uid + '-frente'" name="frente" rows="3" maxlength="400" [(ngModel)]="dados.frente"></textarea>
+
+  <label class="form-label" [for]="uid + '-verso'">Verso (a resposta)</label>
+  <textarea class="form-control mb-3" [id]="uid + '-verso'" name="verso" rows="3" maxlength="1000" [(ngModel)]="dados.verso"></textarea>
+
+  <label class="form-label" [for]="uid + '-fonte'">Fonte (opcional)</label>
+  <input class="form-control mb-3" type="text" [id]="uid + '-fonte'" name="fonte" maxlength="200" [(ngModel)]="dados.fonte">
+
+  <p *ngIf="erro" class="text-danger mb-3" role="alert">
+    {{ erro }} <a *ngIf="limite" routerLink="/premium">Conhecer o Premium</a>
+  </p>
+
+  <button type="submit" class="btn salvar" [disabled]="!completo || salvando">{{ salvando ? 'Salvando...' : 'Salvar cartão' }}</button>
+  <button type="button" class="btn btn-light border rounded-pill px-4 ms-2" (click)="cancelado.emit()">Cancelar</button>
+</form>
