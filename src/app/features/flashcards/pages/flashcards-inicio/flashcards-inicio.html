@@ -1,0 +1,81 @@
+<div class="container pagina">
+  <div *ngIf="erro" class="painel text-center">
+    <p class="mb-3">Não foi possível carregar seus flashcards.</p>
+    <button class="btn btn-cor rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <p *ngIf="!resumo && !erro" class="text-muted text-center py-5" role="status">Carregando flashcards...</p>
+
+  <ng-container *ngIf="resumo && !erro">
+    <section class="faixa mb-4">
+      <h1 class="titulo">Flashcards</h1>
+      <ng-container *ngIf="resumo.paraHoje > 0; else emDia">
+        <p class="fs-5 mb-4">
+          {{ resumo.paraHoje }} {{ resumo.paraHoje === 1 ? 'cartão para revisar' : 'cartões para revisar' }} hoje, cerca de {{ minutos }} min.
+        </p>
+        <a class="btn btn-claro rounded-pill px-4 py-2" routerLink="/flashcards/estudar">Revisar agora</a>
+      </ng-container>
+      <ng-template #emDia>
+        <p class="fs-5 mb-0">Nada para revisar hoje. Escolha uma matéria para ver cartões novos.</p>
+      </ng-template>
+    </section>
+
+    <p *ngIf="resumo.restantesHoje !== null" class="detalhe mb-4">
+      {{ resumo.restantesHoje === 0 ? 'Você já usou as revisões gratuitas de hoje.'
+        : 'No plano gratuito, você ainda pode revisar ' + resumo.restantesHoje + (resumo.restantesHoje === 1 ? ' cartão hoje.' : ' cartões hoje.') }}
+      <a routerLink="/premium">Com o Premium, não há limite</a>
+    </p>
+
+    <p *ngIf="admin"><a class="btn btn-light border rounded-pill px-4" routerLink="/flashcards/publicar">Revisar e publicar cartões prontos</a></p>
+
+    <section *ngFor="let t of trilhas" class="mb-4" [style.--cor]="t.info.cor">
+      <h2 class="secao mb-3">{{ t.info.titulo }}</h2>
+      <ul class="lista">
+        <li *ngFor="let m of t.materias">
+          <a class="linha" routerLink="/flashcards/estudar" [queryParams]="{ trilha: m.trilha, disciplina: m.disciplina }">
+            <span class="texto">
+              <span class="d-block fw-semibold">{{ m.titulo }}</span>
+              <span class="detalhe">{{ m.total }} {{ m.total === 1 ? 'cartão' : 'cartões' }}</span>
+            </span>
+            <span *ngIf="m.paraHoje > 0" class="hoje">{{ m.paraHoje }} para hoje</span>
+            <span *ngIf="m.novos > 0" class="detalhe">{{ m.novos }} {{ m.novos === 1 ? 'novo' : 'novos' }}</span>
+            <span *ngIf="m.paraHoje === 0 && m.novos === 0" class="detalhe">Em dia</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="secao">
+          Meus cartões
+          <span *ngIf="resumo.limiteProprios !== null" class="detalhe fw-normal">{{ resumo.proprios }} de {{ resumo.limiteProprios }}</span>
+        </h2>
+        <button *ngIf="!criando" type="button" class="btn btn-cor rounded-pill px-4" (click)="criando = true">Criar cartão</button>
+      </div>
+
+      <div *ngIf="criando" class="painel mb-3">
+        <app-flashcard-form (salvo)="aoSalvar()" (cancelado)="criando = false"></app-flashcard-form>
+      </div>
+
+      <p *ngIf="proprios.length === 0 && !criando" class="painel mb-0">
+        Você ainda não criou cartões. Crie um aqui ou a partir de uma questão que errou na trilha.
+      </p>
+
+      <ul *ngIf="proprios.length > 0" class="lista">
+        <li *ngFor="let c of proprios" class="proprio">
+          <app-flashcard-form *ngIf="editando === c.id; else ver" [inicial]="c" (salvo)="aoSalvar()" (cancelado)="editando = null"></app-flashcard-form>
+          <ng-template #ver>
+            <p class="fw-semibold mb-1 quebra">{{ c.frente }}</p>
+            <p class="mb-2 quebra">{{ c.verso }}</p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <span class="detalhe">{{ c.tituloDisciplina }}, {{ c.tituloTema }}</span>
+              <button type="button" class="acao" (click)="editando = c.id" [attr.aria-label]="'Editar: ' + c.frente">Editar</button>
+              <button type="button" class="acao" (click)="excluir(c)" [attr.aria-label]="'Excluir: ' + c.frente">Excluir</button>
+            </div>
+          </ng-template>
+        </li>
+      </ul>
+    </section>
+  </ng-container>
+</div>

@@ -42,6 +42,16 @@
     </li>
 
     <li class="nav-item mb-1">
+      <a routerLink="/flashcards" routerLinkActive="active" class="nav-link text-dark d-flex align-items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" viewBox="0 0 16 16">
+          <path d="M3.5 4.5V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H12.5"/>
+          <rect x="1.5" y="5" width="10.5" height="8.5" rx="1"/>
+        </svg>
+        <span class="ms-3 text-nowrap" *ngIf="!isCollapsed">Flashcards</span>
+      </a>
+    </li>
+
+    <li class="nav-item mb-1">
       <a routerLink="/questoes" routerLinkActive="active" class="nav-link text-dark d-flex align-items-center">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
           <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
