@@ -1,0 +1,17 @@
+.areas { display: grid; gap: 2rem 1rem; }
+.lista { display: grid; gap: 1rem; }
+
+@media (min-width: 768px) {
+  .areas { grid-template-columns: 1fr 1fr; }
+  .larga { grid-column: 1 / -1; }
+  .larga .lista { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+}
+
+section { display: flex; flex-direction: column; }
+.lista { flex: 1; }
+.trilha { display: flex; flex-direction: column; align-items: flex-start; }
+.trilha > div { width: 100%; }
+.trilha .btn { margin-top: auto; }
+.nome { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.4rem; }
+.destaque .nome { font-size: 1.75rem; }
+.descricao { margin-bottom: 1.25rem; max-width: 60ch; }

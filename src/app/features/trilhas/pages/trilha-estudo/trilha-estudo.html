@@ -1,7 +1,7 @@
 <div class="container pagina estreita">
   <nav class="migalhas" aria-label="Você está em">
     <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
-    <a [routerLink]="['/trilhas', slug]">OAB 1ª fase</a>
+    <a [routerLink]="['/trilhas', slug]">{{ info?.titulo ?? 'Trilha' }}</a>
     <ng-container *ngIf="tema">
       <span aria-hidden="true">/</span>
       <a [routerLink]="['/trilhas', slug, disciplina]">{{ tema.tituloDisciplina }}</a>
@@ -19,7 +19,7 @@
     <h1 class="titulo">{{ tema ? tema.titulo : 'Revisão dos erros' }}</h1>
 
     <section *ngIf="tema" class="mb-4">
-      <p class="subtitulo mb-3">
+      <p *ngIf="tema.lei" class="subtitulo mb-3">
         <ng-container *ngIf="tema.baseLegal">Leia: {{ tema.baseLegal }}. </ng-container>
         <a [href]="tema.leiUrl" target="_blank" rel="noopener">Abrir {{ tema.lei }}</a>
       </p>

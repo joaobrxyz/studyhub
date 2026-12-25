@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Questao } from '../../../../core/models/Question';
 import { QuestionCard } from '../../../questions/components/question-card/question-card';
 import { TemaDetalhe, TrilhaService } from '../../services/trilha-service';
+import { buscarTrilhaInfo } from '../../trilhas-info';
 
 /** Estudo de um tema da trilha. Sem tema na rota, mostra a revisão dos erros. */
 @Component({
@@ -20,7 +21,8 @@ export class TrilhaEstudo implements OnInit {
   private sanitizer = inject(DomSanitizer);
   private scroller = inject(ViewportScroller);
 
-  readonly slug = 'oab';
+  readonly slug = this.route.snapshot.paramMap.get('slug')!;
+  readonly info = buscarTrilhaInfo(this.slug);
   disciplina: string | null = null;
   tema: TemaDetalhe | null = null;
   videoUrl: SafeResourceUrl | null = null;
@@ -55,7 +57,7 @@ export class TrilhaEstudo implements OnInit {
         next: (tema) => {
           this.tema = tema;
           this.urlBusca =
-            'https://www.youtube.com/results?search_query=' + encodeURIComponent(`aula OAB ${tema.tituloDisciplina} ${tema.titulo}`);
+            'https://www.youtube.com/results?search_query=' + encodeURIComponent(`aula ${this.info?.busca ?? ''} ${tema.tituloDisciplina} ${tema.titulo}`);
           if (tema.aula) {
             this.videoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
               `https://www.youtube-nocookie.com/embed/${encodeURIComponent(tema.aula.videoId)}`

@@ -1,8 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DisciplinaResumo, Trilha, TrilhaService } from '../../services/trilha-service';
+import { buscarTrilhaInfo } from '../../trilhas-info';
 
 interface GrupoDisciplinas {
   titulo: string;
@@ -20,7 +21,8 @@ interface GrupoDisciplinas {
 export class TrilhaResumo implements OnInit {
   private trilhaService = inject(TrilhaService);
 
-  readonly slug = 'oab';
+  readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug')!;
+  readonly info = buscarTrilhaInfo(this.slug);
   trilha: Trilha | null = null;
   grupos: GrupoDisciplinas[] = [];
   erro = false;
@@ -65,18 +67,18 @@ export class TrilhaResumo implements OnInit {
     return this.trilha?.respondidas ? Math.round((this.trilha.acertos / this.trilha.respondidas) * 100) : 0;
   }
 
-  /** Separa as disciplinas pelo peso na prova, da mais para a menos cobrada. */
+  /** Junta as disciplinas pelo grupo que vem da API, na ordem em que os grupos aparecem. */
   private agrupar(disciplinas: DisciplinaResumo[]): GrupoDisciplinas[] {
-    const faixas = [
-      { titulo: 'Mais cobradas', min: 6, max: Infinity },
-      { titulo: 'Peso médio', min: 3, max: 5 },
-      { titulo: 'Menos cobradas', min: 0, max: 2 }
-    ];
-    return faixas
-      .map(({ titulo, min, max }) => {
-        const itens = disciplinas.filter((d) => d.questoesNaProva >= min && d.questoesNaProva <= max);
-        return { titulo, itens, questoes: itens.reduce((soma, d) => soma + d.questoesNaProva, 0) };
+    const peso = (itens: DisciplinaResumo[]) => itens.reduce((soma, d) => soma + d.questoesNaProva, 0);
+    return [...new Set(disciplinas.map((d) => d.grupo))]
+      .map((titulo) => {
+        const itens = disciplinas.filter((d) => d.grupo === titulo);
+        return { titulo, itens, questoes: peso(itens) };
       })
-      .filter((grupo) => grupo.itens.length > 0);
+      .sort((a, b) => b.questoes - a.questoes);
+  }
+
+  get questoesDaProva(): number {
+    return this.grupos.reduce((soma, g) => soma + g.questoes, 0);
   }
 }

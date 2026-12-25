@@ -1,7 +1,7 @@
 <div class="container pagina">
   <nav class="migalhas" aria-label="Você está em">
-    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span> <span>Direito</span>
-    <span aria-hidden="true">/</span> <span aria-current="page">OAB 1ª fase</span>
+    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span> <span>{{ info?.area }}</span>
+    <span aria-hidden="true">/</span> <span aria-current="page">{{ info?.titulo ?? trilha?.titulo }}</span>
   </nav>
 
   <div *ngIf="erro" class="painel text-center">
@@ -12,7 +12,7 @@
   <p *ngIf="!trilha && !erro" class="text-muted text-center py-5" role="status">Carregando trilha...</p>
 
   <ng-container *ngIf="trilha && !erro">
-    <h1 class="titulo mb-4">Trilha OAB, 1ª fase</h1>
+    <h1 class="titulo mb-4">Trilha {{ info?.titulo ?? trilha.titulo }}</h1>
 
     <p *ngIf="trilha.disciplinas.length === 0" class="painel text-center">Esta trilha ainda não tem questões.</p>
 
@@ -29,7 +29,7 @@
           </div>
           <div *ngIf="trilha.respondidas > 0">
             <span class="grande">{{ taxaAcerto }}%</span>
-            <span class="detalhe">de acerto (a prova pede 50%)</span>
+            <span class="detalhe">de acerto{{ info?.acertoMinimo ? ' (a prova pede ' + info?.acertoMinimo + '%)' : '' }}</span>
           </div>
         </div>
         <div class="medidor my-4" role="progressbar" aria-label="Progresso da trilha"
@@ -90,13 +90,15 @@
       <section *ngFor="let grupo of grupos" class="mb-4">
         <div class="d-flex align-items-baseline gap-2 mb-3">
           <h2 class="secao">{{ grupo.titulo }}</h2>
-          <span class="detalhe">{{ grupo.questoes }} das 80 questões da prova</span>
+          <span *ngIf="grupo.questoes > 0" class="detalhe">{{ grupo.questoes }} das {{ questoesDaProva }} questões da prova</span>
         </div>
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
           <div class="col" *ngFor="let d of grupo.itens">
             <a class="cartao" [routerLink]="['/trilhas', slug, d.slug]">
               <span class="d-block fw-semibold">{{ d.titulo }}</span>
-              <span class="detalhe d-block mb-3">{{ d.questoesNaProva }} questões na prova</span>
+              <span class="detalhe d-block mb-3">
+                {{ d.questoesNaProva ? d.questoesNaProva + ' questões na prova' : d.totalQuestoes + ' questões' }}
+              </span>
               <span class="medidor d-block mb-2" [class.feito]="d.temasConcluidos === d.totalTemas">
                 <span [style.width.%]="(d.respondidas / d.totalQuestoes) * 100"></span>
               </span>
