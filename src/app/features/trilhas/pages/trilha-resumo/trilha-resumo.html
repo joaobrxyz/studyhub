@@ -1,0 +1,110 @@
+<div class="container pagina">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span> <span>Direito</span>
+    <span aria-hidden="true">/</span> <span aria-current="page">OAB 1ª fase</span>
+  </nav>
+
+  <div *ngIf="erro" class="painel text-center">
+    <p class="mb-3">Não foi possível carregar a trilha.</p>
+    <button class="btn btn-primary rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <p *ngIf="!trilha && !erro" class="text-muted text-center py-5" role="status">Carregando trilha...</p>
+
+  <ng-container *ngIf="trilha && !erro">
+    <h1 class="titulo mb-4">Trilha OAB, 1ª fase</h1>
+
+    <p *ngIf="trilha.disciplinas.length === 0" class="painel text-center">Esta trilha ainda não tem questões.</p>
+
+    <ng-container *ngIf="trilha.disciplinas.length > 0">
+      <section class="destaque mb-3" aria-label="Seu progresso">
+        <div class="resumo">
+          <div>
+            <span class="grande">{{ progresso }}%</span>
+            <span class="detalhe">da trilha</span>
+          </div>
+          <div>
+            <span class="grande">{{ trilha.temasConcluidos }}<small>/{{ trilha.totalTemas }}</small></span>
+            <span class="detalhe">temas concluídos</span>
+          </div>
+          <div *ngIf="trilha.respondidas > 0">
+            <span class="grande">{{ taxaAcerto }}%</span>
+            <span class="detalhe">de acerto (a prova pede 50%)</span>
+          </div>
+        </div>
+        <div class="medidor my-4" role="progressbar" aria-label="Progresso da trilha"
+             [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="100">
+          <span [style.width.%]="progresso"></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a *ngIf="trilha.proximos[0] as proximo" class="btn btn-primary rounded-pill px-4"
+             [routerLink]="['/trilhas', slug, proximo.disciplina, proximo.tema]">
+            {{ trilha.respondidas > 0 ? 'Continuar de onde parei' : 'Começar pelo primeiro tema' }}
+          </a>
+          <strong *ngIf="trilha.proximos.length === 0" class="align-self-center">Você concluiu todos os temas.</strong>
+          <a *ngIf="trilha.revisoesPendentes > 0" class="btn btn-outline-light rounded-pill px-4"
+             [routerLink]="['/trilhas', slug, 'revisao']">
+            Revisar {{ trilha.revisoesPendentes }} {{ trilha.revisoesPendentes === 1 ? 'erro' : 'erros' }}
+            <span class="selo-premium">Premium</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="row g-3 mb-5">
+        <section class="col-lg-7" *ngIf="trilha.proximos.length > 0">
+          <div class="painel h-100">
+            <h2 class="secao mb-3">Próximos temas</h2>
+            <ol class="proximos">
+              <li *ngFor="let p of trilha.proximos">
+                <a [routerLink]="['/trilhas', slug, p.disciplina, p.tema]">{{ p.titulo }}</a>
+                <span class="detalhe d-block">{{ p.tituloDisciplina }}</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="col-lg-5">
+          <div class="painel h-100">
+            <h2 class="secao mb-3">Cronograma</h2>
+            <form (ngSubmit)="salvarData()">
+              <label for="dataProva" class="form-label mb-1">Data da sua prova</label>
+              <div class="d-flex flex-wrap gap-2">
+                <input id="dataProva" name="dataProva" type="date" class="form-control w-auto"
+                       [min]="dataMinima" [(ngModel)]="dataProva">
+                <button type="submit" class="btn btn-light border rounded-pill px-4"
+                        [disabled]="dataProva === (trilha.dataProva ?? '')">Salvar</button>
+              </div>
+            </form>
+            <p *ngIf="erroData" class="text-danger small mt-2 mb-0" role="alert">{{ erroData }}</p>
+            <p *ngIf="trilha.temasPorDia" class="mt-3 mb-0">
+              Para terminar a tempo, estude
+              <strong>{{ trilha.temasPorDia }} {{ trilha.temasPorDia === 1 ? 'tema' : 'temas' }} por dia</strong>.
+            </p>
+            <p *ngIf="!trilha.dataProva && !erroData" class="detalhe mt-3 mb-0">
+              Com a data, a trilha calcula quantos temas estudar por dia.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <section *ngFor="let grupo of grupos" class="mb-4">
+        <div class="d-flex align-items-baseline gap-2 mb-3">
+          <h2 class="secao">{{ grupo.titulo }}</h2>
+          <span class="detalhe">{{ grupo.questoes }} das 80 questões da prova</span>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+          <div class="col" *ngFor="let d of grupo.itens">
+            <a class="cartao" [routerLink]="['/trilhas', slug, d.slug]">
+              <span class="d-block fw-semibold">{{ d.titulo }}</span>
+              <span class="detalhe d-block mb-3">{{ d.questoesNaProva }} questões na prova</span>
+              <span class="medidor d-block mb-2" [class.feito]="d.temasConcluidos === d.totalTemas">
+                <span [style.width.%]="(d.respondidas / d.totalQuestoes) * 100"></span>
+              </span>
+              <span class="detalhe numeros">{{ d.temasConcluidos }} de {{ d.totalTemas }} temas</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+  </ng-container>
+</div>

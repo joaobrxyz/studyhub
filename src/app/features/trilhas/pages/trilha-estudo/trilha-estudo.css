@@ -1,0 +1,14 @@
+#questoes { scroll-margin-top: 1rem; }
+
+.bolinha {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: 600;
+}
+.bolinha.certa { background: #dcfce7; color: #15803d; }
+.bolinha.errada { background: #fee2e2; color: #b91c1c; }
+.bolinha.atual { border-color: #2563eb; }

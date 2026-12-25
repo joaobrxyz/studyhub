@@ -1,0 +1,115 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Auth } from '../../../core/services/auth';
+import { Questao } from '../../../core/models/Question';
+import { environment } from '../../../../environments/environment.prod';
+
+export interface DisciplinaResumo {
+  slug: string;
+  titulo: string;
+  questoesNaProva: number;
+  totalQuestoes: number;
+  respondidas: number;
+  acertos: number;
+  totalTemas: number;
+  temasConcluidos: number;
+}
+
+export interface ProximoTema {
+  disciplina: string;
+  tituloDisciplina: string;
+  tema: string;
+  titulo: string;
+}
+
+export interface Trilha {
+  slug: string;
+  titulo: string;
+  dataProva: string | null; // YYYY-MM-DD
+  totalQuestoes: number;
+  respondidas: number;
+  acertos: number;
+  revisoesPendentes: number;
+  totalTemas: number;
+  temasConcluidos: number;
+  temasPorDia: number | null;
+  proximos: ProximoTema[];
+  disciplinas: DisciplinaResumo[];
+}
+
+export interface TemaResumo {
+  slug: string;
+  titulo: string;
+  baseLegal: string;
+  totalQuestoes: number;
+  respondidas: number;
+  acertos: number;
+  temAula: boolean;
+  dataSugerida: string | null; // YYYY-MM-DD
+}
+
+export interface Disciplina {
+  slug: string;
+  titulo: string;
+  questoesNaProva: number;
+  lei: string;
+  leiUrl: string;
+  proximoTema: string | null;
+  temas: TemaResumo[];
+}
+
+export interface TemaDetalhe {
+  slug: string;
+  titulo: string;
+  tituloDisciplina: string;
+  baseLegal: string;
+  lei: string;
+  leiUrl: string;
+  aula: { videoId: string; titulo: string; canal: string | null } | null;
+  questoes: Questao[];
+  resultados: Record<string, boolean>;
+  proximoTema: string | null;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class TrilhaService {
+  private readonly API = `${environment.apiUrl}/trilhas`;
+  private http = inject(HttpClient);
+  private authService = inject(Auth);
+
+  getTrilha(slug: string): Observable<Trilha> {
+    return this.http.get<Trilha>(`${this.API}/${slug}`, { headers: this.getHeaders() });
+  }
+
+  getDisciplina(slug: string, disciplina: string): Observable<Disciplina> {
+    return this.http.get<Disciplina>(`${this.API}/${slug}/disciplinas/${disciplina}`, { headers: this.getHeaders() });
+  }
+
+  getTema(slug: string, disciplina: string, tema: string): Observable<TemaDetalhe> {
+    return this.http.get<TemaDetalhe>(`${this.API}/${slug}/disciplinas/${disciplina}/temas/${tema}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  getRevisao(slug: string): Observable<Questao[]> {
+    return this.http.get<Questao[]>(`${this.API}/${slug}/revisao`, { headers: this.getHeaders() });
+  }
+
+  salvarDataProva(slug: string, dataProva: string | null): Observable<void> {
+    return this.http.put<void>(`${this.API}/${slug}/plano`, { dataProva }, { headers: this.getHeaders() });
+  }
+
+  /** Data local em YYYY-MM-DD (toISOString usaria UTC e viraria o dia às 21h). */
+  static dataLocal(diasAFrente = 0): string {
+    const d = new Date();
+    d.setDate(d.getDate() + diasAFrente);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  private getHeaders(): HttpHeaders {
+    return new HttpHeaders({ Authorization: `Bearer ${this.authService.getToken()}` });
+  }
+}

@@ -1,0 +1,85 @@
+<div class="container pagina estreita">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
+    <a [routerLink]="['/trilhas', slug]">OAB 1ª fase</a>
+    <ng-container *ngIf="tema">
+      <span aria-hidden="true">/</span>
+      <a [routerLink]="['/trilhas', slug, disciplina]">{{ tema.tituloDisciplina }}</a>
+    </ng-container>
+  </nav>
+
+  <p *ngIf="carregando" class="text-muted text-center py-5" role="status">Carregando questões...</p>
+
+  <div *ngIf="erro" class="painel text-center mt-3">
+    <p class="mb-3">Não foi possível carregar as questões.</p>
+    <button class="btn btn-primary rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <ng-container *ngIf="!carregando && !erro">
+    <h1 class="titulo">{{ tema ? tema.titulo : 'Revisão dos erros' }}</h1>
+
+    <section *ngIf="tema" class="mb-4">
+      <p class="subtitulo mb-3">
+        <ng-container *ngIf="tema.baseLegal">Leia: {{ tema.baseLegal }}. </ng-container>
+        <a [href]="tema.leiUrl" target="_blank" rel="noopener">Abrir {{ tema.lei }}</a>
+      </p>
+
+      <ng-container *ngIf="tema.aula && videoUrl; else semAula">
+        <div class="ratio ratio-16x9 rounded-4 overflow-hidden">
+          <iframe [src]="videoUrl" [title]="tema.aula.titulo" allowfullscreen loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <p class="small text-muted mt-2 mb-0">
+          {{ tema.aula.titulo }}<ng-container *ngIf="tema.aula.canal"> · {{ tema.aula.canal }}</ng-container>
+        </p>
+      </ng-container>
+      <ng-template #semAula>
+        <a class="btn btn-light border rounded-pill px-4" [href]="urlBusca" target="_blank" rel="noopener">
+          Procurar aula no YouTube
+        </a>
+      </ng-template>
+    </section>
+
+    <p *ngIf="questoes.length === 0" class="painel text-center mb-0">
+      Nenhum erro para revisar hoje. As questões que você errar voltam aqui no dia seguinte.
+    </p>
+
+    <section *ngIf="questoes.length > 0" id="questoes">
+      <div class="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Questões">
+        <button *ngFor="let q of questoes; let i = index" type="button" class="bolinha"
+                [class.certa]="resultados[q.id] === true"
+                [class.errada]="resultados[q.id] === false"
+                [class.atual]="i === indice && !finalizado"
+                [attr.aria-label]="'Questão ' + (i + 1) + ', ' + estado(q)"
+                [attr.aria-current]="i === indice && !finalizado ? 'step' : null"
+                (click)="irPara(i)">{{ i + 1 }}</button>
+      </div>
+
+      <div *ngIf="finalizado; else responderQuestao" class="painel text-center">
+        <h2 class="h4 fw-bold">{{ tema ? 'Tema concluído' : 'Revisão concluída' }}</h2>
+        <p class="mb-4">Você acertou {{ acertos }} de {{ questoes.length }}.</p>
+        <a *ngIf="tema?.proximoTema as proximo" class="btn btn-primary rounded-pill px-4 me-2"
+           [routerLink]="['/trilhas', slug, disciplina, proximo]">Próximo tema</a>
+        <a class="btn btn-light border rounded-pill px-4" [routerLink]="disciplina ? ['/trilhas', slug, disciplina] : ['/trilhas', slug]">{{ disciplina ? 'Ver a disciplina' : 'Ver a trilha' }}</a>
+      </div>
+
+      <ng-template #responderQuestao>
+        @for (q of [questao]; track q.id) {
+          <app-question-card
+            [questao]="q"
+            [idUnico]="'questao-' + q.id"
+            [mostrarResultado]="mostrarResultado"
+            [ehCorreto]="resultados[q.id]"
+            [bloquearInteracao]="mostrarResultado"
+            [alternativaSelecionada]="alternativaSelecionada"
+            [exibirBotaoResponder]="!mostrarResultado"
+            (mudouOpcao)="alternativaSelecionada = $event"
+            (acaoResponder)="responder()">
+          </app-question-card>
+        }
+        <button *ngIf="mostrarResultado" type="button" class="btn btn-primary btn-lg rounded-pill w-100 mt-3"
+                (click)="proxima()">{{ temPendente ? 'Próxima questão' : 'Ver resultado' }}</button>
+      </ng-template>
+    </section>
+  </ng-container>
+</div>

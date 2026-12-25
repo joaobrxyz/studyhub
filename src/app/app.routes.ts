@@ -82,6 +82,35 @@ export const routes: Routes = [
     canActivate: [authGuard] 
   },
   {
+    path: 'trilhas',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilhas-inicio/trilhas-inicio').then((c) => c.TrilhasInicio)
+  },
+  {
+    path: 'trilhas/oab',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-resumo/trilha-resumo').then((c) => c.TrilhaResumo),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'trilhas/oab/revisao',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-estudo/trilha-estudo').then((c) => c.TrilhaEstudo),
+    canActivate: [authGuard, premiumGuard]
+  },
+  {
+    path: 'trilhas/oab/:disciplina',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-disciplina/trilha-disciplina').then((c) => c.TrilhaDisciplina),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'trilhas/oab/:disciplina/:tema',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-estudo/trilha-estudo').then((c) => c.TrilhaEstudo),
+    canActivate: [authGuard]
+  },
+  {
     path: 'dashboard',
     component: Dashboard,
     canActivate: [authGuard]
