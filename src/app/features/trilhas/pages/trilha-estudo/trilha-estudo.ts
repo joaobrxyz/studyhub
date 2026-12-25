@@ -13,7 +13,7 @@ import { buscarTrilhaInfo } from '../../trilhas-info';
   standalone: true,
   imports: [CommonModule, RouterModule, QuestionCard],
   templateUrl: './trilha-estudo.html',
-  styleUrls: ['../../trilhas.css', './trilha-estudo.css']
+  styleUrls: ['../../trilhas.css', '../../questoes.css', './trilha-estudo.css']
 })
 export class TrilhaEstudo implements OnInit {
   private route = inject(ActivatedRoute);

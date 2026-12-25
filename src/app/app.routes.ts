@@ -99,6 +99,18 @@ export const routes: Routes = [
     canActivate: [authGuard, premiumGuard]
   },
   {
+    path: 'trilhas/:slug/simulado',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-simulado/trilha-simulado').then((c) => c.TrilhaSimulado),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'trilhas/:slug/simulado/:id',
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-prova/trilha-prova').then((c) => c.TrilhaProva),
+    canActivate: [authGuard]
+  },
+  {
     path: 'trilhas/:slug/:disciplina',
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-disciplina/trilha-disciplina').then((c) => c.TrilhaDisciplina),
