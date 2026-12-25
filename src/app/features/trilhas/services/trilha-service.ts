@@ -8,10 +8,19 @@ import { environment } from '../../../../environments/environment.prod';
 export interface DisciplinaResumo {
   slug: string;
   titulo: string;
+  grupo: string;
   questoesNaProva: number;
   totalQuestoes: number;
   respondidas: number;
   acertos: number;
+  totalTemas: number;
+  temasConcluidos: number;
+}
+
+export interface ProgressoTrilha {
+  slug: string;
+  totalQuestoes: number;
+  respondidas: number;
   totalTemas: number;
   temasConcluidos: number;
 }
@@ -53,8 +62,8 @@ export interface Disciplina {
   slug: string;
   titulo: string;
   questoesNaProva: number;
-  lei: string;
-  leiUrl: string;
+  lei: string | null;
+  leiUrl: string | null;
   proximoTema: string | null;
   temas: TemaResumo[];
 }
@@ -64,8 +73,8 @@ export interface TemaDetalhe {
   titulo: string;
   tituloDisciplina: string;
   baseLegal: string;
-  lei: string;
-  leiUrl: string;
+  lei: string | null;
+  leiUrl: string | null;
   aula: { videoId: string; titulo: string; canal: string | null } | null;
   questoes: Questao[];
   resultados: Record<string, boolean>;
@@ -79,6 +88,10 @@ export class TrilhaService {
   private readonly API = `${environment.apiUrl}/trilhas`;
   private http = inject(HttpClient);
   private authService = inject(Auth);
+
+  listarProgresso(): Observable<ProgressoTrilha[]> {
+    return this.http.get<ProgressoTrilha[]>(this.API, { headers: this.getHeaders() });
+  }
 
   getTrilha(slug: string): Observable<Trilha> {
     return this.http.get<Trilha>(`${this.API}/${slug}`, { headers: this.getHeaders() });

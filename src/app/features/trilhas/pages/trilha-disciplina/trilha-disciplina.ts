@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Disciplina, TemaResumo, TrilhaService } from '../../services/trilha-service';
+import { buscarTrilhaInfo } from '../../trilhas-info';
 
 @Component({
   selector: 'app-trilha-disciplina',
@@ -14,7 +15,8 @@ export class TrilhaDisciplina implements OnInit {
   private route = inject(ActivatedRoute);
   private trilhaService = inject(TrilhaService);
 
-  readonly slug = 'oab';
+  readonly slug = this.route.snapshot.paramMap.get('slug')!;
+  readonly info = buscarTrilhaInfo(this.slug);
   readonly hoje = TrilhaService.dataLocal();
   disciplina: Disciplina | null = null;
   erro = false;
