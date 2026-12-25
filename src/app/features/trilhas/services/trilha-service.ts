@@ -26,6 +26,26 @@ export interface ProgressoTrilha {
   temasConcluidos: number;
 }
 
+export interface TemaDoDia {
+  disciplina: string;
+  tituloDisciplina: string;
+  tema: string;
+  titulo: string;
+  totalQuestoes: number;
+  respondidas: number;
+  feito: boolean;
+}
+
+export interface PlanoDoDia {
+  trilha: string;
+  dataProva: string | null; // YYYY-MM-DD
+  diasParaProva: number | null;
+  metaTemas: number;
+  temasFeitos: number;
+  revisoes: number;
+  temas: TemaDoDia[]; // Pode ser menor que a meta quando a prova está muito perto
+}
+
 export interface ProximoTema {
   disciplina: string;
   tituloDisciplina: string;
@@ -110,6 +130,10 @@ export class TrilhaService {
 
   listarProgresso(): Observable<ProgressoTrilha[]> {
     return this.http.get<ProgressoTrilha[]>(this.API, { headers: this.getHeaders() });
+  }
+
+  getPlanoDoDia(): Observable<PlanoDoDia[]> {
+    return this.http.get<PlanoDoDia[]>(`${this.API}/plano-do-dia`, { headers: this.getHeaders() });
   }
 
   getTrilha(slug: string): Observable<Trilha> {

@@ -1,0 +1,69 @@
+<section class="mb-4" aria-labelledby="titulo-plano">
+  <h2 id="titulo-plano" class="titulo">Plano de hoje</h2>
+
+  <p *ngIf="!planos && !erro" class="caixa aviso" role="status">Carregando seu plano...</p>
+
+  <div *ngIf="erro" class="caixa aviso">
+    Não foi possível carregar seu plano.
+    <button type="button" class="btn btn-light border rounded-pill px-3 ms-2" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <div *ngIf="planos?.length === 0" class="caixa vazio">
+    <p class="mb-3">Escolha uma trilha e responda à primeira questão. A partir daí, seu plano de cada dia aparece aqui.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a *ngFor="let t of trilhas" class="escolha" [routerLink]="['/trilhas', t.slug]" [style.--cor]="t.cor">{{ t.titulo }}</a>
+    </div>
+  </div>
+
+  <div *ngIf="planos?.length" class="planos">
+    <article *ngFor="let p of planos" class="caixa plano" [style.--cor]="p.info?.cor">
+      <div class="capa">
+        <a class="trilha" [routerLink]="['/trilhas', p.trilha]">{{ p.info?.titulo ?? p.trilha }}</a>
+        <p class="meta">{{ p.meta }}</p>
+        <p *ngIf="p.diasParaProva !== null || p.metaTemas > 0" class="prazo">
+          <ng-container *ngIf="p.diasParaProva !== null; else semData">
+            {{ p.diasParaProva === 1 ? 'A prova é amanhã.' : 'Faltam ' + p.diasParaProva + ' dias para a prova.' }}
+          </ng-container>
+          <ng-template #semData>
+            <a [routerLink]="['/trilhas', p.trilha]">Informe a data da prova</a> para ajustar o ritmo.
+          </ng-template>
+        </p>
+        <a *ngIf="p.proximo as t" class="btn comecar" [routerLink]="['/trilhas', p.trilha, t.disciplina, t.tema]">
+          {{ p.temasFeitos > 0 || t.respondidas > 0 ? 'Continuar' : 'Começar' }}
+        </a>
+        <a *ngIf="!p.proximo" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
+      </div>
+
+      <ul class="tarefas">
+        <li *ngFor="let t of p.temas">
+          <a [routerLink]="['/trilhas', p.trilha, t.disciplina, t.tema]">
+            <span class="marca" [class.feita]="t.feito">
+              <svg *ngIf="t.feito" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.5 3.5L13 5" /></svg>
+            </span>
+            <span class="texto">
+              <span class="nome">{{ t.titulo }}</span>
+              <span class="detalhe">{{ t.tituloDisciplina }}</span>
+            </span>
+            <span class="detalhe situacao">{{ t.feito ? 'Feito' : t.respondidas > 0 ? t.respondidas + ' de ' + t.totalQuestoes
+              : t.totalQuestoes === 1 ? '1 questão' : t.totalQuestoes + ' questões' }}</span>
+          </a>
+        </li>
+        <li *ngIf="p.restantes > 0" class="mais detalhe">
+          Mais {{ p.restantes }} {{ p.restantes === 1 ? 'tema' : 'temas' }} para terminar a tempo.
+        </li>
+        <li *ngIf="p.revisoes > 0">
+          <a [routerLink]="['/trilhas', p.trilha, 'revisao']">
+            <span class="marca"></span>
+            <span class="texto">
+              <span class="nome">Revisar {{ p.revisoes }} {{ p.revisoes === 1 ? 'erro' : 'erros' }}</span>
+              <span class="detalhe">Questões que você errou e já é hora de rever</span>
+            </span>
+            <span *ngIf="!premium" class="selo">Premium</span>
+          </a>
+        </li>
+        <li *ngIf="p.temas.length === 0 && p.revisoes === 0" class="mais detalhe">Nada pendente nesta trilha.</li>
+      </ul>
+    </article>
+  </div>
+</section>

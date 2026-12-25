@@ -7,6 +7,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ViewportScroller } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { take } from 'rxjs';
+import { PlanoDoDia } from '../trilhas/components/plano-do-dia/plano-do-dia';
 
 export interface HistoricoItem {
   pergunta: string;
@@ -18,7 +19,7 @@ export interface HistoricoItem {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, BaseChartDirective, RouterLink],
+  imports: [CommonModule, BaseChartDirective, RouterLink, PlanoDoDia],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
