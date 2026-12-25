@@ -118,7 +118,9 @@ abrirModalAssinatura() {
       return; 
     }
 
-    this.router.navigate(['/simulados/', simulado.id]);
+    this.router.navigate(simulado.trilha
+      ? ['/trilhas', simulado.trilha, 'simulado', simulado.id]
+      : ['/simulados/', simulado.id]);
   }
 
   excluirSimulado(id: string, event: Event) {

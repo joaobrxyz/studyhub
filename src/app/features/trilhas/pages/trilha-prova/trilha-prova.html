@@ -1,0 +1,127 @@
+<div class="container pagina estreita" [style.--cor]="info?.cor">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
+    <a [routerLink]="['/trilhas', slug]">{{ info?.titulo ?? 'Trilha' }}</a>
+    <span aria-hidden="true">/</span> <span aria-current="page">Simulado</span>
+  </nav>
+
+  <div *ngIf="erro" class="painel text-center">
+    <p class="mb-3">Não foi possível carregar o simulado.</p>
+    <button class="btn btn-cor rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <p *ngIf="!prova && !erro" class="text-muted text-center py-5" role="status">Carregando prova...</p>
+
+  <p *ngIf="prova && prova.questoes.length === 0" class="painel text-center">Este simulado não tem questões.</p>
+
+  <ng-container *ngIf="prova && prova.questoes.length > 0">
+    <div *ngIf="!andamento.finalizado" class="barra">
+      <div>
+        <span class="detalhe d-block">Tempo restante</span>
+        <strong class="tempo numeros" [class.acabando]="segundosRestantes <= 900" role="timer">{{ tempoRestante }}</strong>
+      </div>
+      <div>
+        <span class="detalhe d-block">Respondidas</span>
+        <strong class="tempo numeros">{{ respondidas }}/{{ prova.questoes.length }}</strong>
+      </div>
+      <button type="button" class="btn btn-cor rounded-pill px-4" (click)="entregar()">Entregar prova</button>
+    </div>
+
+    <ng-container *ngIf="andamento.finalizado">
+      <section class="faixa mb-4">
+        <p *ngIf="tempoEsgotado" class="mb-2">O tempo acabou e a prova foi entregue.</p>
+        <h1 class="titulo">{{ passou ? 'Você passaria' : 'Ainda não foi desta vez' }}</h1>
+        <p class="fs-5 mb-4">
+          Você acertou <strong>{{ acertos }} de {{ prova.questoes.length }}</strong> em {{ tempoGasto }}.
+          <ng-container *ngIf="!passou">
+            {{ prova.acertosParaPassar - acertos === 1 ? 'Faltou 1 acerto' : 'Faltaram ' + (prova.acertosParaPassar - acertos) + ' acertos' }}
+            para passar.
+          </ng-container>
+          <ng-container *ngIf="passou">O mínimo é {{ prova.acertosParaPassar }}.</ng-container>
+        </p>
+        <!-- Placar: a marca mostra o mínimo para passar -->
+        <div class="placar mb-4" aria-hidden="true">
+          <span [style.width.%]="(acertos / prova.questoes.length) * 100"></span>
+          <i [style.left.%]="(prova.acertosParaPassar / prova.questoes.length) * 100"></i>
+        </div>
+        <a class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" [routerLink]="['/trilhas', slug, 'simulado']">Fazer outro simulado</a>
+        <button type="button" class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" [disabled]="salvando" (click)="refazer()">Refazer este</button>
+      </section>
+
+      <div *ngIf="erroAoSalvar && !salvando" class="painel mb-4" role="alert">
+        <p class="mb-3">O resultado ainda não foi salvo no seu desempenho.</p>
+        <button type="button" class="btn btn-cor rounded-pill px-4" (click)="salvarResultado()">Salvar resultado</button>
+      </div>
+
+      <section class="mb-5">
+        <h2 class="secao mb-1">Resultado por matéria</h2>
+        <p class="detalhe mb-3">Primeiro, as matérias em que você perdeu mais pontos. Clique em um tema para estudar.</p>
+        <ul class="materias">
+          <li *ngFor="let m of resultado">
+            <div class="linha">
+              <a class="fw-semibold" [routerLink]="['/trilhas', slug, m.slug]">{{ m.titulo }}</a>
+              <span class="numeros">{{ m.acertos }} de {{ m.indices.length }}</span>
+            </div>
+            <div class="tira" aria-hidden="true">
+              <span *ngFor="let i of m.indices" [class.certa]="acertou(prova.questoes[i])"
+                    [class.errada]="!acertou(prova.questoes[i])"></span>
+            </div>
+            <div *ngIf="m.temasErrados.length > 0" class="temas">
+              <a *ngFor="let t of m.temasErrados" [routerLink]="['/trilhas', slug, m.slug, t.slug]">{{ t.titulo }}</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+
+    <section id="questao">
+      <h2 *ngIf="andamento.finalizado" class="secao mb-3">Rever as questões</h2>
+      <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+        <div>
+          <h3 class="secao numeros">Questão {{ andamento.indice + 1 }} de {{ prova.questoes.length }}</h3>
+          <span class="detalhe">{{ item.tituloDisciplina }}</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="passo" aria-label="Questão anterior" [disabled]="andamento.indice === 0"
+                  (click)="irPara(andamento.indice - 1)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></button>
+          <button type="button" class="passo" aria-label="Próxima questão" [disabled]="andamento.indice === prova.questoes.length - 1"
+                  (click)="irPara(andamento.indice + 1)"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></button>
+        </div>
+      </div>
+
+      <details class="mb-3">
+        <summary>Ver todas as questões</summary>
+        <div class="mapa">
+          <div *ngFor="let m of materias">
+            <span class="detalhe d-block mb-1">{{ m.titulo }}</span>
+            <div class="d-flex flex-wrap gap-2">
+              <button *ngFor="let i of m.indices" type="button" class="bolinha"
+                      [class.respondida]="!andamento.finalizado && andamento.respostas[prova.questoes[i].id]"
+                      [class.certa]="andamento.finalizado && acertou(prova.questoes[i])"
+                      [class.errada]="andamento.finalizado && !acertou(prova.questoes[i])"
+                      [class.atual]="i === andamento.indice"
+                      [attr.aria-label]="'Questão ' + (i + 1) + ', ' + estado(prova.questoes[i])"
+                      [attr.aria-current]="i === andamento.indice ? 'step' : null"
+                      (click)="irPara(i)">{{ i + 1 }}</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <app-question-card
+        [questao]="questao"
+        [idUnico]="'prova-' + questao.id"
+        [mostrarResultado]="andamento.finalizado"
+        [ehCorreto]="acertou(questao)"
+        [bloquearInteracao]="andamento.finalizado"
+        [alternativaSelecionada]="andamento.respostas[questao.id] ?? null"
+        (mudouOpcao)="responder($event)">
+      </app-question-card>
+
+      <button *ngIf="andamento.indice < prova.questoes.length - 1" type="button"
+              class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="irPara(andamento.indice + 1)">Próxima questão</button>
+      <button *ngIf="andamento.indice === prova.questoes.length - 1 && !andamento.finalizado" type="button"
+              class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="entregar()">Entregar prova</button>
+    </section>
+  </ng-container>
+</div>

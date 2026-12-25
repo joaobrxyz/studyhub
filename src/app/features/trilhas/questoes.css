@@ -1,0 +1,30 @@
+/* Navegação entre questões, usada no estudo de um tema e no simulado */
+.passo {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+  background: #fff;
+  color: #0f172a;
+}
+.passo:hover:enabled { border-color: var(--cor); color: var(--cor); }
+.passo:disabled { opacity: 0.4; }
+
+/* Um traço por questão */
+.tira { display: flex; align-items: center; gap: 4px; height: 12px; }
+.tira span { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: #dbe2ea; }
+.tira.densa { gap: 0; }
+.tira.densa span { border-radius: 0; }
+.tira .certa { background: #16a34a; }
+.tira .errada { background: #dc2626; }
+.tira .atual { height: 12px; min-width: 4px; background: #0f172a; }
+
+details { margin-top: 0.5rem; }
+summary { display: inline-block; color: #475569; font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; padding: 0.35rem 0; }
+
+.bolinha { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #e2e8f0; color: #334155; font-weight: 600; }
+.bolinha.certa { background: #dcfce7; color: #166534; }
+.bolinha.errada { background: #fee2e2; color: #b91c1c; }
+.bolinha.atual { border-color: var(--cor); }

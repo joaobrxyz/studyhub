@@ -12,6 +12,7 @@ export interface Simulado {
   quantidadeQuestoes: number;
   questoes?: string[]; 
   dificuldade: string;
+  trilha?: string | null; // Preenchido nos simulados no formato da prova
 }
 
 export enum Dificuldade {

@@ -1,0 +1,37 @@
+<div class="container pagina estreita" [style.--cor]="info?.cor">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
+    <a [routerLink]="['/trilhas', slug]">{{ info?.titulo ?? 'Trilha' }}</a>
+    <span aria-hidden="true">/</span> <span aria-current="page">Simulado</span>
+  </nav>
+
+  <p *ngIf="!info?.prova" class="painel text-center">Esta trilha não tem simulado da prova.</p>
+
+  <ng-container *ngIf="info?.prova as prova">
+    <section class="faixa mb-4">
+      <h1 class="titulo">Simulado {{ prova.nome }}</h1>
+      <p class="fs-5 mb-4">
+        {{ prova.questoes }} questões em {{ prova.horas }} horas. Para passar, acerte pelo menos {{ prova.acertosParaPassar }}.
+      </p>
+      <button type="button" class="btn btn-claro rounded-pill px-4 py-2" [disabled]="gerando" (click)="comecar()">
+        {{ gerando ? 'Montando a prova...' : 'Começar simulado' }}
+      </button>
+    </section>
+
+    <div *ngIf="erro === 'limite'" class="painel mb-4" role="alert">
+      <h2 class="secao mb-2">Você já usou os 2 simulados gratuitos deste mês</h2>
+      <p>Com o Premium, você faz quantos quiser. Os que você já criou continuam em Meus Simulados.</p>
+      <a class="btn btn-cor rounded-pill px-4 me-2 mb-2" routerLink="/premium">Conhecer o Premium</a>
+      <a class="btn btn-light border rounded-pill px-4 mb-2" routerLink="/simulados">Ver meus simulados</a>
+    </div>
+    <p *ngIf="erro === 'falha'" class="painel mb-4" role="alert">Não foi possível montar a prova. Tente de novo.</p>
+
+    <ul class="regras">
+      <li><strong>Proporção real.</strong> Cada matéria tem o mesmo número de questões da prova.</li>
+      <li><strong>Questões novas primeiro.</strong> As que você ainda não respondeu têm preferência no sorteio.</li>
+      <li><strong>Correção só no fim.</strong> Você vê se passaria e quais temas estudar.</li>
+      <li><strong>Pode parar e voltar.</strong> As respostas e o tempo ficam guardados neste navegador.</li>
+      <li><strong>Sem Premium, são 2 por mês.</strong> O limite vale junto com o gerador automático.</li>
+    </ul>
+  </ng-container>
+</div>

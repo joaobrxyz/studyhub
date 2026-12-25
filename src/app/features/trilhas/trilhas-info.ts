@@ -9,8 +9,8 @@ export interface TrilhaInfo {
   materias: number;
   /** Texto usado para procurar aulas no YouTube quando o tema não tem uma cadastrada. */
   busca: string;
-  /** Acerto mínimo na prova, quando existe. */
-  acertoMinimo?: number;
+  /** Regras da prova, para as trilhas que têm simulado no formato dela. */
+  prova?: { nome: string; questoes: number; horas: number; acertosParaPassar: number };
 }
 
 /** Trilhas na ordem em que aparecem na tela. O conteúdo de cada uma vem da API. */
@@ -23,7 +23,7 @@ export const TRILHAS: TrilhaInfo[] = [
     cor: '#9f1239',
     materias: 20,
     busca: 'OAB',
-    acertoMinimo: 50
+    prova: { nome: 'OAB', questoes: 80, horas: 5, acertosParaPassar: 40 }
   },
   {
     slug: 'enem',

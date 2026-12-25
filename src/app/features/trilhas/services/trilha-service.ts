@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Auth } from '../../../core/services/auth';
 import { Questao } from '../../../core/models/Question';
+import { Dificuldade } from '../../simulados/services/simulado';
 import { environment } from '../../../../environments/environment.prod';
 
 export interface DisciplinaResumo {
@@ -81,6 +82,24 @@ export interface TemaDetalhe {
   proximoTema: string | null;
 }
 
+export interface ItemProva {
+  questaoId: string;
+  disciplina: string;
+  tituloDisciplina: string;
+  tema: string;
+  tituloTema: string;
+}
+
+export interface Prova {
+  id: string;
+  nome: string;
+  dificuldade: Dificuldade;
+  duracaoMinutos: number;
+  acertosParaPassar: number;
+  questoes: Questao[];
+  itens: ItemProva[]; // Mesma ordem de "questoes"
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -109,6 +128,14 @@ export class TrilhaService {
 
   getRevisao(slug: string): Observable<Questao[]> {
     return this.http.get<Questao[]>(`${this.API}/${slug}/revisao`, { headers: this.getHeaders() });
+  }
+
+  gerarProva(slug: string): Observable<{ id: string }> {
+    return this.http.post<{ id: string }>(`${this.API}/${slug}/simulado`, {}, { headers: this.getHeaders() });
+  }
+
+  getProva(slug: string, id: string): Observable<Prova> {
+    return this.http.get<Prova>(`${this.API}/${slug}/simulado/${id}`, { headers: this.getHeaders() });
   }
 
   salvarDataProva(slug: string, dataProva: string | null): Observable<void> {
