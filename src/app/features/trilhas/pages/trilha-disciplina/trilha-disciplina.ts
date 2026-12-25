@@ -36,4 +36,10 @@ export class TrilhaDisciplina implements OnInit {
   concluido(tema: TemaResumo): boolean {
     return tema.respondidas === tema.totalQuestoes;
   }
+
+  situacao(tema: TemaResumo): string {
+    if (this.concluido(tema)) return `${tema.acertos} de ${tema.totalQuestoes} certas`;
+    if (tema.respondidas > 0) return `${tema.respondidas} de ${tema.totalQuestoes} feitas`;
+    return tema.totalQuestoes === 1 ? '1 questão' : `${tema.totalQuestoes} questões`;
+  }
 }

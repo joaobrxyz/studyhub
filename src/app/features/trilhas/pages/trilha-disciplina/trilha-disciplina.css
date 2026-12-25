@@ -1,19 +1,58 @@
-.temas li + li { margin-top: 0.5rem; }
+.caminho { list-style: none; margin: 0; padding: 0; }
+.caminho li { position: relative; display: flex; gap: 1rem; padding-bottom: 0.5rem; }
 
-.tema { display: flex; align-items: center; gap: 1rem; }
-.tema.atual { border-color: #2563eb; }
+/* Linha que liga uma parada à próxima; fica colorida no trecho já percorrido */
+.caminho li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 32px;
+  bottom: -12px;
+  width: 4px;
+  background: #dbe2ea;
+}
+.caminho li.feito:not(:last-child)::before { background: var(--cor); }
 
-.numero {
-  flex: 0 0 36px;
-  height: 36px;
+.parada {
+  position: relative;
+  flex: 0 0 44px;
+  height: 44px;
+  margin-top: 12px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #eff6ff;
-  color: #2563eb;
+  border: 4px solid #dbe2ea;
+  background: #fff;
+  color: #475569;
   font-weight: 700;
 }
-.numero.feito { background: #dcfce7; color: #15803d; }
+.feito .parada { background: var(--cor); border-color: var(--cor); color: #fff; }
+.atual .parada { border-color: var(--cor); color: var(--cor); }
 
-.situacao { text-align: right; white-space: nowrap; }
-.hoje { color: #2563eb; font-weight: 700; }
+.tema {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  min-height: 68px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 1rem;
+  color: #0f172a;
+  text-decoration: none;
+}
+.tema:hover { background: color-mix(in srgb, var(--cor) 7%, #fff); }
+.atual .tema { background: #fff; box-shadow: 0 0 0 2px var(--cor); padding-block: 1.1rem; margin-bottom: 0.5rem; }
+
+.texto { flex: 1 1 260px; }
+.nome { font-weight: 600; }
+.atual .nome { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+.situacao { font-size: 0.9rem; color: #475569; }
+.hoje { color: var(--cor); font-weight: 700; }
+.acao { flex-basis: auto; background: var(--cor); color: #fff; font-weight: 600; border-radius: 50rem; padding: 0.4rem 1.25rem; margin-top: 0.5rem; }
+
+@media (min-width: 768px) {
+  .situacao { text-align: right; }
+  .acao { margin-top: 0; }
+}
