@@ -1,30 +1,29 @@
 <div class="container pagina">
   <h1 class="titulo">Trilhas de estudo</h1>
-  <p class="subtitulo">Questões por tema, revisão dos erros e um cronograma até a sua prova.</p>
+  <p class="subtitulo">Escolha uma trilha e avance tema por tema, no seu ritmo ou até a data da prova.</p>
 
   <div class="areas">
     <section *ngFor="let area of areas; let primeira = first" [class.larga]="primeira || area.trilhas.length > 1">
       <h2 class="secao mb-3">{{ area.nome }}</h2>
       <div class="lista">
-        <article *ngFor="let t of area.trilhas" class="trilha" [ngClass]="primeira ? 'destaque' : 'painel'">
-          <h3 class="nome">{{ t.titulo }}</h3>
-          <p class="descricao">{{ t.descricao }}</p>
-
-          <div *ngIf="comecou(t.slug)" class="mb-3">
-            <div class="medidor mb-2">
-              <span [style.width.%]="(progresso[t.slug].respondidas / progresso[t.slug].totalQuestoes) * 100"></span>
-            </div>
-            <span class="detalhe numeros">
-              {{ progresso[t.slug].temasConcluidos }} de {{ progresso[t.slug].totalTemas }} temas,
-              {{ progresso[t.slug].respondidas }} de {{ progresso[t.slug].totalQuestoes }} questões
+        <a *ngFor="let t of area.trilhas" class="trilha" [class.principal]="primeira" [style.--cor]="t.cor"
+           [routerLink]="['/trilhas', t.slug]">
+          <span class="capa">
+            <span class="nome">{{ t.titulo }}</span>
+            <app-trilha-caminho [paradas]="t.materias" [feito]="feito(t.slug)"></app-trilha-caminho>
+          </span>
+          <span class="corpo">
+            <span class="descricao">{{ t.descricao }}</span>
+            <span class="rodape">
+              <span class="acao">{{ feito(t.slug) ? 'Continuar' : 'Começar' }}</span>
+              <span class="detalhe numeros">
+                {{ feito(t.slug)
+                  ? progresso[t.slug].temasConcluidos + ' de ' + progresso[t.slug].totalTemas + ' temas concluídos'
+                  : t.materias + ' matérias' }}
+              </span>
             </span>
-          </div>
-
-          <a class="btn rounded-pill px-4" [ngClass]="primeira ? 'btn-primary' : 'btn-outline-primary'"
-             [routerLink]="['/trilhas', t.slug]" [attr.aria-label]="(comecou(t.slug) ? 'Continuar ' : 'Abrir ') + t.titulo">
-            {{ comecou(t.slug) ? 'Continuar' : 'Abrir trilha' }}
-          </a>
-        </article>
+          </span>
+        </a>
       </div>
     </section>
   </div>

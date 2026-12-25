@@ -3,18 +3,23 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DisciplinaResumo, Trilha, TrilhaService } from '../../services/trilha-service';
+import { TrilhaCaminho } from '../../components/trilha-caminho/trilha-caminho';
 import { buscarTrilhaInfo } from '../../trilhas-info';
+
+interface MateriaNaTela extends DisciplinaResumo {
+  tracos: boolean[];
+}
 
 interface GrupoDisciplinas {
   titulo: string;
   questoes: number;
-  itens: DisciplinaResumo[];
+  itens: MateriaNaTela[];
 }
 
 @Component({
   selector: 'app-trilha-resumo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TrilhaCaminho],
   templateUrl: './trilha-resumo.html',
   styleUrls: ['../../trilhas.css', './trilha-resumo.css']
 })
@@ -72,7 +77,9 @@ export class TrilhaResumo implements OnInit {
     const peso = (itens: DisciplinaResumo[]) => itens.reduce((soma, d) => soma + d.questoesNaProva, 0);
     return [...new Set(disciplinas.map((d) => d.grupo))]
       .map((titulo) => {
-        const itens = disciplinas.filter((d) => d.grupo === titulo);
+        const itens = disciplinas
+          .filter((d) => d.grupo === titulo)
+          .map((d) => ({ ...d, tracos: Array.from({ length: d.totalTemas }, (_, i) => i < d.temasConcluidos) }));
         return { titulo, itens, questoes: peso(itens) };
       })
       .sort((a, b) => b.questoes - a.questoes);

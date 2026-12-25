@@ -1,8 +1,35 @@
-.resumo { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; }
-.grande { display: block; font-size: 2rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.grande small { font-size: 1.1rem; font-weight: 500; color: #cbd5e1; }
+.topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; }
 
 .proximos { margin: 0; padding-left: 1.25rem; }
 .proximos li + li { margin-top: 0.75rem; }
-.proximos a { font-weight: 600; text-decoration: none; }
+.proximos li::marker { color: var(--cor); font-weight: 700; }
+.proximos a { color: #0f172a; font-weight: 600; text-decoration: none; }
 .proximos a:hover { text-decoration: underline; }
+
+.grupo { display: grid; gap: 0.75rem 2rem; margin-bottom: 2rem; }
+.materias { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+.materias li + li { border-top: 1px solid #eef2f6; }
+
+.materia {
+  display: grid;
+  gap: 0.6rem 1.5rem;
+  align-items: center;
+  padding: 0.95rem 1.25rem;
+  color: #0f172a;
+  text-decoration: none;
+}
+.materia:hover { background: color-mix(in srgb, var(--cor) 6%, #fff); }
+:host .materia:focus-visible { outline-offset: -3px; }
+
+.tracos { display: flex; gap: 4px; margin-bottom: 0.35rem; }
+.tracos span { flex: 1; max-width: 28px; height: 6px; border-radius: 3px; background: #dbe2ea; }
+.tracos .feito { background: var(--cor); }
+
+@media (min-width: 768px) {
+  .materia { grid-template-columns: 1fr 240px; }
+}
+@media (min-width: 1200px) {
+  .grupo { grid-template-columns: 190px 1fr; }
+  .cabecalho { padding-top: 1rem; }
+  .cabecalho .detalhe { display: block; margin-top: 0.25rem; }
+}

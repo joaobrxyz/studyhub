@@ -1,4 +1,4 @@
-<div class="container pagina">
+<div class="container pagina" [style.--cor]="info?.cor">
   <nav class="migalhas" aria-label="Você está em">
     <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span> <span>{{ info?.area }}</span>
     <span aria-hidden="true">/</span> <span aria-current="page">{{ info?.titulo ?? trilha?.titulo }}</span>
@@ -6,43 +6,39 @@
 
   <div *ngIf="erro" class="painel text-center">
     <p class="mb-3">Não foi possível carregar a trilha.</p>
-    <button class="btn btn-primary rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+    <button class="btn btn-cor rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
   </div>
 
   <p *ngIf="!trilha && !erro" class="text-muted text-center py-5" role="status">Carregando trilha...</p>
 
   <ng-container *ngIf="trilha && !erro">
-    <h1 class="titulo mb-4">Trilha {{ info?.titulo ?? trilha.titulo }}</h1>
-
-    <p *ngIf="trilha.disciplinas.length === 0" class="painel text-center">Esta trilha ainda não tem questões.</p>
+    <ng-container *ngIf="trilha.disciplinas.length === 0">
+      <h1 class="titulo mb-4">{{ info?.titulo ?? trilha.titulo }}</h1>
+      <p class="painel text-center">Esta trilha ainda não tem questões.</p>
+    </ng-container>
 
     <ng-container *ngIf="trilha.disciplinas.length > 0">
-      <section class="destaque mb-3" aria-label="Seu progresso">
-        <div class="resumo">
-          <div>
-            <span class="grande">{{ progresso }}%</span>
-            <span class="detalhe">da trilha</span>
-          </div>
-          <div>
-            <span class="grande">{{ trilha.temasConcluidos }}<small>/{{ trilha.totalTemas }}</small></span>
-            <span class="detalhe">temas concluídos</span>
-          </div>
-          <div *ngIf="trilha.respondidas > 0">
-            <span class="grande">{{ taxaAcerto }}%</span>
-            <span class="detalhe">de acerto{{ info?.acertoMinimo ? ' (a prova pede ' + info?.acertoMinimo + '%)' : '' }}</span>
-          </div>
+      <section class="faixa mb-4" aria-label="Seu progresso">
+        <div class="topo">
+          <h1 class="titulo mb-0">{{ info?.titulo ?? trilha.titulo }}</h1>
+          <p class="numeros mb-0">
+            <strong>{{ progresso }}%</strong> da trilha,
+            <strong>{{ trilha.temasConcluidos }}</strong> de {{ trilha.totalTemas }} temas concluídos<ng-container
+            *ngIf="trilha.respondidas > 0">,
+            <strong>{{ taxaAcerto }}%</strong> de acerto{{ info?.acertoMinimo ? ' (a prova pede ' + info?.acertoMinimo + '%)' : '' }}</ng-container>
+          </p>
         </div>
-        <div class="medidor my-4" role="progressbar" aria-label="Progresso da trilha"
-             [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="100">
-          <span [style.width.%]="progresso"></span>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-          <a *ngIf="trilha.proximos[0] as proximo" class="btn btn-primary rounded-pill px-4"
+
+        <app-trilha-caminho class="my-4" [paradas]="trilha.disciplinas.length"
+                            [feito]="trilha.respondidas / trilha.totalQuestoes"></app-trilha-caminho>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a *ngIf="trilha.proximos[0] as proximo" class="btn btn-claro rounded-pill px-4 py-2"
              [routerLink]="['/trilhas', slug, proximo.disciplina, proximo.tema]">
             {{ trilha.respondidas > 0 ? 'Continuar de onde parei' : 'Começar pelo primeiro tema' }}
           </a>
-          <strong *ngIf="trilha.proximos.length === 0" class="align-self-center">Você concluiu todos os temas.</strong>
-          <a *ngIf="trilha.revisoesPendentes > 0" class="btn btn-outline-light rounded-pill px-4"
+          <strong *ngIf="trilha.proximos.length === 0" class="me-2">Você concluiu todos os temas.</strong>
+          <a *ngIf="trilha.revisoesPendentes > 0" class="btn btn-outline-light rounded-pill px-4 py-2"
              [routerLink]="['/trilhas', slug, 'revisao']">
             Revisar {{ trilha.revisoesPendentes }} {{ trilha.revisoesPendentes === 1 ? 'erro' : 'erros' }}
             <span class="selo-premium">Premium</span>
@@ -87,25 +83,30 @@
         </section>
       </div>
 
-      <section *ngFor="let grupo of grupos" class="mb-4">
-        <div class="d-flex align-items-baseline gap-2 mb-3">
+      <section *ngFor="let grupo of grupos" class="grupo">
+        <div class="cabecalho">
           <h2 class="secao">{{ grupo.titulo }}</h2>
           <span *ngIf="grupo.questoes > 0" class="detalhe">{{ grupo.questoes }} das {{ questoesDaProva }} questões da prova</span>
         </div>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-          <div class="col" *ngFor="let d of grupo.itens">
-            <a class="cartao" [routerLink]="['/trilhas', slug, d.slug]">
-              <span class="d-block fw-semibold">{{ d.titulo }}</span>
-              <span class="detalhe d-block mb-3">
-                {{ d.questoesNaProva ? d.questoesNaProva + ' questões na prova' : d.totalQuestoes + ' questões' }}
+        <ul class="materias">
+          <li *ngFor="let d of grupo.itens">
+            <a class="materia" [routerLink]="['/trilhas', slug, d.slug]">
+              <span>
+                <span class="d-block fw-semibold">{{ d.titulo }}</span>
+                <span class="detalhe">
+                  {{ d.questoesNaProva ? d.questoesNaProva + ' questões na prova' : d.totalQuestoes + ' questões' }}
+                </span>
               </span>
-              <span class="medidor d-block mb-2" [class.feito]="d.temasConcluidos === d.totalTemas">
-                <span [style.width.%]="(d.respondidas / d.totalQuestoes) * 100"></span>
+              <span class="andamento">
+                <!-- Um traço por tema da matéria -->
+                <span class="tracos" aria-hidden="true">
+                  <span *ngFor="let feito of d.tracos" [class.feito]="feito"></span>
+                </span>
+                <span class="detalhe numeros">{{ d.temasConcluidos }} de {{ d.totalTemas }} temas</span>
               </span>
-              <span class="detalhe numeros">{{ d.temasConcluidos }} de {{ d.totalTemas }} temas</span>
             </a>
-          </div>
-        </div>
+          </li>
+        </ul>
       </section>
     </ng-container>
   </ng-container>

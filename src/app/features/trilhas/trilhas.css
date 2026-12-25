@@ -6,24 +6,30 @@
 
 .migalhas { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.9rem; margin-bottom: 1.25rem; color: #64748b; }
 .migalhas a { color: #475569; text-decoration: none; }
-.migalhas a:hover { color: #2563eb; text-decoration: underline; }
+.migalhas a:hover { text-decoration: underline; }
 
-.titulo { color: #0f172a; font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; margin-bottom: 0.35rem; }
+.titulo { color: #0f172a; font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; margin-bottom: 0.5rem; }
 .subtitulo { color: #475569; margin-bottom: 1.75rem; }
+.subtitulo a { color: var(--cor); }
 .secao { color: #0f172a; font-size: 1.2rem; font-weight: 700; margin: 0; }
 .detalhe { color: #64748b; font-size: 0.875rem; }
 
 .painel { background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; }
 
-/* Faixa principal */
-.destaque { background: #0f172a; color: #fff; border-radius: 1.25rem; padding: clamp(1.5rem, 4vw, 2.25rem); }
-.destaque .detalhe { color: #cbd5e1; }
+/* Tudo que é destaque usa a cor da trilha, definida em .pagina */
+.pagina { --cor: #2563eb; }
+.pagina a:not(.btn):hover { color: var(--cor); }
+:host a:focus-visible, :host button:focus-visible, :host summary:focus-visible { outline: 3px solid var(--cor); outline-offset: 2px; }
 
-.medidor { height: 8px; border-radius: 4px; background: #e2e8f0; overflow: hidden; }
-.medidor > span { display: block; height: 100%; border-radius: 4px; background: #2563eb; }
-.medidor.feito > span { background: #16a34a; }
-.destaque .medidor { background: #334155; }
-.destaque .medidor > span { background: #60a5fa; }
+.faixa { background: var(--cor); color: #fff; border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2.5rem); }
+.faixa .titulo { color: #fff; }
+.faixa .detalhe { color: rgba(255, 255, 255, 0.85); }
+.faixa a:focus-visible { outline-color: #fff; }
+
+.btn-cor { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; background: var(--cor); font-weight: 600; }
+.btn-cor:hover { background: color-mix(in srgb, var(--cor) 85%, #000); }
+.btn-claro { background: #fff; color: var(--cor); font-weight: 600; }
+.btn-claro:hover { background: rgba(255, 255, 255, 0.88); color: var(--cor); }
 
 .selo-premium {
   background: #facc15;
@@ -35,16 +41,4 @@
   margin-left: 0.35rem;
 }
 
-.cartao {
-  display: block;
-  height: 100%;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  padding: 1.1rem 1.25rem;
-  color: #1e293b;
-  text-decoration: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-a.cartao:hover, a.cartao:focus-visible { border-color: #2563eb; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07); }
 .numeros { font-variant-numeric: tabular-nums; }
