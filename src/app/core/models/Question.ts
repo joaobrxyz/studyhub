@@ -6,6 +6,7 @@ export interface Questao {
   disciplina: string;
   dificuldade: string;
   ano: string; 
+  edicao: string;
   instituicao: string;
   topicos: string[];
   resolucaoTexto?: string;

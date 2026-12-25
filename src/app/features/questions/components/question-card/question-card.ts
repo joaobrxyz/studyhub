@@ -1,5 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject, OnInit} from '@angular/core';import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MarkdownComponent } from 'ngx-markdown';
@@ -9,6 +8,9 @@ import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
 import { HistoricoService } from '../../services/historico-service';
 import { Auth } from '../../../../core/services/auth';
 import { take } from 'rxjs';
+import { Router } from '@angular/router';
+import { UserService } from '../../../profile/services/user-service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-question-card',
@@ -17,7 +19,7 @@ import { take } from 'rxjs';
   templateUrl: './question-card.html',
   styleUrls: ['./question-card.css']
 })
-export class QuestionCard implements OnChanges {
+export class QuestionCard implements OnChanges, OnInit {
   private sanitizer = inject(DomSanitizer);
   private historicoService = inject(HistoricoService);
   private authService = inject(Auth);
@@ -45,6 +47,10 @@ export class QuestionCard implements OnChanges {
 
   exibirResolucao = false;
   videoUrl: SafeResourceUrl | null = null;
+  private userService = inject(UserService);
+  private router = inject(Router);
+
+  isPremium = false;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['questao'] && this.questao) {
@@ -54,9 +60,41 @@ export class QuestionCard implements OnChanges {
     }
   }
 
+  ngOnInit() {
+    if (this.authService.isLoggedIn()) {
+        this.userService.getUsuarioLogado()
+          .pipe(take(1))
+          .subscribe(user => {
+            this.isPremium = user?.premium || false;
+          });
+      }
+    }
+
   // Método para alternar a visualização da resolução
   alternarResolucao() {
+    if (!this.isPremium) {
+      this.abrirModalAssinatura();
+      return;
+    }
     this.exibirResolucao = !this.exibirResolucao;
+  }
+
+  abrirModalAssinatura() {
+    Swal.fire({
+      title: 'Recurso Premium',
+      text: 'A resolução detalhada das questões é exclusiva para membros do StudyHub premium.',
+      icon: 'info',
+      showCancelButton: true,
+      confirmButtonText: 'Conhecer StudyHub premium',
+      cancelButtonText: 'Agora não',
+      confirmButtonColor: '#f59e0b',
+      cancelButtonColor: '#6c757d',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.router.navigate(['/premium']);
+      }
+    });
   }
 
   // Método para sanitizar a URL do YouTube

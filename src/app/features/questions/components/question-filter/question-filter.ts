@@ -63,7 +63,7 @@ export class QuestionFilter {
     instituicao: {
       Enade: false,
       Enem: false,
-      FGV: false 
+      OAB: false 
     },
     ano: {
       '2025': false,
@@ -84,6 +84,12 @@ export class QuestionFilter {
     Humanas: 'Humanas',
     Fisica: 'Física',
     Quimica: 'Química'
+  };
+
+  private instituicaoMap: { [key: string]: string } = {
+    Enade: 'Enade',
+    Enem: 'Enem',
+    OAB: 'OAB - FGV'
   };
 
   outrasDisciplinas: any[] = [{ checked: false, value: '' }];
@@ -129,13 +135,20 @@ export class QuestionFilter {
     // 2. INSTITUIÇÕES
     if (filtros.instituicoes) {
       filtros.instituicoes.forEach((inst: string) => {
-        // @ts-ignore
-        if (this.filtrosEstaticos.instituicao.hasOwnProperty(inst)) {
-           // @ts-ignore
-           this.filtrosEstaticos.instituicao[inst] = true;
+
+        const chave = Object.keys(this.instituicaoMap)
+          .find(key => this.instituicaoMap[key] === inst);
+
+        if (chave) {
+          // @ts-ignore
+          this.filtrosEstaticos.instituicao[chave] = true;
         } else {
-           this.outrasInstituicoes.unshift({ checked: true, value: inst });
+          this.outrasInstituicoes.unshift({
+            checked: true,
+            value: inst
+          });
         }
+
       });
     }
 
@@ -185,7 +198,7 @@ export class QuestionFilter {
         Quimica: false
       },
       instituicao: {
-        FGV: false,
+        OAB: false,
         Enem: false,
         Enade: false
       },
@@ -249,8 +262,8 @@ export class QuestionFilter {
 
     // Coleta Estáticos de Instituição
     const instituicoesEstaticas = Object.entries(this.filtrosEstaticos.instituicao)
-      .filter(([key, value]) => value === true)
-      .map(([key, value]) => key); 
+    .filter(([key, value]) => value === true)
+    .map(([key]) => this.instituicaoMap[key] || key);
     instituicoesFinais.push(...instituicoesEstaticas);
 
     // Coleta Dinâmicos de Instituição
