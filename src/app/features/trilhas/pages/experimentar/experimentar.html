@@ -47,10 +47,14 @@
             [bloquearInteracao]="mostrarResultado"
             [alternativaSelecionada]="alternativaSelecionada"
             [exibirBotaoResponder]="!mostrarResultado"
+            [resolucaoLivre]="true"
             (mudouOpcao)="alternativaSelecionada = $event"
             (acaoResponder)="responder()">
           </app-question-card>
         }
+        <p *ngIf="mostrarResultado && questoes[posicao].resolucaoTexto" class="detalhe mt-3 mb-0">
+          Aqui a resolução está liberada para você conhecer. Nas outras questões, ela faz parte do Premium.
+        </p>
         <button *ngIf="mostrarResultado" type="button" class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="avancar()">
           {{ posicao + 1 < total ? 'Próxima questão' : 'Ver resultado' }}
         </button>
