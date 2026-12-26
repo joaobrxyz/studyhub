@@ -174,6 +174,24 @@ export const routes: Routes = [
     component: PremiumPlan,
     canActivate: [authGuard]
   },
+  {
+    path: 'termos',
+    title: 'Termos de Uso',
+    data: { documento: 'termos' },
+    loadComponent: () => import('./features/legal/legal').then((c) => c.Legal)
+  },
+  {
+    path: 'privacidade',
+    title: 'Política de Privacidade',
+    data: { documento: 'privacidade' },
+    loadComponent: () => import('./features/legal/legal').then((c) => c.Legal)
+  },
+  {
+    path: 'cookies',
+    title: 'Cookies',
+    data: { documento: 'cookies' },
+    loadComponent: () => import('./features/legal/legal').then((c) => c.Legal)
+  },
   { path: 'auth/forgot-password', title: 'Recuperar senha', component: ForgotPassword },
   { path: 'auth/reset-password', title: 'Nova senha', component: ResetPassword },
   {
