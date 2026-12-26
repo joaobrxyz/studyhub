@@ -1,95 +1,73 @@
-<section id="page-home">
-    
-    <div class="container text-center my-5 py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-10 container-inicial">
-                <h1 class="hero-heading mb-3">
-                    Vá do questionamento<br>
-                    ao <span class="highlight">entendimento</span> com o StudyHub.
-                </h1>
-                
-                <!-- Subtítulo -->
-                <p class="lead text-muted mb-4 sub-heading">
-                    Encontre, filtre e organize milhares de questões de forma gratuita.
-                </p>
-            </div>
-        </div>
-        
-        <div class="row justify-content-center">
-            <div class="col-lg-8 container-search">
-                <form class="main-search-bar" (submit)="buscarQuestoes(termoBusca.value, $event)">
-                    <input #termoBusca class="form-control" type="search" placeholder="Escreva o enunciado da questão" aria-label="Buscar questão">
-                    
-                    <button class="btn btn-primary" type="submit">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
-                        </svg>
-                    </button>
-                </form>
-            </div>
-        </div>
+<section class="abertura">
+  <div class="container">
+    <h1>Para qual prova você estuda?</h1>
+    <p class="chamada">
+      {{ logado ? 'Escolha uma trilha e continue de onde parou.' : 'Escolha uma trilha e responda 5 questões agora, sem criar conta.' }}
+    </p>
+
+    <div class="trilhas">
+      @for (t of trilhas; track t.slug) {
+        <a class="trilha" [style.--cor]="t.cor" [routerLink]="[logado ? '/trilhas' : '/experimentar', t.slug]">
+          <span class="nome">{{ t.titulo }}</span>
+          <app-trilha-caminho [paradas]="t.materias"></app-trilha-caminho>
+          <span class="acao">{{ logado ? 'Abrir trilha' : 'Responder 5 questões' }}</span>
+        </a>
+      }
     </div>
-
-        <div class="container-frase">
-            <p class="mt-4 text-muted small-text mx-auto">
-                Encontre tudo o que precisa sem conta, ou 
-                <a href="/simulados" id="home-to-register-link" class="text-decoration-none fw-bold">Crie um Simulado</a> 
-                e salve seu progresso ao se logar.
-            </p>
-        </div>
-    
-
-    <!-- SEÇÃO VALOR EM DESTAQUE -->
-    <div class="py-5 section-value">
-        <div class="container">
-            <!-- Título da Seção com fonte serifada -->
-            <h2 class="text-center mb-2 section-title">Valor em Destaque</h2>
-            <p class="text-center text-muted mb-5 section-subtitle">Por que escolher o StudyHub para seus estudos.</p>
-
-            <div class="row g-4">
-                
-                <!-- Card 1 -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card h-100 d-flex flex-column align-items-center text-center p-4">
-                        <div class="icon-wrapper mb-4">
-                            <img src="bd-icon.png" alt="Icon do banco de dados">
-                        </div>
-                        
-                        <h5 class="mb-3 feature-title">Milhares de Questões</h5>
-                        <p class="text-muted feature-desc">
-                            Acesse um banco de dados gigante com questões de diversas disciplinas, instituições e anos.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card h-100 d-flex flex-column align-items-center text-center p-4">
-                        <div class="icon-wrapper mb-4">
-                            <img src="filtro-icon.png" alt="Icon do filtro">
-                        </div>
-                        <h5 class="mb-3 feature-title">Busca Dinâmica Otimizada</h5>
-                        <p class="text-muted feature-desc">
-                            Utilize filtros flexíveis e busca avançada para encontrar exatamente o que você precisa.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="feature-card h-100 d-flex flex-column align-items-center text-center p-4">
-                        <div class="icon-wrapper mb-4">
-                            <img src="gift-icon.png" alt="Icon de gift">
-                        </div>
-                        <h5 class="mb-3 feature-title">Estude Sem Custos</h5>
-                        <p class="text-muted feature-desc">
-                            Todo o conteúdo disponível gratuitamente. Sem assinaturas, sem taxas escondidas.
-                        </p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
+  </div>
 </section>
+
+<section class="container recursos" aria-labelledby="titulo-recursos">
+  <h2 id="titulo-recursos">Do primeiro tema ao dia da prova</h2>
+  @for (r of recursos; track r.titulo) {
+    <div class="recurso">
+      <div>
+        <h3>{{ r.titulo }}</h3>
+        <p>{{ r.texto }}</p>
+      </div>
+      <picture>
+        <source media="(max-width: 767px)" [srcset]="r.imagem + '-celular.webp'" [attr.width]="r.celular.largura" [attr.height]="r.celular.altura">
+        <img [src]="r.imagem + '.webp'" [alt]="r.alt" [width]="r.largura" [height]="r.altura" loading="lazy">
+      </picture>
+    </div>
+  }
+</section>
+
+<section class="busca">
+  <div class="container">
+    <h2>Procura uma questão específica?</h2>
+    <p>São mais de 8 mil, de provas da OAB, do ENEM e de outras bancas, todas com gabarito.</p>
+    <form (submit)="buscarQuestoes(termo.value, $event)">
+      <input #termo type="search" class="form-control" placeholder="Palavra ou trecho do enunciado" aria-label="Buscar questão">
+      <button type="submit" class="btn btn-primary rounded-pill px-4">Buscar</button>
+    </form>
+  </div>
+</section>
+
+@if (!logado) {
+  <section class="container planos" aria-labelledby="titulo-planos">
+    <h2 id="titulo-planos">Comece grátis</h2>
+    <div class="opcoes">
+      <div class="opcao">
+        <h3>Conta grátis</h3>
+        <ul>
+          <li>Todas as trilhas, com plano até a data da prova</li>
+          <li>Todas as questões, com gabarito</li>
+          <li>20 flashcards por dia</li>
+          <li>2 simulados automáticos por mês</li>
+        </ul>
+        <a class="btn btn-primary rounded-pill px-4 py-2" routerLink="/auth/register">Criar conta grátis</a>
+      </div>
+      <div class="opcao">
+        <h3>Premium, R$ 9,90 por 30 dias</h3>
+        <ul>
+          <li>Tudo da conta grátis</li>
+          <li>Flashcards e simulados automáticos sem limite</li>
+          <li>Revisão dos seus erros no dia certo</li>
+          <li>Resolução comentada nas questões que têm uma</li>
+        </ul>
+        <p class="nota">Você assina quando quiser, depois de criar a conta.</p>
+      </div>
+    </div>
+  </section>
+}

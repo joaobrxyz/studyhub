@@ -50,6 +50,10 @@ export class QuestionDetail implements OnInit {
   exibirModalCriacao = false;
   questaoSelecionadaId: string | null = null;
 
+  get logado(): boolean {
+    return this.authService.isLoggedIn();
+  }
+
   ngOnInit(): void {
     this.scroller.scrollToPosition([0, 0]);
     const questaoId = this.route.snapshot.paramMap.get('id');

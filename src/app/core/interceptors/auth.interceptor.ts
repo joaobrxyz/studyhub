@@ -14,7 +14,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       
       // Se o erro for 401 (Não autorizado/Token expirado)
-      if (error.status === 401) {
+      // No login, o 401 é só senha errada, e a própria página avisa
+      if (error.status === 401 && !req.url.includes('/auth/')) {
         
         // Faz o logout para limpar o token velho do localStorage
         authService.logout(); 

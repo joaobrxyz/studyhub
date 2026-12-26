@@ -20,6 +20,11 @@
           (acaoResponder)="verificarResposta()">
       </app-question-card>
 
+      <div *ngIf="mostrarResultado && !logado" class="alert alert-primary rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 mb-0">
+        <span>Crie uma conta grátis para guardar esta resposta e acompanhar seus acertos por matéria.</span>
+        <a class="btn btn-primary rounded-pill px-4" routerLink="/auth/register" [queryParams]="{ voltar: '/questoes/' + questao.id }">Criar conta grátis</a>
+      </div>
+
       <div class="position-absolute d-none d-lg-block text-center"
        style="top: 150px; left: 100%; width: 120px; margin-left: 10px; z-index: 10;">
         <button type="button" class="btn btn-light border rounded-circle d-flex align-items-center justify-content-center" 

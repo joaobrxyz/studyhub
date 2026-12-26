@@ -12,9 +12,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   if (authService.isLoggedIn()) {
     return true; // Permite o acesso à rota
   } else {
-    // Se não estiver logado, redireciona para o login
-    
-    router.navigate(['/auth/login']);
-    return false; // Bloqueia o acesso
+    // Depois de entrar, a pessoa volta para a página que tentou abrir
+    return router.createUrlTree(['/auth/login'], { queryParams: { voltar: state.url } });
   }
 };

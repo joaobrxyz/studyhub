@@ -1,10 +1,11 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
+import { Visitante, destinoAposEntrar } from '../../../../core/services/visitante';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +17,11 @@ import { Auth } from '../../../../core/services/auth';
 export class Login implements OnDestroy {
   private auth: Auth = inject(Auth);
   private router = inject(Router);
+  private visitante = inject(Visitante);
+
+  private readonly destino = destinoAposEntrar(inject(ActivatedRoute));
+  /** A pessoa veio de uma página que exige conta. */
+  readonly precisaEntrar = this.destino !== '/dashboard';
 
   private loginSubscription?: Subscription;
 
@@ -30,7 +36,8 @@ export class Login implements OnDestroy {
 
   constructor() {
     if (this.auth.isLoggedIn()) {
-      this.router.navigate(['/']);
+      // Também roda logo após o login, quando a troca de layout recria esta página
+      this.router.navigateByUrl(this.destino);
     }
   }
 
@@ -50,9 +57,9 @@ export class Login implements OnDestroy {
 
     const credentials = this.loginForm.getRawValue();
 
-    this.loginSubscription = this.auth.login(credentials as any).subscribe({
-      next: (response: any) => {
-        this.router.navigate(['/dashboard']);
+    this.loginSubscription = this.auth.login(credentials as any, (token) => this.visitante.enviar(token)).subscribe({
+      next: () => {
+        this.router.navigateByUrl(this.destino);
         this.isLoading = false;
       },
       error: (err: any) => {

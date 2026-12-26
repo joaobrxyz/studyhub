@@ -1,28 +1,10 @@
 import { Component, inject, OnDestroy } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Subscription } from 'rxjs';
+import { Subscription, catchError, of, switchMap } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
-
-// Validador personalizado fora da classe (como você pediu)
-function passwordMatcher(control: AbstractControl): ValidationErrors | null {
-  const password = control.get('password');
-  const confirmPassword = control.get('confirmPassword');
-
-  // Verifica se ambos existem e se são diferentes
-  if (password && confirmPassword && password.value !== confirmPassword.value) {
-    return { passwordMismatch: true };
-  }
-  return null;
-}
+import { Visitante, destinoAposEntrar } from '../../../../core/services/visitante';
 
 @Component({
   selector: 'app-register',
@@ -32,68 +14,56 @@ function passwordMatcher(control: AbstractControl): ValidationErrors | null {
   styleUrls: ['./register.css'],
 })
 export class Register implements OnDestroy {
-  // Renomeei para RegisterComponent para seguir o padrão
-
   private authService = inject(Auth);
   private router = inject(Router);
+  private visitante = inject(Visitante);
+  private readonly destino = destinoAposEntrar(inject(ActivatedRoute));
   private registerSubscription?: Subscription;
 
   public isLoading = false;
   public errorMessage: string | null = null;
-  public successMessage: string | null = null;
+  public contaExiste = false;
   public showPassword = false;
-  public showConfirmPassword = false;
 
-  public registerForm = new FormGroup(
-    {
-      name: new FormControl('', [Validators.required, Validators.minLength(3)]),
-      email: new FormControl('', [Validators.required, Validators.email]),
-      password: new FormControl('', [Validators.required, Validators.minLength(6)]),
-      confirmPassword: new FormControl('', [Validators.required]),
-    },
-    { validators: passwordMatcher }
-  );
+  public registerForm = new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3)] }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8)] }),
+  });
+
+  constructor() {
+    if (this.authService.isLoggedIn()) this.router.navigateByUrl(this.destino);
+  }
 
   public togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
 
-  public toggleConfirmPasswordVisibility(): void {
-    this.showConfirmPassword = !this.showConfirmPassword;
-  }
-
   public onSubmit(): void {
     if (this.registerForm.invalid) {
-      this.errorMessage = 'Por favor, preencha todos os campos corretamente.';
       this.registerForm.markAllAsTouched();
       return;
     }
 
     this.isLoading = true;
     this.errorMessage = null;
-    this.successMessage = null;
+    this.contaExiste = false;
+    const { name, email, password } = this.registerForm.getRawValue();
 
-    const form = this.registerForm.getRawValue();
-
-    const payload = {
-      nome: form.name,
-      email: form.email,
-      senha: form.password,
-    };
-
-    this.registerSubscription = this.authService.register(payload).subscribe({
+    this.registerSubscription = this.authService.register({ nome: name, email, senha: password }).pipe(
+      // Com a conta criada, uma falha ao entrar leva ao login, e não a um novo cadastro
+      switchMap(() => this.authService.login({ email, password }, (token) => this.visitante.enviar(token)).pipe(
+        catchError(() => of(undefined))
+      ))
+    ).subscribe({
       next: () => {
-        this.isLoading = false;
-        this.successMessage = 'Cadastro realizado com sucesso! Redirecionando para o login...';
-        // Redireciona após 2 segundos para o usuário ler a mensagem
-        setTimeout(() => {
-          this.router.navigate(['/auth/login']);
-        }, 2000);
+        if (this.authService.isLoggedIn()) this.router.navigateByUrl(this.destino);
+        else this.router.navigate(['/auth/login'], { queryParamsHandling: 'preserve' });
       },
-      error: (err: any) => {
-        console.error('Erro no cadastro:', err);
+      error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err?.error?.message || 'Ocorreu um erro ao tentar se cadastrar.';
+        this.contaExiste = err?.status === 409;
+        if (!this.contaExiste) this.errorMessage = 'Não foi possível criar a conta. Tente de novo.';
       },
     });
   }
