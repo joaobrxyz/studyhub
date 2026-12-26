@@ -7,7 +7,7 @@
       <h2 class="secao mb-3">{{ area.nome }}</h2>
       <div class="lista">
         <a *ngFor="let t of area.trilhas" class="trilha" [class.principal]="primeira" [style.--cor]="t.cor"
-           [routerLink]="['/trilhas', t.slug]">
+           [routerLink]="[logado ? '/trilhas' : '/experimentar', t.slug]">
           <span class="capa">
             <span class="nome">{{ t.titulo }}</span>
             <app-trilha-caminho [paradas]="t.materias" [feito]="feito(t.slug)"></app-trilha-caminho>
@@ -15,7 +15,7 @@
           <span class="corpo">
             <span class="descricao">{{ t.descricao }}</span>
             <span class="rodape">
-              <span class="acao">{{ feito(t.slug) ? 'Continuar' : 'Começar' }}</span>
+              <span class="acao">{{ !logado ? 'Experimentar' : feito(t.slug) ? 'Continuar' : 'Começar' }}</span>
               <span class="detalhe numeros">
                 {{ feito(t.slug)
                   ? progresso[t.slug].temasConcluidos + ' de ' + progresso[t.slug].totalTemas + ' temas concluídos'

@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Auth } from '../../../core/services/auth';
 import { Questao } from '../../../core/models/Question';
+import { Flashcard } from '../../flashcards/services/flashcard-service';
 import { Dificuldade } from '../../simulados/services/simulado';
 import { environment } from '../../../../environments/environment.prod';
 
@@ -122,6 +123,11 @@ export interface Prova {
   itens: ItemProva[]; // Mesma ordem de "questoes"
 }
 
+export interface Demonstracao {
+  questoes: Questao[];
+  cartoes: Flashcard[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -132,6 +138,11 @@ export class TrilhaService {
 
   listarProgresso(): Observable<ProgressoTrilha[]> {
     return this.http.get<ProgressoTrilha[]>(this.API, { headers: this.getHeaders() });
+  }
+
+  /** Amostra pública, para quem ainda não tem conta. */
+  getDemonstracao(slug: string): Observable<Demonstracao> {
+    return this.http.get<Demonstracao>(`${this.API}/${slug}/demonstracao`);
   }
 
   getPlanoDoDia(): Observable<PlanoDoDia[]> {

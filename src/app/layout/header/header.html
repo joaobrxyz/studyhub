@@ -3,32 +3,21 @@
 
     <ng-container *ngIf="!authService.isLoggedIn()">
       <a routerLink="/">
-        <img src="studyhub.png" alt="Logo" width="73vw">
+        <img src="studyhub.png" alt="StudyHub, página inicial" width="73">
       </a>
       
-      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-  
-      <div class="collapse navbar-collapse" id="navbarContent" #navbarContent>
-        <div class="ms-auto d-flex flex-column flex-md-row align-items-center gap-3 py-3 py-md-0">
-          
-          <button (click)="irParaBusca()" class="btn d-flex align-items-center justify-content-center justify-content-md-start gap-2 text-secondary border-0 shadow-none bg-white px-2 w-100 w-md-auto nav-search-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
-              <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
-            </svg>
-            <span class="fw-normal" style="font-size: 0.95rem;">Buscar questões</span>
-          </button>
-  
-          <div class="vr mx-2 d-none d-md-block mt-1" style="height: 28px; opacity: 0.3; width: 1px; background-color: #000;"></div>
-          
-          <hr class="d-md-none w-100 my-1 text-muted opacity-25">
-  
-          <a routerLink="/auth/login" 
-             class="btn btn-primary rounded-pill px-4 fw-medium w-100 w-md-auto d-flex align-items-center justify-content-center text-nowrap btn-login-header" 
-             style="height: 40px;">
-             Entrar / Cadastrar-se
-          </a>
+      <div class="d-flex align-items-center gap-2 ms-auto order-md-2">
+        <a routerLink="/auth/register" class="btn btn-primary rounded-pill px-3 px-md-4 fw-medium text-nowrap">Criar conta<span class="d-none d-md-inline"> grátis</span></a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Abrir menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse order-md-1" id="navbarContent" #navbarContent>
+        <div (click)="navbarContent.classList.remove('show')" class="navbar-nav ms-auto me-md-3 gap-md-2">
+          <a class="nav-link" routerLink="/trilhas">Trilhas</a>
+          <a class="nav-link" routerLink="/questoes">Questões</a>
+          <a class="nav-link" routerLink="/auth/login">Entrar</a>
         </div>
       </div>
     </ng-container>

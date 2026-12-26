@@ -14,18 +14,18 @@ import { TRILHAS } from '../../trilhas-info';
   styleUrls: ['../../trilhas.css', './trilhas-inicio.css']
 })
 export class TrilhasInicio implements OnInit {
-  private authService = inject(Auth);
   private trilhaService = inject(TrilhaService);
 
   readonly areas = [...new Set(TRILHAS.map((t) => t.area))].map((nome) => ({
     nome,
     trilhas: TRILHAS.filter((t) => t.area === nome)
   }));
+  readonly logado = inject(Auth).isLoggedIn();
   progresso: Record<string, ProgressoTrilha> = {};
 
   ngOnInit(): void {
     // A página é pública; o progresso só aparece para quem está logado.
-    if (this.authService.isLoggedIn()) {
+    if (this.logado) {
       this.trilhaService.listarProgresso().subscribe({
         next: (lista) => lista.forEach((p) => (this.progresso[p.slug] = p)),
         error: (err) => console.error('Erro ao buscar o progresso das trilhas:', err)

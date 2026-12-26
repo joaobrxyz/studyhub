@@ -1,0 +1,95 @@
+<div class="container pagina estreita" [style.--cor]="info?.cor">
+  <nav class="migalhas" aria-label="Você está em">
+    <a routerLink="/">Início</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ info?.titulo }}</span>
+  </nav>
+
+  <p *ngIf="carregando" class="text-muted text-center py-5" role="status">Carregando questões...</p>
+
+  <div *ngIf="erro" class="painel text-center">
+    <p class="mb-3">Não foi possível carregar as questões.</p>
+    <button class="btn btn-cor rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+
+  <ng-container *ngIf="!carregando && !erro">
+    <h1 class="titulo">Experimente a trilha {{ info?.titulo }}</h1>
+
+    <div class="modos" role="group" aria-label="O que experimentar">
+      <button *ngIf="questoes.length > 0" type="button" [class.ativo]="modo === 'questoes'" [attr.aria-pressed]="modo === 'questoes'"
+              (click)="trocar('questoes')">{{ questoes.length }} questões</button>
+      <button type="button" [class.ativo]="modo === 'cartoes'" [attr.aria-pressed]="modo === 'cartoes'"
+              (click)="trocar('cartoes')">{{ cartoes.length }} flashcards</button>
+    </div>
+
+    <ng-container *ngIf="!terminou; else fim">
+      <div class="mb-3">
+        <h2 class="secao numeros mb-2">{{ modo === 'questoes' ? 'Questão' : 'Flashcard' }} {{ posicao + 1 }} de {{ total }}</h2>
+        <div class="tira" aria-hidden="true">
+          @if (modo === 'questoes') {
+            @for (q of questoes; track q.id) {
+              <span [class.certa]="resultados[q.id] === true" [class.errada]="resultados[q.id] === false" [class.atual]="$index === posicao"></span>
+            }
+          } @else {
+            @for (c of cartoes; track c.id) {
+              <span [class.vista]="$index < posicao" [class.atual]="$index === posicao"></span>
+            }
+          }
+        </div>
+      </div>
+
+      @if (modo === 'questoes') {
+        @for (q of [questoes[posicao]]; track q.id) {
+          <app-question-card
+            [questao]="q"
+            [idUnico]="'questao-' + q.id"
+            [mostrarResultado]="mostrarResultado"
+            [ehCorreto]="resultados[q.id]"
+            [bloquearInteracao]="mostrarResultado"
+            [alternativaSelecionada]="alternativaSelecionada"
+            [exibirBotaoResponder]="!mostrarResultado"
+            (mudouOpcao)="alternativaSelecionada = $event"
+            (acaoResponder)="responder()">
+          </app-question-card>
+        }
+        <button *ngIf="mostrarResultado" type="button" class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="avancar()">
+          {{ posicao + 1 < total ? 'Próxima questão' : 'Ver resultado' }}
+        </button>
+      } @else {
+        <article class="painel cartao">
+          <p class="detalhe mb-0">{{ cartoes[posicao].tituloDisciplina }}, {{ cartoes[posicao].tituloTema }}</p>
+          <p class="frente">{{ cartoes[posicao].frente }}</p>
+          <div *ngIf="virado" class="verso" aria-live="polite">
+            <p class="mb-0">{{ cartoes[posicao].verso }}</p>
+            <p *ngIf="cartoes[posicao].fonte" class="detalhe mt-3 mb-0">{{ cartoes[posicao].fonte }}</p>
+          </div>
+        </article>
+        <button type="button" class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="virado ? avancar() : virado = true">
+          {{ !virado ? 'Ver resposta' : posicao + 1 < total ? 'Próximo flashcard' : 'Terminar' }}
+        </button>
+      }
+    </ng-container>
+
+    <ng-template #fim>
+      <section class="faixa">
+        <h2 class="titulo">{{ modo === 'questoes' ? 'Você acertou ' + acertos + ' de ' + total : 'Você viu os ' + total + ' flashcards' }}</h2>
+        <p class="fs-5 mb-4">
+          {{ modo === 'questoes'
+            ? 'Crie sua conta grátis para guardar essas respostas e receber um plano até o dia da prova.'
+            : 'Com a conta grátis, os que você esquecer voltam na hora certa, até você lembrar.' }}
+        </p>
+        <a class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" routerLink="/auth/register" [queryParams]="{ voltar: '/trilhas/' + slug }">Criar conta grátis</a>
+        <button *ngIf="modo === 'questoes' ? indice.cartoes < cartoes.length : indice.questoes < questoes.length" type="button"
+                class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" (click)="trocar(modo === 'questoes' ? 'cartoes' : 'questoes')">
+          {{ modo === 'questoes' ? 'Ver flashcards' : 'Responder questões' }}
+        </button>
+      </section>
+
+      <ul *ngIf="modo === 'questoes'" class="respostas">
+        <li *ngFor="let q of questoes">
+          <span>{{ q.disciplina }}</span>
+          <strong [class.acertou]="resultados[q.id]">{{ resultados[q.id] ? 'Certa' : 'Errada' }}</strong>
+        </li>
+      </ul>
+    </ng-template>
+  </ng-container>
+</div>

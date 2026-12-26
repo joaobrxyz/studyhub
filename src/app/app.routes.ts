@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
 import { premiumGuard } from './core/guards/premium-guard';
 import { NotFound } from './features/not-found/not-found';
@@ -12,6 +12,10 @@ import { SimuladoSelection } from './features/simulados/pages/simulado-selection
 import { SimuladosCreate } from './features/simulados/pages/simulado-create/simulados-create';
 import { SimuladosBiblioteca } from './features/simulados/pages/simulados-biblioteca/simulados-biblioteca';
 import { SimuladoDesempenho } from './features/simulados/pages/simulado-desempenho/simulado-desempenho';
+import { buscarTrilhaInfo } from './features/trilhas/trilhas-info';
+
+const infoDaRota = (rota: ActivatedRouteSnapshot) => buscarTrilhaInfo(rota.paramMap.get('slug'));
+const tituloDaTrilha = (rota: ActivatedRouteSnapshot) => infoDaRota(rota)?.titulo ?? 'Trilha';
 
 export const routes: Routes = [
   {
@@ -29,6 +33,7 @@ export const routes: Routes = [
 
   {
     path: 'perfil',
+    title: 'Perfil',
     loadChildren: () =>
       import('./features/profile/services/profile-module').
     then(m => m.ProfileModule),
@@ -38,6 +43,8 @@ export const routes: Routes = [
 
   {
     path: 'questoes',
+    title: 'Questões de provas com gabarito',
+    data: { descricao: 'Busque questões da OAB, do ENEM e de concursos por matéria, banca e ano. Responda e veja o gabarito na hora, sem criar conta.' },
     loadChildren: () =>
       import('./features/questions/questions-module').then(
         (m) => m.QuestionsModule
@@ -45,6 +52,7 @@ export const routes: Routes = [
   },
   {
     path: 'simulados',
+    title: 'Simulados',
     loadChildren: () =>
       import('./features/simulados/simulados-module').then(
         (m) => m.SimuladosModule
@@ -83,71 +91,112 @@ export const routes: Routes = [
   },
   {
     path: 'trilhas',
+    title: 'Trilhas de estudo',
+    data: { descricao: 'Trilhas para OAB 1ª fase, ENEM, concursos, Engenharia de Software e Jogos Digitais, com questões e flashcards separados por tema.' },
     loadComponent: () =>
       import('./features/trilhas/pages/trilhas-inicio/trilhas-inicio').then((c) => c.TrilhasInicio)
   },
   {
     path: 'trilhas/:slug',
+    title: tituloDaTrilha,
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-resumo/trilha-resumo').then((c) => c.TrilhaResumo),
     canActivate: [authGuard]
   },
   {
     path: 'trilhas/:slug/revisao',
+    title: tituloDaTrilha,
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-estudo/trilha-estudo').then((c) => c.TrilhaEstudo),
     canActivate: [authGuard, premiumGuard]
   },
   {
     path: 'trilhas/:slug/simulado',
+    title: tituloDaTrilha,
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-simulado/trilha-simulado').then((c) => c.TrilhaSimulado),
     canActivate: [authGuard]
   },
   {
     path: 'trilhas/:slug/simulado/:id',
+    title: tituloDaTrilha,
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-prova/trilha-prova').then((c) => c.TrilhaProva),
     canActivate: [authGuard]
   },
   {
     path: 'trilhas/:slug/:disciplina',
+    title: tituloDaTrilha,
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-disciplina/trilha-disciplina').then((c) => c.TrilhaDisciplina),
     canActivate: [authGuard]
   },
   {
     path: 'trilhas/:slug/:disciplina/:tema',
+    title: tituloDaTrilha,
     loadComponent: () =>
       import('./features/trilhas/pages/trilha-estudo/trilha-estudo').then((c) => c.TrilhaEstudo),
     canActivate: [authGuard]
   },
   {
     path: 'flashcards',
+    title: 'Flashcards',
     loadComponent: () =>
       import('./features/flashcards/pages/flashcards-inicio/flashcards-inicio').then((c) => c.FlashcardsInicio),
     canActivate: [authGuard]
   },
   {
     path: 'flashcards/estudar',
+    title: 'Estudar flashcards',
     loadComponent: () =>
       import('./features/flashcards/pages/flashcards-estudo/flashcards-estudo').then((c) => c.FlashcardsEstudo),
     canActivate: [authGuard]
   },
   {
+    path: 'experimentar/:slug',
+    title: (rota) => `${infoDaRota(rota)?.titulo ?? 'Trilha'}: questões e flashcards grátis`,
+    resolve: {
+      descricao: (rota: ActivatedRouteSnapshot) =>
+        `Responda 5 questões e veja 5 flashcards de ${infoDaRota(rota)?.titulo ?? 'uma trilha'} agora, sem criar conta.`
+    },
+    loadComponent: () =>
+      import('./features/trilhas/pages/experimentar/experimentar').then((c) => c.Experimentar)
+  },
+  {
     path: 'dashboard',
+    title: 'Dashboard',
     component: Dashboard,
     canActivate: [authGuard]
   },
   {
     path: 'premium',
+    title: 'Premium',
     component: PremiumPlan,
     canActivate: [authGuard]
   },
-  { path: 'auth/forgot-password', component: ForgotPassword },
-  { path: 'auth/reset-password', component: ResetPassword },
+  {
+    path: 'termos',
+    title: 'Termos de Uso',
+    data: { documento: 'termos' },
+    loadComponent: () => import('./features/legal/legal').then((c) => c.Legal)
+  },
+  {
+    path: 'privacidade',
+    title: 'Política de Privacidade',
+    data: { documento: 'privacidade' },
+    loadComponent: () => import('./features/legal/legal').then((c) => c.Legal)
+  },
+  {
+    path: 'cookies',
+    title: 'Cookies',
+    data: { documento: 'cookies' },
+    loadComponent: () => import('./features/legal/legal').then((c) => c.Legal)
+  },
+  { path: 'auth/forgot-password', title: 'Recuperar senha', component: ForgotPassword },
+  { path: 'auth/reset-password', title: 'Nova senha', component: ResetPassword },
   {
     path: '**',
+    title: 'Página não encontrada',
     component: NotFound
   },
 
