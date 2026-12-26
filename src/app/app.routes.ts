@@ -135,12 +135,6 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    path: 'flashcards/publicar',
-    loadComponent: () =>
-      import('./features/flashcards/pages/flashcards-admin/flashcards-admin').then((c) => c.FlashcardsAdmin),
-    canActivate: [authGuard]
-  },
-  {
     path: 'dashboard',
     component: Dashboard,
     canActivate: [authGuard]

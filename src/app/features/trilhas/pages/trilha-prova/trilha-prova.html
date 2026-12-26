@@ -114,9 +114,6 @@
         (mudouOpcao)="responder($event)">
       </app-question-card>
 
-      <app-criar-cartao *ngIf="andamento.finalizado && !acertou(questao)" [questao]="questao" [trilha]="slug"
-                        [disciplina]="item.disciplina" [tema]="item.tema"></app-criar-cartao>
-
       <button *ngIf="andamento.indice < prova.questoes.length - 1" type="button"
               class="btn btn-cor btn-lg rounded-pill w-100 mt-3" (click)="irPara(andamento.indice + 1)">Próxima questão</button>
       <button *ngIf="!andamento.finalizado" type="button" class="btn btn-lg rounded-pill w-100 mt-2"

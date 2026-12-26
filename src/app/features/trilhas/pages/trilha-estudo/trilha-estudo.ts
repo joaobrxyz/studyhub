@@ -3,7 +3,6 @@ import { CommonModule, ViewportScroller } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Questao } from '../../../../core/models/Question';
-import { CriarCartao } from '../../../flashcards/components/criar-cartao/criar-cartao';
 import { QuestionCard } from '../../../questions/components/question-card/question-card';
 import { TemaDetalhe, TrilhaService } from '../../services/trilha-service';
 import { buscarTrilhaInfo } from '../../trilhas-info';
@@ -12,7 +11,7 @@ import { buscarTrilhaInfo } from '../../trilhas-info';
 @Component({
   selector: 'app-trilha-estudo',
   standalone: true,
-  imports: [CommonModule, RouterModule, QuestionCard, CriarCartao],
+  imports: [CommonModule, RouterModule, QuestionCard],
   templateUrl: './trilha-estudo.html',
   styleUrls: ['../../trilhas.css', '../../questoes.css', './trilha-estudo.css']
 })

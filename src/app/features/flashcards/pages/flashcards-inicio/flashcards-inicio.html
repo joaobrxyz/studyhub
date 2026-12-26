@@ -26,10 +26,13 @@
       <a routerLink="/premium">Com o Premium, não há limite</a>
     </p>
 
-    <p *ngIf="admin"><a class="btn btn-light border rounded-pill px-4" routerLink="/flashcards/publicar">Revisar e publicar cartões prontos</a></p>
+    <div class="escolha" role="group" aria-label="Trilha">
+      <button *ngFor="let t of trilhas" type="button" [style.--cor]="t.info.cor" [class.ativa]="t === atual"
+              [attr.aria-pressed]="t === atual" (click)="atual = t">{{ t.info.titulo }}</button>
+    </div>
 
-    <section *ngFor="let t of trilhas" class="mb-4" [style.--cor]="t.info.cor">
-      <h2 class="secao mb-3">{{ t.info.titulo }}</h2>
+    <section *ngIf="atual as t" [style.--cor]="t.info.cor">
+      <h2 class="visually-hidden">{{ t.info.titulo }}</h2>
       <ul class="lista">
         <li *ngFor="let m of t.materias">
           <a class="linha" routerLink="/flashcards/estudar" [queryParams]="{ trilha: m.trilha, disciplina: m.disciplina }">
@@ -41,39 +44,6 @@
             <span *ngIf="m.novos > 0" class="detalhe">{{ m.novos }} {{ m.novos === 1 ? 'novo' : 'novos' }}</span>
             <span *ngIf="m.paraHoje === 0 && m.novos === 0" class="detalhe">Em dia</span>
           </a>
-        </li>
-      </ul>
-    </section>
-
-    <section>
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h2 class="secao">
-          Meus cartões
-          <span *ngIf="resumo.limiteProprios !== null" class="detalhe fw-normal">{{ resumo.proprios }} de {{ resumo.limiteProprios }}</span>
-        </h2>
-        <button *ngIf="!criando" type="button" class="btn btn-cor rounded-pill px-4" (click)="criando = true">Criar cartão</button>
-      </div>
-
-      <div *ngIf="criando" class="painel mb-3">
-        <app-flashcard-form (salvo)="aoSalvar()" (cancelado)="criando = false"></app-flashcard-form>
-      </div>
-
-      <p *ngIf="proprios.length === 0 && !criando" class="painel mb-0">
-        Você ainda não criou cartões. Crie um aqui ou a partir de uma questão que errou na trilha.
-      </p>
-
-      <ul *ngIf="proprios.length > 0" class="lista">
-        <li *ngFor="let c of proprios" class="proprio">
-          <app-flashcard-form *ngIf="editando === c.id; else ver" [inicial]="c" (salvo)="aoSalvar()" (cancelado)="editando = null"></app-flashcard-form>
-          <ng-template #ver>
-            <p class="fw-semibold mb-1 quebra">{{ c.frente }}</p>
-            <p class="mb-2 quebra">{{ c.verso }}</p>
-            <div class="d-flex flex-wrap align-items-center gap-3">
-              <span class="detalhe">{{ c.tituloDisciplina }}, {{ c.tituloTema }}</span>
-              <button type="button" class="acao" (click)="editando = c.id" [attr.aria-label]="'Editar: ' + c.frente">Editar</button>
-              <button type="button" class="acao" (click)="excluir(c)" [attr.aria-label]="'Excluir: ' + c.frente">Excluir</button>
-            </div>
-          </ng-template>
         </li>
       </ul>
     </section>

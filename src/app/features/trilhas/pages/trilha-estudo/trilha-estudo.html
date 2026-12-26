@@ -104,8 +104,6 @@
             (acaoResponder)="responder()">
           </app-question-card>
         }
-        <app-criar-cartao *ngIf="mostrarResultado && tema && disciplina && resultados[questao.id] === false"
-                          [questao]="questao" [trilha]="slug" [disciplina]="disciplina" [tema]="tema.slug"></app-criar-cartao>
         <button *ngIf="mostrarResultado" type="button" class="btn btn-cor btn-lg rounded-pill w-100 mt-3"
                 (click)="proxima()">{{ temPendente ? 'Próxima questão' : 'Ver resultado' }}</button>
       </ng-template>

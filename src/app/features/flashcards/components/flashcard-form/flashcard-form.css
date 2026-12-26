@@ -1,8 +1,0 @@
-.escolhas { display: grid; gap: 1rem; margin-bottom: 1rem; }
-.form-label { font-weight: 600; margin-bottom: 0.35rem; }
-.salvar { background: var(--cor, #2563eb); color: #fff; font-weight: 600; border-radius: 50rem; padding: 0.4rem 1.5rem; }
-.salvar:hover, .salvar:disabled { background: var(--cor, #2563eb); color: #fff; }
-
-@media (min-width: 768px) {
-  .escolhas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}

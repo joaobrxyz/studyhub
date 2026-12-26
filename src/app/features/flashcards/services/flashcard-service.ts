@@ -9,25 +9,11 @@ export type Avaliacao = 'NAO_LEMBREI' | 'DIFICIL' | 'LEMBREI';
 export interface Flashcard {
   id: string;
   trilha: string;
-  disciplina: string;
   tituloDisciplina: string;
-  tema: string;
   tituloTema: string;
   frente: string;
   verso: string;
   fonte: string | null;
-  proprio: boolean;
-  proximaRevisao: string | null; // YYYY-MM-DD; null se ainda não foi estudado
-}
-
-export interface SalvarFlashcard {
-  trilha: string;
-  disciplina: string;
-  tema: string;
-  frente: string;
-  verso: string;
-  fonte?: string | null;
-  questaoId?: string;
 }
 
 export interface MateriaFlashcards {
@@ -42,8 +28,6 @@ export interface MateriaFlashcards {
 export interface ResumoFlashcards {
   paraHoje: number;
   restantesHoje: number | null; // Null sem limite (Premium)
-  proprios: number;
-  limiteProprios: number | null;
   materias: MateriaFlashcards[];
 }
 
@@ -78,33 +62,6 @@ export class FlashcardService {
 
   responder(id: string, avaliacao: Avaliacao): Observable<{ proximaRevisao: string }> {
     return this.http.post<{ proximaRevisao: string }>(`${this.API}/${id}/resposta`, { avaliacao }, { headers: this.getHeaders() });
-  }
-
-  listarProprios(): Observable<Flashcard[]> {
-    return this.http.get<Flashcard[]>(`${this.API}/meus`, { headers: this.getHeaders() });
-  }
-
-  salvar(cartao: SalvarFlashcard, id?: string): Observable<Flashcard> {
-    const opcoes = { headers: this.getHeaders() };
-    return id ? this.http.put<Flashcard>(`${this.API}/${id}`, cartao, opcoes) : this.http.post<Flashcard>(this.API, cartao, opcoes);
-  }
-
-  excluir(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.API}/${id}`, { headers: this.getHeaders() });
-  }
-
-  // --- Só administradores ---
-
-  listarPendentes(): Observable<Flashcard[]> {
-    return this.http.get<Flashcard[]>(`${this.API}/pendentes`, { headers: this.getHeaders() });
-  }
-
-  importar(cartoes: SalvarFlashcard[]): Observable<{ importados: number }> {
-    return this.http.post<{ importados: number }>(`${this.API}/lote`, cartoes, { headers: this.getHeaders() });
-  }
-
-  publicar(ids: string[]): Observable<void> {
-    return this.http.post<void>(`${this.API}/publicar`, ids, { headers: this.getHeaders() });
   }
 
   private getHeaders(): HttpHeaders {
