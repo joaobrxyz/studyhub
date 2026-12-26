@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of, tap } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap } from 'rxjs';
 import { Auth } from '../../../core/services/auth';
 import { environment } from '../../../../environments/environment.prod';
 
@@ -24,10 +24,13 @@ export class UserService {
   private authService = inject(Auth);
 
   private usuarioCache: Usuario | null = null;
+  /** Busca em andamento, para o menu e a página não pedirem o mesmo usuário ao mesmo tempo. */
+  private busca: Observable<Usuario> | null = null;
 
   constructor() {
     // Escuta o sinal de mudança de login do Auth
     this.authService.loginStatusChanged.subscribe(() => {
+      this.busca = null;
       if (!this.authService.isLoggedIn()) {
         this.usuarioCache = null; 
       }
@@ -52,15 +55,16 @@ export class UserService {
       return of(this.usuarioCache);
     }
 
-    const token = this.authService.getToken();
-    if (!token) throw new Error('Token não encontrado.');
-
-    // Se não tem no cache, busca no Java e USA O 'TAP' PARA GUARDAR
-    return this.http.get<Usuario>(this.apiUrl, { headers: this.getHeaders() }).pipe(
-      tap(user => {
-        this.usuarioCache = user;
-      })
-    );
+    if (!this.busca) {
+      const busca = this.atualizarDadosUsuario().pipe(
+        finalize(() => {
+          if (this.busca === busca) this.busca = null;
+        }),
+        shareReplay(1)
+      );
+      this.busca = busca;
+    }
+    return this.busca;
   }
 
   atualizarDadosUsuario(): Observable<Usuario> {
@@ -69,7 +73,8 @@ export class UserService {
 
     return this.http.get<Usuario>(this.apiUrl, { headers: this.getHeaders() }).pipe(
       tap(user => {
-        this.usuarioCache = user;
+        // Se a conta mudou durante a busca, a resposta é de outra pessoa
+        if (this.authService.getToken() === token) this.usuarioCache = user;
       })
     );
   }
