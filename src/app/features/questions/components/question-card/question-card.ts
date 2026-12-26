@@ -34,6 +34,9 @@ export class QuestionCard implements OnChanges, OnInit {
 
   // Controle se o botão aparece ou não (Padrão false para o simulado)
   @Input() exibirBotaoResponder = false;
+
+  /** Mostra a resolução sem exigir Premium, na amostra para visitantes. */
+  @Input() resolucaoLivre = false;
   
   // Input para receber a seleção vinda do pai (útil se o usuário voltar para a questão)
   @Input() alternativaSelecionada: string | null = null;
@@ -74,7 +77,7 @@ export class QuestionCard implements OnChanges, OnInit {
 
   // Método para alternar a visualização da resolução
   alternarResolucao() {
-    if (!this.isPremium) {
+    if (!this.isPremium && !this.resolucaoLivre) {
       this.abrirModalAssinatura();
       return;
     }
