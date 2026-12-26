@@ -4,7 +4,6 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Observable, concatMap, of, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { Questao } from '../../../../core/models/Question';
-import { CriarCartao } from '../../../flashcards/components/criar-cartao/criar-cartao';
 import { QuestionCard } from '../../../questions/components/question-card/question-card';
 import { HistoricoService } from '../../../questions/services/historico-service';
 import { Cronometro } from '../../../simulados/components/cronometro/cronometro';
@@ -39,7 +38,7 @@ const MAXIMO_ENTRE_TIQUES = 120;
 @Component({
   selector: 'app-trilha-prova',
   standalone: true,
-  imports: [CommonModule, RouterModule, QuestionCard, Cronometro, CriarCartao],
+  imports: [CommonModule, RouterModule, QuestionCard, Cronometro],
   templateUrl: './trilha-prova.html',
   styleUrls: ['../../trilhas.css', '../../questoes.css', './trilha-prova.css']
 })
