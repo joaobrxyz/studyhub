@@ -4,8 +4,8 @@
 .aviso, .vazio { padding: 1.5rem; margin: 0; color: #475569; }
 .detalhe { color: #64748b; font-size: 0.875rem; }
 
-.escolha { background: var(--cor); color: #fff; font-weight: 600; text-decoration: none; border-radius: 50rem; padding: 0.5rem 1.25rem; }
-.escolha:hover { text-decoration: underline; }
+.campos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+.campos > div { flex: 0 1 230px; }
 
 .planos { display: grid; gap: 1rem; }
 .plano { --cor: #2563eb; display: grid; overflow: hidden; }

@@ -38,8 +38,8 @@ export interface TemaDoDia {
 
 export interface PlanoDoDia {
   trilha: string;
-  dataProva: string | null; // YYYY-MM-DD
-  diasParaProva: number | null;
+  dataProva: string; // YYYY-MM-DD
+  diasParaProva: number;
   metaTemas: number;
   temasFeitos: number;
   revisoes: number;

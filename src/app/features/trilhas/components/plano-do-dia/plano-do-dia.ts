@@ -1,5 +1,6 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PlanoDoDia as Plano, TemaDoDia, TrilhaService } from '../../services/trilha-service';
 import { TRILHAS, TrilhaInfo, buscarTrilhaInfo } from '../../trilhas-info';
@@ -13,11 +14,11 @@ interface PlanoNaTela extends Plano {
   meta: string;
 }
 
-/** O que estudar hoje nas trilhas do aluno, para o Dashboard. */
+/** O que estudar hoje nas trilhas com data de prova, para o Dashboard. Sem nenhuma, pede a data. */
 @Component({
   selector: 'app-plano-do-dia',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './plano-do-dia.html',
   styleUrl: './plano-do-dia.css'
 })
@@ -30,6 +31,12 @@ export class PlanoDoDia implements OnInit {
   planos: PlanoNaTela[] | null = null;
   erro = false;
 
+  readonly dataMinima = TrilhaService.dataLocal(1);
+  trilha = '';
+  dataProva = '';
+  criando = false;
+  erroAoCriar = '';
+
   ngOnInit(): void {
     this.carregar();
   }
@@ -39,6 +46,26 @@ export class PlanoDoDia implements OnInit {
     this.trilhaService.getPlanoDoDia().subscribe({
       next: (planos) => (this.planos = planos.map((p) => this.preparar(p))),
       error: () => (this.erro = true)
+    });
+  }
+
+  criar(): void {
+    this.erroAoCriar = '';
+    if (this.dataProva < this.dataMinima) {
+      this.erroAoCriar = 'Escolha uma data a partir de amanhã.';
+      return;
+    }
+    this.criando = true;
+    this.trilhaService.salvarDataProva(this.trilha, this.dataProva).subscribe({
+      next: () => {
+        this.criando = false;
+        this.planos = null;
+        this.carregar();
+      },
+      error: () => {
+        this.criando = false;
+        this.erroAoCriar = 'Não foi possível criar o plano. Tente de novo.';
+      }
     });
   }
 
