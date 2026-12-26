@@ -8,26 +8,31 @@
     <button type="button" class="btn btn-light border rounded-pill px-3 ms-2" (click)="carregar()">Tentar de novo</button>
   </div>
 
-  <div *ngIf="planos?.length === 0" class="caixa vazio">
-    <p class="mb-3">Escolha uma trilha e responda à primeira questão. A partir daí, seu plano de cada dia aparece aqui.</p>
-    <div class="d-flex flex-wrap gap-2">
-      <a *ngFor="let t of trilhas" class="escolha" [routerLink]="['/trilhas', t.slug]" [style.--cor]="t.cor">{{ t.titulo }}</a>
+  <form *ngIf="planos?.length === 0" class="caixa vazio" (ngSubmit)="criar()">
+    <p class="mb-3">Informe a data da sua prova para saber o que estudar a cada dia.</p>
+    <div class="campos">
+      <div>
+        <label for="plano-trilha" class="form-label mb-1">Trilha</label>
+        <select id="plano-trilha" name="trilha" class="form-select" required [(ngModel)]="trilha">
+          <option value="" disabled>Escolha a trilha</option>
+          <option *ngFor="let t of trilhas" [value]="t.slug">{{ t.titulo }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="plano-data" class="form-label mb-1">Data da prova</label>
+        <input id="plano-data" name="dataProva" type="date" class="form-control" required [min]="dataMinima" [(ngModel)]="dataProva">
+      </div>
+      <button type="submit" class="btn btn-primary rounded-pill px-4" [disabled]="!trilha || !dataProva || criando">Criar plano</button>
     </div>
-  </div>
+    <p *ngIf="erroAoCriar" class="text-danger mt-3 mb-0" role="alert">{{ erroAoCriar }}</p>
+  </form>
 
   <div *ngIf="planos?.length" class="planos">
     <article *ngFor="let p of planos" class="caixa plano" [style.--cor]="p.info?.cor">
       <div class="capa">
         <a class="trilha" [routerLink]="['/trilhas', p.trilha]">{{ p.info?.titulo ?? p.trilha }}</a>
         <p class="meta">{{ p.meta }}</p>
-        <p *ngIf="p.diasParaProva !== null || p.metaTemas > 0" class="prazo">
-          <ng-container *ngIf="p.diasParaProva !== null; else semData">
-            {{ p.diasParaProva === 1 ? 'A prova é amanhã.' : 'Faltam ' + p.diasParaProva + ' dias para a prova.' }}
-          </ng-container>
-          <ng-template #semData>
-            <a [routerLink]="['/trilhas', p.trilha]">Informe a data da prova</a> para ajustar o ritmo.
-          </ng-template>
-        </p>
+        <p class="prazo">{{ p.diasParaProva === 1 ? 'A prova é amanhã.' : 'Faltam ' + p.diasParaProva + ' dias para a prova.' }}</p>
         <a *ngIf="p.proximo as t" class="btn comecar" [routerLink]="['/trilhas', p.trilha, t.disciplina, t.tema]">
           {{ p.temasFeitos > 0 || t.respondidas > 0 ? 'Continuar' : 'Começar' }}
         </a>
