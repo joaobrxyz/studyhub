@@ -1,0 +1,15 @@
+.modos { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.75rem; }
+.modos button { min-height: 44px; padding: 0.5rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155; font-weight: 600; }
+.modos button:hover { border-color: var(--cor); }
+.modos .ativo { background: var(--cor); border-color: var(--cor); color: #fff; }
+
+.tira .vista { background: var(--cor); }
+
+.cartao { display: flex; flex-direction: column; gap: 1rem; min-height: 300px; padding: clamp(1.5rem, 5vw, 2.5rem); }
+.frente { margin: auto 0; font-size: clamp(1.25rem, 3.5vw, 1.6rem); font-weight: 700; line-height: 1.3; color: #0f172a; }
+.verso { padding-top: 1.25rem; border-top: 1px solid #e2e8f0; font-size: 1.15rem; }
+
+.respostas { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.respostas li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e2e8f0; }
+.respostas strong { color: #b91c1c; }
+.respostas .acertou { color: #166534; }

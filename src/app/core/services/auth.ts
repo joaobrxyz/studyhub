@@ -1,5 +1,5 @@
-import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -19,7 +19,11 @@ export class Auth {
   private timerLogout: any;
   private apiUrl = `${environment.apiUrl}/auth`;
   public loginStatusChanged = new Subject<void>();
-  login(credentials: { email: string; password: string }): Observable<any> {
+  /** "antesDeEntrar" roda com o token novo, antes de a tela trocar para a de quem está logado. */
+  login(
+    credentials: { email: string; password: string },
+    antesDeEntrar: (token: string) => Observable<unknown> = () => of(null)
+  ): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
 
     
@@ -29,12 +33,15 @@ export class Auth {
     };
 
     return this.http.post<any>(this.apiUrl+ '/signin', payload, { headers }).pipe(
-      map((response) => {
+      switchMap((response) => {
         const token = response?.token || response?.accessToken;
-        if (token) {
-          this.saveToken(token);
-        }
-        return response;
+        if (!token) return of(response);
+        return antesDeEntrar(token).pipe(
+          map(() => {
+            this.saveToken(token);
+            return response;
+          })
+        );
       }),
       catchError((err) => {
         const message = err?.error?.message || 'E-mail ou senha inválidos.';

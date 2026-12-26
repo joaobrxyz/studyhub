@@ -7,6 +7,7 @@ import { RemoveImageMarkdownPipe } from '../../../../shared/pipes/remove-image-m
 import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
 import { HistoricoService } from '../../services/historico-service';
 import { Auth } from '../../../../core/services/auth';
+import { Visitante } from '../../../../core/services/visitante';
 import { take } from 'rxjs';
 import { Router } from '@angular/router';
 import { UserService } from '../../../profile/services/user-service';
@@ -23,6 +24,7 @@ export class QuestionCard implements OnChanges, OnInit {
   private sanitizer = inject(DomSanitizer);
   private historicoService = inject(HistoricoService);
   private authService = inject(Auth);
+  private visitante = inject(Visitante);
 
   @Input() questao!: Questao;
   @Input() mostrarResultado = false; 
@@ -143,7 +145,11 @@ export class QuestionCard implements OnChanges, OnInit {
         });
 
     } else {
-        console.log('⚠️ Visitante: Resultado exibido, mas não salvo.');
+        this.visitante.guardar({
+            questaoId: this.questao.id,
+            acertou: this.alternativaSelecionada === this.questao.resposta,
+            topicos: this.questao.topicos || []
+        });
     }
   }
 }

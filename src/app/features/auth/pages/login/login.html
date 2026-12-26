@@ -2,7 +2,7 @@
   <div class="container">
     <div class="register-form-container">
       <h2 class="text-center mb-4">Acesse sua conta</h2>
-      <p class="text-center text-muted mb-4">Bem-vindo de volta!</p>
+      <p class="text-center text-muted mb-4">{{ precisaEntrar ? 'Entre para abrir esta página. Se ainda não tem conta, crie uma grátis.' : 'Bem-vindo de volta!' }}</p>
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <div class="form-floating mb-3">
@@ -138,7 +138,7 @@
       </form>
 
       <p class="text-center mt-4 text-muted">
-        Não tem uma conta? <a routerLink="/auth/register">Cadastre-se</a>
+        Não tem uma conta? <a routerLink="/auth/register" queryParamsHandling="preserve">Criar conta grátis</a>
       </p>
     </div>
   </div>
