@@ -17,7 +17,7 @@ import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
 import { Cabecalho } from '../../../../core/services/titulo-da-pagina';
 import {
   ItemDaProva, Prova, coresDaProva, descricaoDaQuestao, fraseDasCores, gabaritoDaQuestao, nomeDaQuestao,
-  rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, vizinhas
+  rotaDaInstituicao, rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, vizinhas
 } from '../../../../core/seo/questao-seo';
 
 declare var bootstrap: any;
@@ -54,6 +54,7 @@ export class QuestionDetail implements OnInit {
   readonly gabaritoDaQuestao = gabaritoDaQuestao;
   readonly rotaDaQuestao = rotaDaQuestao;
   readonly rotaDoGabarito = rotaDoGabarito;
+  readonly rotaDaInstituicao = rotaDaInstituicao;
   readonly coresDaProva = coresDaProva;
 
   prova: Prova | null = null;

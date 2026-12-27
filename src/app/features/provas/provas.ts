@@ -1,12 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe, NgIf, NgFor, ViewportScroller } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { catchError, of, tap } from 'rxjs';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { catchError, combineLatest, map, of, tap } from 'rxjs';
 import { QuestionService } from '../questions/services/questionService';
 import { Cabecalho } from '../../core/services/titulo-da-pagina';
-import { ProvasDoSite, descricaoDasProvas, rotaDoGabarito, tituloDasProvas } from '../../core/seo/questao-seo';
+import {
+  ProvasDoSite, TITULO_DAS_PROVAS, anosDaInstituicao, descricaoDaInstituicao, descricaoDasProvas, rotaDaInstituicao,
+  rotaDoGabarito, tituloDaInstituicao
+} from '../../core/seo/questao-seo';
 
-/** Aba Provas: o ano e a cor de cada prova que tem gabarito no site. */
+/** Aba Provas: em /provas, as instituições. Em /provas/enem, os anos e as cores daquela instituição. */
 @Component({
   selector: 'app-provas',
   standalone: true,
@@ -16,16 +19,31 @@ import { ProvasDoSite, descricaoDasProvas, rotaDoGabarito, tituloDasProvas } fro
 })
 export class Provas {
   private cabecalho = inject(Cabecalho);
+  private scroller = inject(ViewportScroller);
 
-  readonly tituloDasProvas = tituloDasProvas;
+  readonly TITULO_DAS_PROVAS = TITULO_DAS_PROVAS;
+  readonly anosDaInstituicao = anosDaInstituicao;
+  readonly tituloDaInstituicao = tituloDaInstituicao;
+  readonly rotaDaInstituicao = rotaDaInstituicao;
   readonly rotaDoGabarito = rotaDoGabarito;
 
-  readonly provas$ = inject(QuestionService).getProvas().pipe(
-    tap((provas) => this.cabecalho.definir(`${tituloDasProvas(provas)} | StudyHub`, descricaoDasProvas(provas), '/provas')),
-    catchError(() => of([] as ProvasDoSite[]))
+  readonly tela$ = combineLatest([
+    inject(ActivatedRoute).paramMap,
+    inject(QuestionService).getProvas().pipe(catchError(() => of([] as ProvasDoSite[])))
+  ]).pipe(
+    map(([p, provas]) => {
+      const nome = p.get('instituicao');
+      return { nome, provas, escolhida: provas.find((x) => x.instituicao.toLowerCase() === nome) };
+    }),
+    tap(({ nome, provas, escolhida }) => {
+      this.scroller.scrollToPosition([0, 0]);
+      if (escolhida) {
+        this.cabecalho.definir(
+          `${tituloDaInstituicao(escolhida)} | StudyHub`, descricaoDaInstituicao(escolhida), rotaDaInstituicao(escolhida.instituicao)
+        );
+      } else if (!nome && provas.length) {
+        this.cabecalho.definir(`${TITULO_DAS_PROVAS} | StudyHub`, descricaoDasProvas(provas), '/provas');
+      }
+    })
   );
-
-  constructor() {
-    inject(ViewportScroller).scrollToPosition([0, 0]);
-  }
 }

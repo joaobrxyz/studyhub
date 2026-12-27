@@ -34,13 +34,28 @@ export interface ProvasDoSite {
 
 export const ARQUIVO_DAS_PROVAS = '/provas/indice.json';
 
-export function tituloDasProvas(provas: ProvasDoSite[]): string {
-  return `Provas do ${lista(provas.map((p) => p.instituicao))} com gabarito`;
-}
+export const TITULO_DAS_PROVAS = 'Provas com gabarito';
 
 export function descricaoDasProvas(provas: ProvasDoSite[]): string {
-  const faixas = provas.map((p) => `${p.instituicao} de ${p.anos.at(-1)!.ano} a ${p.anos[0].ano}`);
-  return `Provas do ${lista(faixas)}: escolha o ano e a cor, veja o gabarito oficial e responda cada questão online, de graça.`;
+  return `Provas do ${lista(provas.map((p) => p.instituicao))} com gabarito oficial. Escolha a prova, o ano e a cor, e responda cada questão online, de graça.`;
+}
+
+export function rotaDaInstituicao(instituicao: string): string {
+  return `/provas/${instituicao.toLowerCase()}`;
+}
+
+export function tituloDaInstituicao(provas: ProvasDoSite): string {
+  return `Provas do ${provas.instituicao} com gabarito`;
+}
+
+export function descricaoDaInstituicao(provas: ProvasDoSite): string {
+  return `Provas do ${provas.instituicao}, ${anosDaInstituicao(provas)}: escolha o ano e a cor, veja o gabarito oficial e responda cada questão online, de graça.`;
+}
+
+/** "de 2009 a 2026" */
+export function anosDaInstituicao(provas: ProvasDoSite): string {
+  const [ultimo, primeiro] = [provas.anos[0].ano, provas.anos.at(-1)!.ano];
+  return primeiro === ultimo ? `de ${ultimo}` : `de ${primeiro} a ${ultimo}`;
 }
 
 type ComNumero = Pick<Questao, 'slug' | 'numeros' | 'ano' | 'instituicao'>;
