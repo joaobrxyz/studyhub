@@ -6,7 +6,7 @@ import { EMPTY, catchError, combineLatest, map, switchMap } from 'rxjs';
 import { QuestionService } from '../../services/questionService';
 import { Cabecalho } from '../../../../core/services/titulo-da-pagina';
 import {
-  Cor, DiaDaProva, Prova, coresDaProva, descricaoDoGabarito, diasDaProva, idioma, letra, rotaDoGabarito, tituloDoGabarito
+  Cor, DiaDaProva, Prova, coresDaProva, descricaoDoGabarito, diasDaProva, idioma, letra, rotaDaInstituicao, rotaDoGabarito, tituloDoGabarito
 } from '../../../../core/seo/questao-seo';
 
 /** Gabarito de uma cor de prova, com o link de cada questão. */
@@ -27,6 +27,7 @@ export class Gabarito implements OnInit {
   readonly letra = letra;
   readonly idioma = idioma;
   readonly rotaDoGabarito = rotaDoGabarito;
+  readonly rotaDaInstituicao = rotaDaInstituicao;
 
   prova: Prova | null = null;
   cor: Cor = 'azul';

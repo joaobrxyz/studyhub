@@ -1,0 +1,51 @@
+<!-- O script que gera as páginas para o Google repete este conteúdo: scripts/paginas-das-questoes.mts -->
+<div *ngIf="tela$ | async as tela" class="container p-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <ng-container *ngIf="tela.escolhida as p">
+        <p class="mb-2"><a routerLink="/provas">Todas as provas</a></p>
+        <h1 class="h3 fw-bold">{{ tituloDaInstituicao(p) }}</h1>
+        <p>Escolha o ano e a cor da prova para ver o gabarito e responder cada questão.</p>
+
+        <ul class="lista card border-0 shadow-sm rounded-4 px-4 py-2">
+          <li *ngFor="let a of p.anos" class="ano">
+            <div class="ano-nome">
+              <h2 class="h5 fw-bold mb-0">{{ p.instituicao }} {{ a.ano }}</h2>
+              <span class="small text-muted">{{ a.questoes }} questões</span>
+            </div>
+            <div class="cores">
+              <a *ngFor="let cor of a.cores" class="cor" [routerLink]="rotaDoGabarito(p.instituicao, a.ano, cor)"
+                 [attr.aria-label]="'Prova ' + cor + ' do ' + p.instituicao + ' ' + a.ano">
+                <span class="folha" [class]="'folha-' + cor" aria-hidden="true"></span>{{ cor }}
+              </a>
+            </div>
+          </li>
+        </ul>
+      </ng-container>
+
+      <ng-container *ngIf="!tela.nome && tela.provas.length">
+        <h1 class="h3 fw-bold">{{ TITULO_DAS_PROVAS }}</h1>
+        <p>Escolha a prova que você vai fazer.</p>
+
+        <ul class="lista instituicoes">
+          <li *ngFor="let p of tela.provas">
+            <a class="instituicao shadow-sm rounded-4" [routerLink]="rotaDaInstituicao(p.instituicao)">
+              <span class="h5 fw-bold mb-1">{{ p.instituicao }}</span>
+              <span class="small text-muted">Provas {{ anosDaInstituicao(p) }}</span>
+            </a>
+          </li>
+        </ul>
+      </ng-container>
+
+      <ng-container *ngIf="!tela.escolhida && (tela.nome || !tela.provas.length)">
+        <h1 class="h4 fw-bold">{{ tela.provas.length ? 'Ainda não temos essa prova' : 'Não foi possível carregar as provas' }}</h1>
+        <p *ngIf="tela.provas.length; else recarregar"><a routerLink="/provas">Ver todas as provas</a></p>
+        <ng-template #recarregar>
+          <p>Recarregue a página ou <a routerLink="/questoes">busque as questões por ano</a>.</p>
+        </ng-template>
+      </ng-container>
+
+    </div>
+  </div>
+</div>

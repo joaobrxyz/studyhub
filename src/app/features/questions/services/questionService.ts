@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpUrlEncodingCodec, HttpHeaders } from '@angular/common/http'; // 1. Importe o Codec
 import { Observable } from 'rxjs';
 import { PageableResponse, Questao } from '../../../core/models/Question'; 
-import { Prova, arquivoDaProva } from '../../../core/seo/questao-seo';
+import { ARQUIVO_DAS_PROVAS, Prova, ProvasDoSite, arquivoDaProva } from '../../../core/seo/questao-seo';
 import { Auth } from '../../../core/services/auth';
 import { environment } from '../../../../environments/environment.prod';
 
@@ -87,6 +87,10 @@ export class QuestionService {
   /** Gabarito da prova inteira, gerado na publicação do site. */
   getProva(instituicao: string, ano: string): Observable<Prova> {
     return this.http.get<Prova>(arquivoDaProva(instituicao, ano));
+  }
+
+  getProvas(): Observable<ProvasDoSite[]> {
+    return this.http.get<ProvasDoSite[]>(ARQUIVO_DAS_PROVAS);
   }
 
   buscarPorIds(ids: string[]): Observable<Questao[]> {
