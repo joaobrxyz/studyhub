@@ -9,7 +9,7 @@ import { TrilhaService } from '../../../trilhas/services/trilha-service';
 import { QuestionService } from '../../services/questionService';
 import { Cabecalho } from '../../../../core/services/titulo-da-pagina';
 import {
-  Cor, DiaDaProva, Prova, coresDaProva, descricaoDoGabarito, diasDaProva, idioma, letra, rotaDaInstituicao, rotaDoGabarito, tituloDoGabarito
+  Cor, DiaDaProva, Prova, coresDaProva, daInstituicao, descricaoDoGabarito, diasDaProva, edicao, idioma, letra, nomeDaProva, rotaDaInstituicao, rotaDoGabarito, tituloDoGabarito
 } from '../../../../core/seo/questao-seo';
 
 /** Página de uma cor de prova: fazer a prova, ver as respostas ou abrir uma questão. */
@@ -32,6 +32,9 @@ export class Gabarito implements OnInit {
 
   readonly letra = letra;
   readonly idioma = idioma;
+  readonly edicao = edicao;
+  readonly nomeDaProva = nomeDaProva;
+  readonly daInstituicao = daInstituicao;
   readonly rotaDoGabarito = rotaDoGabarito;
   readonly rotaDaInstituicao = rotaDaInstituicao;
 
@@ -93,7 +96,7 @@ export class Gabarito implements OnInit {
     const regras = `São ${dia.total} questões em ${dia.tempo}, com a correção só no fim. Você pode parar e voltar por Meus Simulados. `
       + 'Sem Premium, são 2 provas por mês, contando os simulados automáticos.';
     Swal.fire({
-      title: `${this.prova!.instituicao} ${this.prova!.ano}, ${dia.titulo}`,
+      title: `${nomeDaProva(this.prova!)}, ${dia.titulo.toLowerCase()}`,
       text: regras,
       ...(dia.temLingua && {
         input: 'radio' as const,
@@ -115,7 +118,7 @@ export class Gabarito implements OnInit {
     const { instituicao, ano } = this.prova!;
     const trilha = instituicao.toLowerCase();
     this.criando = dia.numero;
-    this.trilhaService.gerarProvaReal(trilha, { ano, cor: this.cor, dia: dia.numero, ...(lingua && { idioma: lingua }) }).subscribe({
+    this.trilhaService.gerarProvaReal(trilha, { ano: Number.parseInt(ano), cor: this.cor, dia: dia.numero, ...(lingua && { idioma: lingua }) }).subscribe({
       next: ({ id }) => this.router.navigate(['/trilhas', trilha, 'simulado', id]),
       error: (err) => {
         this.criando = null;

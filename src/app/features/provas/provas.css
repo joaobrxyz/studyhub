@@ -34,14 +34,14 @@
 }
 .ano + .ano { border-top: 1px solid #E9ECEF; }
 .ano-nome { width: 8rem; }
-.cores { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1; min-width: 12rem; }
+.cores { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1; min-width: 12rem; }
 
 .cor {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 40px;
-  padding: 0 0.85rem;
+  padding: 0 0.65rem;
   border: 1px solid #CED4DA;
   border-radius: 0.5rem;
   color: #212529;
@@ -58,3 +58,4 @@
 .folha-cinza { background: #A7ADB4; }
 .folha-rosa { background: #F28AB2; }
 .folha-verde { background: #3DAA5C; }
+.folha-unica { background: #FFFFFF; }

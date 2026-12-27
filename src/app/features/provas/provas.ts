@@ -5,11 +5,11 @@ import { catchError, combineLatest, map, of, tap } from 'rxjs';
 import { QuestionService } from '../questions/services/questionService';
 import { Cabecalho } from '../../core/services/titulo-da-pagina';
 import {
-  ProvasDoSite, TITULO_DAS_PROVAS, anosDaInstituicao, descricaoDaInstituicao, descricaoDasProvas, rotaDaInstituicao,
-  rotaDoGabarito, tituloDaInstituicao
+  ProvasDoSite, TITULO_DAS_PROVAS, anosDaInstituicao, descricaoDaInstituicao, descricaoDasProvas, edicao, nomeDaCor,
+  nomeDaProva, rotaDaInstituicao, rotaDoGabarito, tituloDaInstituicao
 } from '../../core/seo/questao-seo';
 
-/** Aba Provas: em /provas, as instituições. Em /provas/enem, os anos e as cores daquela instituição. */
+/** Aba Provas: em /provas, as instituições. Em /provas/enem, os anos (ou exames, na OAB) e as cores. */
 @Component({
   selector: 'app-provas',
   standalone: true,
@@ -22,6 +22,9 @@ export class Provas {
   private scroller = inject(ViewportScroller);
 
   readonly TITULO_DAS_PROVAS = TITULO_DAS_PROVAS;
+  readonly edicao = edicao;
+  readonly nomeDaCor = nomeDaCor;
+  readonly nomeDaProva = nomeDaProva;
   readonly anosDaInstituicao = anosDaInstituicao;
   readonly tituloDaInstituicao = tituloDaInstituicao;
   readonly rotaDaInstituicao = rotaDaInstituicao;

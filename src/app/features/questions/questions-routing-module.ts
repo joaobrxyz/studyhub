@@ -11,9 +11,9 @@ const routes: Routes = [
     path: '', // Caminho vazio significa: "é a raiz deste módulo" (/questoes)
     component: QuestionList
   },
-  // Gabarito de cada cor: /questoes/enem/2026/gabarito-prova-amarela
+  // Gabarito de cada cor: /questoes/enem/2026/gabarito-prova-amarela. Sem cor: /questoes/oab/10-exame/gabarito
   ...CORES.map((cor) => ({
-    path: `:instituicao/:ano/gabarito-prova-${cor}`,
+    path: `:instituicao/:ano/gabarito${cor === 'unica' ? '' : `-prova-${cor}`}`,
     component: Gabarito,
     data: { cor, tituloProprio: true }
   })),
