@@ -85,7 +85,7 @@ function paginaDaInstituicao(p: ProvasDoSite): void {
     corpo: `
 <p class="mb-2"><a href="/provas">Todas as provas</a></p>
 <h1 class="h3 fw-bold">${tituloDaInstituicao(p)}</h1>
-<p>Escolha o ano e a cor da prova para ver o gabarito e responder cada questão.</p>
+<p>Escolha o ano e a cor para fazer a prova ou ver o gabarito.</p>
 <ul class="list-unstyled card border-0 shadow-sm rounded-4 px-4 py-2">${p.anos.map((a) => `
 <li class="py-3"><h2 class="h5 fw-bold mb-1">${p.instituicao} ${a.ano}</h2><p class="small text-muted mb-2">${a.questoes} questões</p>
 ${a.cores.map((c) => `<a class="me-3" href="${rotaDoGabarito(p.instituicao, a.ano, c)}">Prova ${c}</a>`).join('')}</li>`).join('')}
@@ -138,11 +138,11 @@ function paginaDoGabarito(prova: Prova, cor: Cor): void {
   const titulo = tituloDoGabarito(prova, cor);
   const dias = diasDaProva(prova, cor).map((dia) => `
 <section class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
-<h2 class="h5 fw-bold">${dia.titulo}</h2>
+<h2 class="h5 fw-bold mb-0">${dia.titulo}</h2><p class="small text-muted">${dia.total} questões, ${dia.tempo}</p>
 <table class="table align-middle mb-0">
 <thead><tr><th scope="col">Questão</th><th scope="col">Resposta</th><th scope="col">Assunto</th></tr></thead>
 <tbody>${dia.questoes.map((q) => `
-<tr><td><a href="/questoes/${q.slug}">Questão ${q.numeros[cor]}${idioma(q.slug) ? ` (${idioma(q.slug)})` : ''}</a></td><td class="fw-bold">${q.anulada ? 'Anulada' : letra(q.resposta)}</td><td class="small text-muted">${escapar(q.topicos.join(', '))}</td></tr>`).join('')}
+<tr><td><a href="/questoes/${q.slug}">Questão ${q.numeros[cor]}${idioma(q.slug) ? ` (${idioma(q.slug)})` : ''}</a></td><td class="fw-bold"><span hidden>${q.anulada ? 'Anulada' : letra(q.resposta)}</span></td><td class="small text-muted">${escapar(q.topicos.join(', '))}</td></tr>`).join('')}
 </tbody></table>
 </section>`);
 
@@ -154,7 +154,7 @@ function paginaDoGabarito(prova: Prova, cor: Cor): void {
     corpo: `
 <p class="mb-2"><a href="${rotaDaInstituicao(instituicao)}">Todas as provas do ${instituicao}</a></p>
 <h1 class="h3 fw-bold">${titulo}</h1>
-<p>Toque em uma questão para ver o enunciado, responder e conferir a análise.</p>
+<p>Faça a prova com o tempo real ou toque em uma questão para responder só ela. As respostas ficam escondidas até você pedir.</p>
 ${outras.length ? `<p>Sua prova é de outra cor? ${outras.map((c) => `<a class="me-3" href="${rotaDoGabarito(instituicao, ano, c)}">Prova ${c}</a>`).join('')}</p>` : ''}
 ${dias.join('')}
 <nav aria-label="Outros anos"><h2 class="h6 fw-bold">Gabaritos de outros anos</h2>

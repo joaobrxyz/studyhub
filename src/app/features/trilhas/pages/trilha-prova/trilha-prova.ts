@@ -130,6 +130,12 @@ export class TrilhaProva implements OnInit, OnDestroy {
     return `${Math.floor(this.prova!.duracaoMinutos / 60)}h${minutos ? String(minutos).padStart(2, '0') : ''}`;
   }
 
+  /** Na prova real, o número é o do caderno. Uma questão anulada deixa um salto. */
+  numero(indice: number): number {
+    const { cor, questoes } = this.prova!;
+    return (cor && questoes[indice].numeros?.[cor]) || indice + 1;
+  }
+
   acertou(q: Questao): boolean {
     return this.andamento.respostas[q.id] === q.resposta;
   }

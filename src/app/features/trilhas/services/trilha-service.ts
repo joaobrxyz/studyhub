@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Auth } from '../../../core/services/auth';
+import { Cor } from '../../../core/seo/questao-seo';
 import { Questao } from '../../../core/models/Question';
 import { Flashcard } from '../../flashcards/services/flashcard-service';
 import { Dificuldade } from '../../simulados/services/simulado';
@@ -119,6 +120,7 @@ export interface Prova {
   dificuldade: Dificuldade;
   duracaoMinutos: number;
   acertosParaPassar: number | null; // Null quando a prova não tem mínimo
+  cor?: Cor | null; // Só nas provas reais: a cor em que as questões estão numeradas
   questoes: Questao[];
   itens: ItemProva[]; // Mesma ordem de "questoes"
 }
@@ -169,6 +171,11 @@ export class TrilhaService {
 
   gerarProva(slug: string, prova: string): Observable<{ id: string }> {
     return this.http.post<{ id: string }>(`${this.API}/${slug}/simulado`, {}, { headers: this.getHeaders(), params: { prova } });
+  }
+
+  /** Prova real de um ano, na ordem da cor escolhida. */
+  gerarProvaReal(slug: string, params: { ano: string; cor: string; dia: number; idioma?: string }): Observable<{ id: string }> {
+    return this.http.post<{ id: string }>(`${this.API}/${slug}/prova-real`, {}, { headers: this.getHeaders(), params });
   }
 
   getProva(slug: string, id: string): Observable<Prova> {

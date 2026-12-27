@@ -1,8 +1,15 @@
 <div class="container pagina estreita" [style.--cor]="info?.cor">
   <nav class="migalhas" aria-label="Você está em">
-    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
-    <a [routerLink]="['/trilhas', slug]">{{ info?.titulo ?? 'Trilha' }}</a>
-    <span aria-hidden="true">/</span> <span aria-current="page">Simulado</span>
+    <ng-container *ngIf="prova?.cor; else daTrilha">
+      <a routerLink="/provas">Provas</a> <span aria-hidden="true">/</span>
+      <a [routerLink]="['/provas', slug]">{{ info?.titulo }}</a>
+      <span aria-hidden="true">/</span> <span aria-current="page">Prova</span>
+    </ng-container>
+    <ng-template #daTrilha>
+      <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
+      <a [routerLink]="['/trilhas', slug]">{{ info?.titulo ?? 'Trilha' }}</a>
+      <span aria-hidden="true">/</span> <span aria-current="page">Simulado</span>
+    </ng-template>
   </nav>
 
   <div *ngIf="erro" class="painel text-center">
@@ -40,7 +47,7 @@
           <span [style.width.%]="(acertos / prova.questoes.length) * 100"></span>
           <i *ngIf="prova.acertosParaPassar !== null" [style.left.%]="(prova.acertosParaPassar / prova.questoes.length) * 100"></i>
         </div>
-        <a class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" [routerLink]="['/trilhas', slug, 'simulado']">Fazer outro simulado</a>
+        <a class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" [routerLink]="prova.cor ? ['/provas', slug] : ['/trilhas', slug, 'simulado']">{{ prova.cor ? 'Fazer outra prova' : 'Fazer outro simulado' }}</a>
         <button type="button" class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" [disabled]="salvando" (click)="refazer()">Refazer este</button>
       </section>
 
@@ -74,7 +81,7 @@
       <h2 *ngIf="andamento.finalizado" class="secao mb-3">Rever as questões</h2>
       <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
         <div>
-          <h3 class="secao numeros">Questão {{ andamento.indice + 1 }} de {{ prova.questoes.length }}</h3>
+          <h3 class="secao numeros">{{ prova.cor ? 'Questão ' + numero(andamento.indice) : 'Questão ' + (andamento.indice + 1) + ' de ' + prova.questoes.length }}</h3>
           <span class="detalhe">{{ item.tituloDisciplina }}</span>
         </div>
         <div class="d-flex gap-2">
@@ -96,9 +103,9 @@
                       [class.certa]="andamento.finalizado && acertou(prova.questoes[i])"
                       [class.errada]="andamento.finalizado && !acertou(prova.questoes[i])"
                       [class.atual]="i === andamento.indice"
-                      [attr.aria-label]="'Questão ' + (i + 1) + ', ' + estado(prova.questoes[i])"
+                      [attr.aria-label]="'Questão ' + numero(i) + ', ' + estado(prova.questoes[i])"
                       [attr.aria-current]="i === andamento.indice ? 'step' : null"
-                      (click)="irPara(i)">{{ i + 1 }}</button>
+                      (click)="irPara(i)">{{ numero(i) }}</button>
             </div>
           </div>
         </div>

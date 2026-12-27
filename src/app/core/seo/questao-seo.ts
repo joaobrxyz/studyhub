@@ -123,11 +123,11 @@ export function gabaritoDaQuestao(q: Pick<Questao, 'resposta' | 'anulada' | 'alt
 }
 
 export function tituloDoGabarito(prova: Pick<Prova, 'instituicao' | 'ano'>, cor: Cor): string {
-  return `Gabarito do ${prova.instituicao} ${prova.ano}: prova ${cor}`;
+  return `Prova ${cor} do ${prova.instituicao} ${prova.ano} com gabarito`;
 }
 
 export function descricaoDoGabarito(prova: Pick<Prova, 'instituicao' | 'ano'>, cor: Cor): string {
-  return `Gabarito oficial da prova ${cor} do ${prova.instituicao} ${prova.ano}, questão por questão, com o enunciado completo e a análise de cada uma.`;
+  return `Faça a prova ${cor} do ${prova.instituicao} ${prova.ano} online, com o tempo da prova real, ou veja o gabarito oficial de cada questão.`;
 }
 
 export function coresDaProva(prova: Prova): Cor[] {
@@ -135,19 +135,35 @@ export function coresDaProva(prova: Prova): Cor[] {
 }
 
 export interface DiaDaProva {
+  numero: number;
   titulo: string;
+  /** "5h30" */
+  tempo: string;
+  temLingua: boolean;
+  /** Quantas questões a pessoa responde: só uma língua, e sem as anuladas. */
+  total: number;
   questoes: ItemDaProva[];
 }
 
 /** As questões na ordem daquela cor, separadas por dia de prova. */
 export function diasDaProva(prova: Prova, cor: Cor): DiaDaProva[] {
-  const doDia = (titulo: string, de: number, ate: number) => ({
-    titulo,
-    questoes: prova.questoes
+  const ano = Number(prova.ano);
+  const doDia = (numero: number, de: number, ate: number) => {
+    // Até 2016, Linguagens e a redação eram no 2º dia. O dia sem redação passou de 4h30 para 5h em 2018.
+    const redacao = numero === (ano >= 2017 ? 1 : 2);
+    const questoes = prova.questoes
       .filter((q) => (q.numeros[cor] ?? 0) >= de && q.numeros[cor]! <= ate)
-      .sort((a, b) => a.numeros[cor]! - b.numeros[cor]! || (idioma(b.slug) > idioma(a.slug) ? 1 : -1)),
-  });
-  return [doDia('1º dia', 1, 90), doDia('2º dia', 91, 180)].filter((d) => d.questoes.length);
+      .sort((a, b) => a.numeros[cor]! - b.numeros[cor]! || (idioma(b.slug) > idioma(a.slug) ? 1 : -1));
+    return {
+      numero,
+      titulo: `${numero}º dia`,
+      tempo: redacao ? '5h30' : ano >= 2018 ? '5h' : '4h30',
+      temLingua: questoes.some((q) => idioma(q.slug)),
+      total: new Set(questoes.filter((q) => !q.anulada).map((q) => q.numeros[cor])).size,
+      questoes,
+    };
+  };
+  return [doDia(1, 1, 90), doDia(2, 91, 180)].filter((d) => d.questoes.length);
 }
 
 export function vizinhas(prova: Prova, slug: string): { anterior?: ItemDaProva; proxima?: ItemDaProva } {

@@ -4,3 +4,6 @@
   width: 100%;
   min-height: calc(100vh - 96px);
 }
+
+/* A coluna não muda de largura quando a resposta aparece */
+.resposta { width: 6rem; }

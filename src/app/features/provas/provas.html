@@ -6,7 +6,7 @@
       <ng-container *ngIf="tela.escolhida as p">
         <p class="mb-2"><a routerLink="/provas">Todas as provas</a></p>
         <h1 class="h3 fw-bold">{{ tituloDaInstituicao(p) }}</h1>
-        <p>Escolha o ano e a cor da prova para ver o gabarito e responder cada questão.</p>
+        <p>Escolha o ano e a cor para fazer a prova ou ver o gabarito.</p>
 
         <ul class="lista card border-0 shadow-sm rounded-4 px-4 py-2">
           <li *ngFor="let a of p.anos" class="ano">
