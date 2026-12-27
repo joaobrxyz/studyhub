@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpUrlEncodingCodec, HttpHeaders } from '@angular/common/http'; // 1. Importe o Codec
 import { Observable } from 'rxjs';
 import { PageableResponse, Questao } from '../../../core/models/Question'; 
+import { Prova, arquivoDaProva } from '../../../core/seo/questao-seo';
 import { Auth } from '../../../core/services/auth';
 import { environment } from '../../../../environments/environment.prod';
 
@@ -76,6 +77,16 @@ export class QuestionService {
 
   getQuestaoById(id: string): Observable<Questao> {
     return this.http.get<Questao>(`${API_URL}/${id}`, { headers: this.getHeaders() });
+  }
+
+  /** Endereço novo, como "enem/2026/questao-30-prova-azul". */
+  getQuestaoBySlug(slug: string): Observable<Questao> {
+    return this.http.get<Questao>(`${API_URL}/${slug}`, { headers: this.getHeaders() });
+  }
+
+  /** Gabarito da prova inteira, gerado na publicação do site. */
+  getProva(instituicao: string, ano: string): Observable<Prova> {
+    return this.http.get<Prova>(arquivoDaProva(instituicao, ano));
   }
 
   buscarPorIds(ids: string[]): Observable<Questao[]> {

@@ -1,0 +1,144 @@
+// Textos e endereços das páginas de questão. O site e o script que gera as páginas
+// prontas (scripts/paginas-das-questoes.mts) usam este arquivo, para os dois dizerem o mesmo.
+// Por isso ele não pode importar nada do Angular.
+import type { Questao } from '../models/Question';
+
+export const SITE = 'https://studyhub.com.br';
+
+export type Cor = 'azul' | 'amarela' | 'branca' | 'cinza' | 'rosa' | 'verde';
+export const CORES: Cor[] = ['azul', 'amarela', 'branca', 'cinza', 'rosa', 'verde'];
+export type Numeros = Partial<Record<Cor, number>>;
+
+/** O que a página de gabarito precisa de cada questão. Fica em /provas/enem-2026.json. */
+export interface ItemDaProva {
+  slug: string;
+  numeros: Numeros;
+  resposta: string;
+  anulada: boolean;
+  disciplina: string;
+  topicos: string[];
+}
+
+export interface Prova {
+  instituicao: string;
+  ano: string;
+  anos: string[];
+  questoes: ItemDaProva[];
+}
+
+type ComNumero = Pick<Questao, 'slug' | 'numeros' | 'ano' | 'instituicao'>;
+
+export function rotaDaQuestao(questao: Pick<Questao, 'id' | 'slug'>): string {
+  return `/questoes/${questao.slug || questao.id}`;
+}
+
+export function rotaDoGabarito(instituicao: string, ano: string, cor: Cor): string {
+  return `/questoes/${instituicao.toLowerCase()}/${ano}/gabarito-prova-${cor}`;
+}
+
+export function arquivoDaProva(instituicao: string, ano: string): string {
+  return `/provas/${instituicao.toLowerCase()}-${ano}.json`;
+}
+
+export function letra(resposta: string): string {
+  return 'ABCDE'[Number(resposta)] ?? resposta;
+}
+
+export function idioma(slug: string | undefined): string {
+  if (slug?.includes('-ingles-')) return 'inglês';
+  if (slug?.includes('-espanhol-')) return 'espanhol';
+  return '';
+}
+
+export function coresDe(numeros: Numeros | undefined): Cor[] {
+  return CORES.filter((cor) => numeros?.[cor]);
+}
+
+function lista(itens: string[]): string {
+  return itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
+}
+
+/** "Questão 30 da prova azul do ENEM 2026" */
+export function nomeDaQuestao(q: ComNumero): string {
+  const cor = coresDe(q.numeros)[0];
+  if (!cor) return `Questão do ${q.instituicao} ${q.ano}`;
+  const lingua = idioma(q.slug);
+  return `Questão ${q.numeros![cor]}${lingua ? ` de ${lingua}` : ''} da prova ${cor} do ${q.instituicao} ${q.ano}`;
+}
+
+/** "Esta é a questão 30 da prova azul, 38 da amarela, 27 da branca e 43 da verde." */
+export function fraseDasCores(q: ComNumero): string {
+  const cores = coresDe(q.numeros);
+  if (cores.length < 2) return '';
+  return `Esta é a questão ${lista(cores.map((c, i) => `${q.numeros![c]} da ${i ? '' : 'prova '}${c}`))}.`;
+}
+
+export function tituloDaQuestao(q: ComNumero & Pick<Questao, 'analise'>): string {
+  const cores = coresDe(q.numeros);
+  if (cores.length < 2) return `${nomeDaQuestao(q)}: gabarito${q.analise ? ' e análise' : ''}`;
+  const lingua = idioma(q.slug);
+  const numeros = lista(cores.map((c) => `${q.numeros![c]} ${c}`));
+  return `Questão ${lingua ? `de ${lingua} ` : ''}${numeros} do ${q.instituicao} ${q.ano}: gabarito`;
+}
+
+export function descricaoDaQuestao(q: Questao): string {
+  const comando = textoPuro(q.enunciado).split('\n').at(-1) ?? '';
+  return cortar(`${nomeDaQuestao(q)}, com gabarito oficial${q.analise ? ' e análise' : ''}. ${comando}`, 160);
+}
+
+export function gabaritoDaQuestao(q: Pick<Questao, 'resposta' | 'anulada' | 'alternativas'>): string {
+  return q.anulada ? 'Questão anulada' : `Alternativa ${letra(q.resposta)}`;
+}
+
+export function tituloDoGabarito(prova: Pick<Prova, 'instituicao' | 'ano'>, cor: Cor): string {
+  return `Gabarito do ${prova.instituicao} ${prova.ano}: prova ${cor}`;
+}
+
+export function descricaoDoGabarito(prova: Pick<Prova, 'instituicao' | 'ano'>, cor: Cor): string {
+  return `Gabarito oficial da prova ${cor} do ${prova.instituicao} ${prova.ano}, questão por questão, com o enunciado completo e a análise de cada uma.`;
+}
+
+export function coresDaProva(prova: Prova): Cor[] {
+  return CORES.filter((cor) => prova.questoes.some((q) => q.numeros[cor]));
+}
+
+export interface DiaDaProva {
+  titulo: string;
+  questoes: ItemDaProva[];
+}
+
+/** As questões na ordem daquela cor, separadas por dia de prova. */
+export function diasDaProva(prova: Prova, cor: Cor): DiaDaProva[] {
+  const doDia = (titulo: string, de: number, ate: number) => ({
+    titulo,
+    questoes: prova.questoes
+      .filter((q) => (q.numeros[cor] ?? 0) >= de && q.numeros[cor]! <= ate)
+      .sort((a, b) => a.numeros[cor]! - b.numeros[cor]! || (idioma(b.slug) > idioma(a.slug) ? 1 : -1)),
+  });
+  return [doDia('1º dia', 1, 90), doDia('2º dia', 91, 180)].filter((d) => d.questoes.length);
+}
+
+export function vizinhas(prova: Prova, slug: string): { anterior?: ItemDaProva; proxima?: ItemDaProva } {
+  const i = prova.questoes.findIndex((q) => q.slug === slug);
+  return i < 0 ? {} : { anterior: prova.questoes[i - 1], proxima: prova.questoes[i + 1] };
+}
+
+function textoPuro(markdown: string): string {
+  return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&ast;/g, '*')
+    .replace(/\$/g, '')
+    .replace(/&#36;/g, '$')
+    .replace(/[*_`#>]/g, ' ')
+    .split('\n')
+    .map((linha) => linha.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+function cortar(texto: string, limite: number): string {
+  if (texto.length <= limite) return texto;
+  return texto.slice(0, texto.lastIndexOf(' ', limite - 1)).replace(/[,;:.]$/, '') + '…';
+}

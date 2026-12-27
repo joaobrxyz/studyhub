@@ -1,6 +1,7 @@
 {
   "hosting": {
     "public": "dist/studyhub/browser",
+    "trailingSlash": false,
     "ignore": [
       "firebase.json",
       "**/.*",
