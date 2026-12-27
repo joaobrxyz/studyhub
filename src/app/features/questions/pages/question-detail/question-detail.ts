@@ -16,8 +16,8 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
 import { Cabecalho } from '../../../../core/services/titulo-da-pagina';
 import {
-  ItemDaProva, Prova, coresDaProva, descricaoDaQuestao, fraseDasCores, gabaritoDaQuestao, nomeDaQuestao,
-  rotaDaInstituicao, rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, vizinhas
+  ItemDaProva, Prova, coresDaProva, daInstituicao, descricaoDaQuestao, fraseDasCores, gabaritoDaQuestao, nomeDaCor, nomeDaProva,
+  nomeDaQuestao, provaDaQuestao, rotaDaInstituicao, rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, vizinhas
 } from '../../../../core/seo/questao-seo';
 
 declare var bootstrap: any;
@@ -56,6 +56,9 @@ export class QuestionDetail implements OnInit {
   readonly rotaDoGabarito = rotaDoGabarito;
   readonly rotaDaInstituicao = rotaDaInstituicao;
   readonly coresDaProva = coresDaProva;
+  readonly daInstituicao = daInstituicao;
+  readonly nomeDaCor = nomeDaCor;
+  readonly nomeDaProva = nomeDaProva;
 
   prova: Prova | null = null;
   anterior?: ItemDaProva;
@@ -123,7 +126,8 @@ export class QuestionDetail implements OnInit {
 
     if (!questao.slug || this.prova) return;
     const slug = questao.slug;
-    this.questionService.getProva(questao.instituicao, questao.ano).pipe(take(1)).subscribe({
+    const { instituicao, ano } = provaDaQuestao(questao);
+    this.questionService.getProva(instituicao, ano).pipe(take(1)).subscribe({
       next: (prova) => {
         if (this.questao?.slug !== slug) return;
         this.prova = prova;

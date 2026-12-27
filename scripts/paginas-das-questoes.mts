@@ -4,6 +4,7 @@
 // Gera, dentro de dist/studyhub/browser:
 //   questoes/enem/2026/questao-30-prova-azul/index.html   uma página por questão com endereço
 //   questoes/enem/2026/gabarito-prova-azul/index.html     o gabarito de cada cor
+//   questoes/oab/46-exame/...                             o mesmo para os exames da OAB
 //   provas/index.html e provas/enem/index.html            as instituições, e os anos e cores de cada uma
 //   provas/*.json                                         os dados que o site usa nessas páginas
 //   sitemap.xml                                           o sitemap do site mais todas elas
@@ -15,13 +16,15 @@ import type { Questao } from '../src/app/core/models/Question';
 import {
   ARQUIVO_DAS_PROVAS, SITE, coresDaProva, TITULO_DAS_PROVAS, anosDaInstituicao, descricaoDaInstituicao,
   descricaoDasProvas, rotaDaInstituicao, tituloDaInstituicao, descricaoDaQuestao, descricaoDoGabarito, diasDaProva, fraseDasCores, gabaritoDaQuestao, idioma,
+  coresDe, daInstituicao, edicao, nomeDaCor, nomeDaProva, provaDaQuestao,
   letra, nomeDaQuestao, arquivoDaProva, rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, tituloDoGabarito, vizinhas,
 } from '../src/app/core/seo/questao-seo.ts';
 import type { Cor, Prova, ProvasDoSite } from '../src/app/core/seo/questao-seo.ts';
 
 const API = process.env['API_URL'] ?? 'https://api.studyhub.com.br';
 const SAIDA = 'dist/studyhub/browser';
-const INSTITUICOES = ['ENEM'];
+/** O nome no site e o campo "instituicao" das questões na API. */
+const INSTITUICOES = [['ENEM', 'ENEM'], ['OAB', 'OAB - FGV']];
 
 type ComEndereco = Questao & Required<Pick<Questao, 'slug' | 'numeros'>>;
 
@@ -29,15 +32,16 @@ const modelo = readFileSync(join(SAIDA, 'index.html'), 'utf8');
 const enderecos: string[] = [];
 const provas: ProvasDoSite[] = [];
 
-for (const instituicao of INSTITUICOES) {
-  const todas = (await buscar(instituicao)).filter((q): q is ComEndereco => !!q.slug && !!q.numeros);
-  const porAno = Map.groupBy(todas, (q) => q.ano);
-  const anos = [...porAno.keys()].sort().reverse();
+for (const [instituicao, naApi] of INSTITUICOES) {
+  const todas = (await buscar(naApi)).filter((q): q is ComEndereco => !!q.slug && !!q.numeros);
+  const porAno = Map.groupBy(todas, (q) => provaDaQuestao(q).ano);
+  const nomes = [...porAno.keys()].sort((a, b) => Number.parseInt(b) - Number.parseInt(a));
+  const anos = nomes.map((ano) => ({ ano, cor: coresDe(porAno.get(ano)![0])[0] }));
 
   if (anos.length) provas.push({ instituicao, anos: [] });
 
-  for (const ano of anos) {
-    const questoes = porAno.get(ano)!.sort((a, b) => a.numeros.azul! - b.numeros.azul! || (a.slug < b.slug ? 1 : -1));
+  for (const { ano, cor: principal } of anos) {
+    const questoes = porAno.get(ano)!.sort((a, b) => a.numeros[principal]! - b.numeros[principal]! || (a.slug < b.slug ? 1 : -1));
     const prova: Prova = {
       instituicao, ano, anos,
       questoes: questoes.map((q) => ({
@@ -46,10 +50,10 @@ for (const instituicao of INSTITUICOES) {
       })),
     };
     gravar(arquivoDaProva(instituicao, ano), JSON.stringify(prova));
-    provas.at(-1)!.anos.push({ ano, questoes: questoes.length, cores: coresDaProva(prova) });
+    provas.at(-1)!.anos.push({ ano, questoes: questoes.length, cores: coresDaProva(prova), aplicada: questoes[0].ano });
     for (const cor of coresDaProva(prova)) paginaDoGabarito(prova, cor);
     for (const q of questoes) paginaDaQuestao(q, prova);
-    console.log(`${instituicao} ${ano}: ${questoes.length} questões, provas ${coresDaProva(prova).join(', ')}`);
+    console.log(`${nomeDaProva(prova)}: ${questoes.length} questões, provas ${coresDaProva(prova).join(', ')}`);
   }
 }
 
@@ -85,10 +89,10 @@ function paginaDaInstituicao(p: ProvasDoSite): void {
     corpo: `
 <p class="mb-2"><a href="/provas">Todas as provas</a></p>
 <h1 class="h3 fw-bold">${tituloDaInstituicao(p)}</h1>
-<p>Escolha o ano e a cor para fazer a prova ou ver o gabarito.</p>
+<p>Escolha o ${edicao(p.instituicao)} para fazer a prova ou ver o gabarito.</p>
 <ul class="list-unstyled card border-0 shadow-sm rounded-4 px-4 py-2">${p.anos.map((a) => `
-<li class="py-3"><h2 class="h5 fw-bold mb-1">${p.instituicao} ${a.ano}</h2><p class="small text-muted mb-2">${a.questoes} questões</p>
-${a.cores.map((c) => `<a class="me-3" href="${rotaDoGabarito(p.instituicao, a.ano, c)}">Prova ${c}</a>`).join('')}</li>`).join('')}
+<li class="py-3"><h2 class="h5 fw-bold mb-1">${nomeDaProva({ instituicao: p.instituicao, ano: a.ano })}</h2><p class="small text-muted mb-2">${a.questoes} questões${a.ano === a.aplicada ? '' : `, ${a.aplicada}`}</p>
+${a.cores.map((c) => `<a class="me-3" href="${rotaDoGabarito(p.instituicao, a.ano, c)}">${nomeDaCor(c)}</a>`).join('')}</li>`).join('')}
 </ul>`,
   });
 }
@@ -105,7 +109,7 @@ function paginaDaQuestao(q: ComEndereco, prova: Prova): void {
     titulo: tituloDaQuestao(q),
     descricao: descricaoDaQuestao(q),
     caminho: rotaDaQuestao(q),
-    trilha: [[q.instituicao, rotaDaInstituicao(q.instituicao)], [`Gabarito ${q.instituicao} ${q.ano}`, rotaDoGabarito(q.instituicao, q.ano, 'azul')], [nomeDaQuestao(q), rotaDaQuestao(q)]],
+    trilha: [[prova.instituicao, rotaDaInstituicao(prova.instituicao)], [`Gabarito do ${nomeDaProva(prova)}`, rotaDoGabarito(prova.instituicao, prova.ano, coresDe(q)[0])], [nomeDaQuestao(q), rotaDaQuestao(q)]],
     // Sem isto, a questão sumiria da tela até a API responder
     extra: `<script type="application/json" id="questao-da-pagina">${JSON.stringify(q).replace(/</g, '\\u003c')}</script>`,
     corpo: `
@@ -127,7 +131,7 @@ ${q.analise ? `<h2 class="h6 fw-bold mt-3">Análise da questão</h2>${html(q.ana
 ${anterior ? `<a href="/questoes/${anterior.slug}">Questão anterior</a>` : ''}
 ${proxima ? `<a class="ms-auto" href="/questoes/${proxima.slug}">Próxima questão</a>` : ''}
 </div>
-<p class="small mt-3 mb-0">Gabarito do ${prova.instituicao} ${prova.ano}: ${coresDaProva(prova).map((c) => `<a href="${rotaDoGabarito(prova.instituicao, prova.ano, c)}">prova ${c}</a>`).join(', ')}. <a href="${rotaDaInstituicao(prova.instituicao)}">Todas as provas do ${prova.instituicao}</a></p>
+<p class="small mt-3 mb-0">Gabarito do ${nomeDaProva(prova)}: ${coresDaProva(prova).map((c) => `<a href="${rotaDoGabarito(prova.instituicao, prova.ano, c)}">${nomeDaCor(c).toLowerCase()}</a>`).join(', ')}. <a href="${rotaDaInstituicao(prova.instituicao)}">Todas as provas ${daInstituicao(prova.instituicao)}</a></p>
 </nav>`,
   });
 }
@@ -152,13 +156,13 @@ function paginaDoGabarito(prova: Prova, cor: Cor): void {
     caminho: rotaDoGabarito(instituicao, ano, cor),
     trilha: [[instituicao, rotaDaInstituicao(instituicao)], [titulo, rotaDoGabarito(instituicao, ano, cor)]],
     corpo: `
-<p class="mb-2"><a href="${rotaDaInstituicao(instituicao)}">Todas as provas do ${instituicao}</a></p>
+<p class="mb-2"><a href="${rotaDaInstituicao(instituicao)}">Todas as provas ${daInstituicao(instituicao)}</a></p>
 <h1 class="h3 fw-bold">${titulo}</h1>
 <p>Faça a prova com o tempo real ou toque em uma questão para responder só ela. As respostas ficam escondidas até você pedir.</p>
 ${outras.length ? `<p>Sua prova é de outra cor? ${outras.map((c) => `<a class="me-3" href="${rotaDoGabarito(instituicao, ano, c)}">Prova ${c}</a>`).join('')}</p>` : ''}
 ${dias.join('')}
-<nav aria-label="Outros anos"><h2 class="h6 fw-bold">Gabaritos de outros anos</h2>
-${prova.anos.filter((a) => a !== ano).map((a) => `<a class="me-3" href="${rotaDoGabarito(instituicao, a, 'azul')}">${instituicao} ${a}</a>`).join('')}
+<nav aria-label="Outras provas"><h2 class="h6 fw-bold">Gabaritos de outros ${edicao(instituicao)}s</h2>
+${prova.anos.filter((a) => a.ano !== ano).map((a) => `<a class="me-3" href="${rotaDoGabarito(instituicao, a.ano, a.cor)}">${nomeDaProva({ instituicao, ano: a.ano })}</a>`).join('')}
 </nav>`,
   });
 }
@@ -230,7 +234,7 @@ function escapar(texto: string): string {
 async function buscar(instituicao: string): Promise<Questao[]> {
   const questoes: Questao[] = [];
   for (let page = 0, total = 1; page < total; page++) {
-    const r = await pedir(`${API}/questoes?instituicao=${instituicao}&comAnalise=true&sort=id&size=200&page=${page}`);
+    const r = await pedir(`${API}/questoes?instituicao=${encodeURIComponent(instituicao)}&comAnalise=true&sort=id&size=200&page=${page}`);
     questoes.push(...r.content);
     total = r.totalPages;
   }

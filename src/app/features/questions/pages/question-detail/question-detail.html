@@ -49,9 +49,9 @@
           <a *ngIf="proxima" class="ms-auto" [routerLink]="'/questoes/' + proxima.slug">Próxima questão</a>
         </div>
         <p class="small mt-3 mb-0">
-          Gabarito do {{ prova.instituicao }} {{ prova.ano }}:
-          <ng-container *ngFor="let cor of coresDaProva(prova); let ultima = last"><a [routerLink]="rotaDoGabarito(prova.instituicao, prova.ano, cor)">prova {{ cor }}</a>{{ ultima ? '. ' : ', ' }}</ng-container>
-          <a [routerLink]="rotaDaInstituicao(prova.instituicao)">Todas as provas do {{ prova.instituicao }}</a>
+          Gabarito do {{ nomeDaProva(prova) }}:
+          <ng-container *ngFor="let cor of coresDaProva(prova); let ultima = last"><a [routerLink]="rotaDoGabarito(prova.instituicao, prova.ano, cor)">{{ nomeDaCor(cor).toLowerCase() }}</a>{{ ultima ? '. ' : ', ' }}</ng-container>
+          <a [routerLink]="rotaDaInstituicao(prova.instituicao)">Todas as provas {{ daInstituicao(prova.instituicao) }}</a>
         </p>
       </nav>
 
