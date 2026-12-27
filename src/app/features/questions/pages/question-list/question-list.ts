@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterModule, Router } from '@angular/router';
 import { QuestionService } from '../../services/questionService';
 import { Simulado, SimuladoService } from '../../../simulados/services/simulado';
 import { PageableResponse, Questao, seloAnulada } from '../../../../core/models/Question'; 
+import { rotaDaQuestao } from '../../../../core/seo/questao-seo';
 import { QuestionFilter } from '../../components/question-filter/question-filter';
 import { SimuladoCreateModal } from '../../../simulados/components/simulado-create-modal/simulado-create-modal';
 import { SimuladoAddQuestionModal } from '../../../simulados/components/simulado-add-question-modal/simulado-add-question-modal';
@@ -54,6 +55,7 @@ export class QuestionList implements OnInit {
 
   termoBuscaBarra: string | null = null;
   readonly seloAnulada = seloAnulada;
+  readonly rotaDaQuestao = rotaDaQuestao;
   questoes: Questao[] = [];
   isLoading = true; 
   totalElements = 0;

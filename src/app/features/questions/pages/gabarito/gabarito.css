@@ -1,0 +1,6 @@
+:host {
+  display: block;
+  background-color: #F8F9FA;
+  width: 100%;
+  min-height: calc(100vh - 96px);
+}

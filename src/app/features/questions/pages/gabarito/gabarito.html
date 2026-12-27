@@ -1,0 +1,37 @@
+<!-- O script que gera as páginas para o Google repete este conteúdo: scripts/paginas-das-questoes.mts -->
+<div *ngIf="naoEncontrada" class="container p-4 text-center">
+  <h1 class="h4 fw-bold">Gabarito não encontrado</h1>
+  <p>Não temos essa cor de prova. <a routerLink="/questoes">Buscar questões</a></p>
+</div>
+
+<div *ngIf="prova" class="container p-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h1 class="h3 fw-bold">{{ titulo }}</h1>
+      <p>Toque em uma questão para ver o enunciado, responder e conferir a análise.</p>
+      <p *ngIf="cores.length > 1">
+        Sua prova é de outra cor?
+        <ng-container *ngFor="let c of cores"><a *ngIf="c !== cor" class="me-3" [routerLink]="rotaDoGabarito(prova.instituicao, prova.ano, c)">Prova {{ c }}</a></ng-container>
+      </p>
+
+      <section *ngFor="let dia of dias" class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+        <h2 class="h5 fw-bold">{{ dia.titulo }}</h2>
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">Questão</th><th scope="col">Resposta</th><th scope="col">Assunto</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let q of dia.questoes">
+              <td><a [routerLink]="'/questoes/' + q.slug">Questão {{ q.numeros[cor] }}{{ idioma(q.slug) ? ' (' + idioma(q.slug) + ')' : '' }}</a></td>
+              <td class="fw-bold">{{ q.anulada ? 'Anulada' : letra(q.resposta) }}</td>
+              <td class="small text-muted">{{ q.topicos.join(', ') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <nav aria-label="Outros anos">
+        <h2 class="h6 fw-bold">Gabaritos de outros anos</h2>
+        <ng-container *ngFor="let ano of prova.anos"><a *ngIf="ano !== prova.ano" class="me-3" [routerLink]="rotaDoGabarito(prova.instituicao, ano, 'azul')">{{ prova.instituicao }} {{ ano }}</a></ng-container>
+      </nav>
+    </div>
+  </div>
+</div>

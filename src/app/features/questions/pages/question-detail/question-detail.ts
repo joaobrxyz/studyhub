@@ -1,4 +1,5 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule, Location, ViewportScroller } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Questao } from '../../../../core/models/Question';
@@ -10,7 +11,14 @@ import Swal from 'sweetalert2';
 import { Auth } from '../../../../core/services/auth';
 import { SimuladoAddQuestionModal } from '../../../simulados/components/simulado-add-question-modal/simulado-add-question-modal';
 import { SimuladoCreateModal } from '../../../simulados/components/simulado-create-modal/simulado-create-modal';
-import { take } from 'rxjs';
+import { EMPTY, catchError, map, switchMap, take } from 'rxjs';
+import { MarkdownComponent } from 'ngx-markdown';
+import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
+import { Cabecalho } from '../../../../core/services/titulo-da-pagina';
+import {
+  ItemDaProva, Prova, coresDaProva, descricaoDaQuestao, fraseDasCores, gabaritoDaQuestao, nomeDaQuestao,
+  rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, vizinhas
+} from '../../../../core/seo/questao-seo';
 
 declare var bootstrap: any;
 
@@ -21,6 +29,8 @@ declare var bootstrap: any;
     CommonModule, 
     RouterModule,
     QuestionCard,
+    MarkdownComponent,
+    KatexPipe,
     SimuladoAddQuestionModal, 
     SimuladoCreateModal
   ],
@@ -36,6 +46,19 @@ export class QuestionDetail implements OnInit {
   private authService = inject(Auth);
   private location = inject(Location); 
   private scroller = inject(ViewportScroller);
+  private cabecalho = inject(Cabecalho);
+  private destroyRef = inject(DestroyRef);
+
+  readonly nomeDaQuestao = nomeDaQuestao;
+  readonly fraseDasCores = fraseDasCores;
+  readonly gabaritoDaQuestao = gabaritoDaQuestao;
+  readonly rotaDaQuestao = rotaDaQuestao;
+  readonly rotaDoGabarito = rotaDoGabarito;
+  readonly coresDaProva = coresDaProva;
+
+  prova: Prova | null = null;
+  anterior?: ItemDaProva;
+  proxima?: ItemDaProva;
 
   questao: Questao | null = null;
   isLoading = true;
@@ -55,32 +78,72 @@ export class QuestionDetail implements OnInit {
   }
 
   ngOnInit(): void {
-    this.scroller.scrollToPosition([0, 0]);
-    const questaoId = this.route.snapshot.paramMap.get('id');
-
-    if (questaoId) {
-      this.questionService.getQuestaoById(questaoId)
-      .pipe(take(1))
-      .subscribe({
-        next: (data) => {
-          this.questao = data;
-          this.isLoading = false;
-        },
-        error: (err) => {
+    // A mesma tela continua aberta ao passar para a questão anterior ou a próxima
+    this.route.paramMap.pipe(
+      map((p) => p.get('id') ?? `${p.get('instituicao')}/${p.get('ano')}/${p.get('nome')}`),
+      switchMap((chave) => {
+        this.comecar(chave);
+        const busca = chave.includes('/')
+          ? this.questionService.getQuestaoBySlug(chave)
+          : this.questionService.getQuestaoById(chave);
+        return busca.pipe(catchError((err) => {
           console.error('Erro ao buscar questão:', err);
-          this.isLoading = false;
+          if (!this.questao) this.avisarNaoEncontrada();
+          return EMPTY;
+        }));
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((questao) => this.mostrar(questao));
+  }
 
-          Swal.fire({
-             icon: 'error',
-             title: 'Questão não encontrada',
-             text: 'O link que você acessou não existe ou foi removido.'
-          }).then(() => {
-             // Redireciona para a lista de questões
-             this.router.navigate(['/questoes']);
-          });
-        }
-      });
-    }
+  private comecar(chave: string): void {
+    this.scroller.scrollToPosition([0, 0]);
+    this.questao = null;
+    this.isLoading = true;
+    this.prova = null;
+    this.anterior = this.proxima = undefined;
+    this.alternativaSelecionada = null;
+    this.mostrarResultado = false;
+    this.ehCorreto = false;
+
+    // Quem chega pelo Google já recebe a questão dentro da página, sem esperar a API
+    const pronta = this.questaoDaPagina();
+    if (pronta?.slug === chave) this.mostrar(pronta);
+  }
+
+  private mostrar(questao: Questao): void {
+    this.questao = questao;
+    this.isLoading = false;
+    this.cabecalho.definir(
+      `${questao.numeros ? tituloDaQuestao(questao) : `Questão de ${questao.disciplina}, ${questao.instituicao} ${questao.ano}`} | StudyHub`,
+      descricaoDaQuestao(questao),
+      rotaDaQuestao(questao)
+    );
+
+    if (!questao.slug || this.prova) return;
+    const slug = questao.slug;
+    this.questionService.getProva(questao.instituicao, questao.ano).pipe(take(1)).subscribe({
+      next: (prova) => {
+        if (this.questao?.slug !== slug) return;
+        this.prova = prova;
+        ({ anterior: this.anterior, proxima: this.proxima } = vizinhas(prova, slug));
+      },
+      error: () => {} // Sem o arquivo da prova, só não aparecem os links para as outras questões
+    });
+  }
+
+  private questaoDaPagina(): Questao | null {
+    const texto = document.getElementById('questao-da-pagina')?.textContent;
+    return texto ? JSON.parse(texto) : null;
+  }
+
+  private avisarNaoEncontrada(): void {
+    this.isLoading = false;
+    Swal.fire({
+      icon: 'error',
+      title: 'Questão não encontrada',
+      text: 'O link que você acessou não existe ou foi removido.'
+    }).then(() => this.router.navigate(['/questoes']));
   }
 
   // Função chamada pelo botão responder

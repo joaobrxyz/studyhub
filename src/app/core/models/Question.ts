@@ -1,3 +1,5 @@
+import type { Numeros } from '../seo/questao-seo';
+
 export interface Questao {
   id: string;
   enunciado: string;
@@ -13,6 +15,12 @@ export interface Questao {
   resolucaoVideoId?: string;
   /** Anulada pela banca: não vale acerto nem erro. */
   anulada?: boolean;
+  /** Endereço depois de /questoes/, como "enem/2026/questao-30-prova-azul". */
+  slug?: string;
+  /** Número da questão em cada cor de prova. */
+  numeros?: Numeros;
+  /** Parte da resolução que fica aberta para todos. */
+  analise?: string;
 }
 
 export function seloAnulada(questao: Questao): string {
