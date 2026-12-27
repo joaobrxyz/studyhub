@@ -7,6 +7,7 @@
       <span class="badge bg-secondary-subtle text-dark-emphasis fw-normal me-1">{{ questao.dificuldade }}</span>
       <span class="badge bg-secondary-subtle text-dark-emphasis fw-normal me-1">{{ questao.instituicao }}</span>
       <span class="badge bg-secondary-subtle text-dark-emphasis fw-normal me-1">{{ questao.ano }}</span>
+      <span *ngIf="questao.anulada" class="badge bg-warning-subtle text-warning-emphasis me-1">{{ seloAnulada(questao) }}</span>
     </div>
     <hr class="my-4">
     
@@ -29,9 +30,9 @@
         <label class="btn w-100 p-3 text-start alternativa-label" 
               [for]="idUnico + '-alt-' + i"
 
-              [class.alternativa-correta]="mostrarResultado && questao.resposta === i.toString()"
+              [class.alternativa-correta]="mostrarResultado && !questao.anulada && questao.resposta === i.toString()"
               
-              [class.alternativa-incorreta]="mostrarResultado && alternativaSelecionada === i.toString() && questao.resposta !== i.toString()">
+              [class.alternativa-incorreta]="mostrarResultado && !questao.anulada && alternativaSelecionada === i.toString() && questao.resposta !== i.toString()">
           
           <div class="d-flex align-items-center badge-alter">
             <span class="alternativa-badge">{{ item.letra }}</span>
@@ -49,7 +50,11 @@
       Responder
     </button>
 
-    <div *ngIf="mostrarResultado" class="mt-4">
+    <div *ngIf="mostrarResultado && questao.anulada" class="alert alert-warning mt-4 mb-0">
+      <strong>{{ seloAnulada(questao) }}.</strong> Ela não conta como acerto nem como erro.
+    </div>
+
+    <div *ngIf="mostrarResultado && !questao.anulada" class="mt-4">
       <div *ngIf="ehCorreto; else incorreto" class="alert alert-success">
         <strong>Correto!</strong> Você acertou.
       </div>

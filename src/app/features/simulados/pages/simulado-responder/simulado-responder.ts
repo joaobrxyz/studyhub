@@ -282,7 +282,7 @@ export class SimuladoResponder implements OnInit {
     const lote: RegistrarTentativaDTO[] = this.questoesDetalhadas
       .map((questao, index) => {
         const respostaDada = this.respostasUsuario[index];
-        if (!respostaDada) return null; // Pula questões em branco
+        if (!respostaDada || questao.anulada) return null; // Pula questões em branco e anuladas
 
         return {
           questaoId: questao.id,
@@ -308,7 +308,7 @@ export class SimuladoResponder implements OnInit {
     // Reseta contadores
     this.resultado = {
       acertos: 0,
-      total: this.questoesDetalhadas.length,
+      total: this.questoesDetalhadas.filter(q => !q.anulada).length,
       tempo: this.tempoFormatado,
       dificuldade: {
         facil: { acertos: 0, total: 0 },
@@ -318,6 +318,7 @@ export class SimuladoResponder implements OnInit {
     };
 
     this.questoesDetalhadas.forEach((questao, index) => {
+      if (questao.anulada) return; // Não vale acerto nem erro
       const respostaUser = this.respostasUsuario[index];
       const acertou = respostaUser === questao.resposta; // Verifica se acertou
       

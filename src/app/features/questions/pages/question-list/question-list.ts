@@ -3,7 +3,7 @@ import { ViewportScroller, CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router'; 
 import { QuestionService } from '../../services/questionService';
 import { Simulado, SimuladoService } from '../../../simulados/services/simulado';
-import { PageableResponse, Questao } from '../../../../core/models/Question'; 
+import { PageableResponse, Questao, seloAnulada } from '../../../../core/models/Question'; 
 import { QuestionFilter } from '../../components/question-filter/question-filter';
 import { SimuladoCreateModal } from '../../../simulados/components/simulado-create-modal/simulado-create-modal';
 import { SimuladoAddQuestionModal } from '../../../simulados/components/simulado-add-question-modal/simulado-add-question-modal';
@@ -53,6 +53,7 @@ export class QuestionList implements OnInit {
   @ViewChildren(QuestionFilter) filtros!: QueryList<QuestionFilter>;
 
   termoBuscaBarra: string | null = null;
+  readonly seloAnulada = seloAnulada;
   questoes: Questao[] = [];
   isLoading = true; 
   totalElements = 0;

@@ -124,6 +124,7 @@
                 <span class="badge bg-secondary-subtle text-dark-emphasis fw-normal me-1">{{ questao.dificuldade }}</span>
                 <span class="badge bg-secondary-subtle text-dark-emphasis fw-normal me-1">{{ questao.instituicao }}</span>
                 <span class="badge bg-secondary-subtle text-dark-emphasis fw-normal me-1">{{ questao.ano }}</span>
+                <span *ngIf="questao.anulada" class="badge bg-warning-subtle text-warning-emphasis me-1">{{ seloAnulada(questao) }}</span>
               </div>
               
               <div class="d-flex gap-2">

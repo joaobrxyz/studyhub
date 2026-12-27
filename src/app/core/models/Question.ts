@@ -11,6 +11,12 @@ export interface Questao {
   topicos: string[];
   resolucaoTexto?: string;
   resolucaoVideoId?: string;
+  /** Anulada pela banca: não vale acerto nem erro. */
+  anulada?: boolean;
+}
+
+export function seloAnulada(questao: Questao): string {
+  return questao.instituicao === 'ENEM' ? 'Anulada pelo Inep' : 'Anulada pela banca';
 }
 
 export interface PageableResponse<T> {
