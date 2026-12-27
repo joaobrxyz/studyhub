@@ -67,10 +67,6 @@
     font-size: 0.75rem;
 }
 
-::ng-deep .katex .vlist > span {
-    margin-top: -0.7em !important; 
-}
-
 .filter-mobile {
   box-shadow: none !important;
   border: none !important;
