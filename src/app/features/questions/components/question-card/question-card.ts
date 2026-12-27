@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, injec
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MarkdownComponent } from 'ngx-markdown';
-import { Questao } from '../../../../core/models/Question';
+import { Questao, seloAnulada } from '../../../../core/models/Question';
 import { RemoveImageMarkdownPipe } from '../../../../shared/pipes/remove-image-markdown-pipe';
 import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
 import { HistoricoService } from '../../services/historico-service';
@@ -48,6 +48,7 @@ export class QuestionCard implements OnChanges, OnInit {
   // Evento para quando clicar no botão de dentro do card
   @Output() acaoResponder = new EventEmitter<void>();
 
+  readonly seloAnulada = seloAnulada;
   alternativasFormatadas: any[] = [];
 
   exibirResolucao = false;
@@ -133,6 +134,7 @@ export class QuestionCard implements OnChanges, OnInit {
   // Função interna que avisa o pai que o botão foi clicado
   clicouResponder() {
     this.acaoResponder.emit();
+    if (this.questao.anulada) return; // Não entra no histórico
     if (this.authService.isLoggedIn()) { 
         const acertou = this.alternativaSelecionada === this.questao.resposta;
 

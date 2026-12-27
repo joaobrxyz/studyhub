@@ -20,7 +20,7 @@
           (acaoResponder)="verificarResposta()">
       </app-question-card>
 
-      <div *ngIf="mostrarResultado && !logado" class="alert alert-primary rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 mb-0">
+      <div *ngIf="mostrarResultado && !logado && !questao.anulada" class="alert alert-primary rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3 mb-0">
         <span>Crie uma conta grátis para guardar esta resposta e acompanhar seus acertos por matéria.</span>
         <a class="btn btn-primary rounded-pill px-4" routerLink="/auth/register" [queryParams]="{ voltar: '/questoes/' + questao.id }">Criar conta grátis</a>
       </div>

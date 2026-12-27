@@ -30,7 +30,7 @@
                     {{ resultado.acertos }}/{{ resultado.total }}
                 </div>
                 <div class="badge bg-primary mt-2">
-                    {{ (resultado.acertos / resultado.total * 100) | number:'1.0-0' }}% de Aproveitamento
+                    {{ (resultado.total ? resultado.acertos / resultado.total * 100 : 0) | number:'1.0-0' }}% de Aproveitamento
                 </div>
               </div>
             </div>
@@ -42,7 +42,7 @@
                     {{ resultado.tempo }}
                 </div>
                 <div class="small text-muted mt-1">
-                    Média de {{ ((segundos / resultado.total) | number:'1.0-0') }}s por questão
+                    Média de {{ ((segundos / questoesDetalhadas.length) | number:'1.0-0') }}s por questão
                 </div>
               </div>
             </div>
