@@ -57,6 +57,15 @@ export class Sidebar implements OnInit {
     return this.router.url === route;
   }
 
+  /** O gabarito fica em /questoes/enem/2026/gabarito-prova-azul, mas faz parte da aba Provas. */
+  get emProvas(): boolean {
+    return this.router.url.startsWith('/provas') || this.router.url.includes('/gabarito-prova-');
+  }
+
+  get emQuestoes(): boolean {
+    return this.router.url.startsWith('/questoes') && !this.emProvas;
+  }
+
   /**
    * Executa o logout e redireciona para a tela de login
    */

@@ -50,7 +50,8 @@
         </div>
         <p class="small mt-3 mb-0">
           Gabarito do {{ prova.instituicao }} {{ prova.ano }}:
-          <ng-container *ngFor="let cor of coresDaProva(prova); let ultima = last"><a [routerLink]="rotaDoGabarito(prova.instituicao, prova.ano, cor)">prova {{ cor }}</a>{{ ultima ? '' : ', ' }}</ng-container>
+          <ng-container *ngFor="let cor of coresDaProva(prova); let ultima = last"><a [routerLink]="rotaDoGabarito(prova.instituicao, prova.ano, cor)">prova {{ cor }}</a>{{ ultima ? '. ' : ', ' }}</ng-container>
+          <a routerLink="/provas">Todas as provas</a>
         </p>
       </nav>
 

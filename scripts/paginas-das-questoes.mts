@@ -4,7 +4,8 @@
 // Gera, dentro de dist/studyhub/browser:
 //   questoes/enem/2026/questao-30-prova-azul/index.html   uma página por questão com endereço
 //   questoes/enem/2026/gabarito-prova-azul/index.html     o gabarito de cada cor
-//   provas/enem-2026.json                                 os dados que o site usa nessas páginas
+//   provas/index.html                                     a lista de provas por ano e cor
+//   provas/*.json                                         os dados que o site usa nessas páginas
 //   sitemap.xml                                           o sitemap do site mais todas elas
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,10 +13,10 @@ import katex from 'katex';
 import { marked } from 'marked';
 import type { Questao } from '../src/app/core/models/Question';
 import {
-  SITE, coresDaProva, descricaoDaQuestao, descricaoDoGabarito, diasDaProva, fraseDasCores, gabaritoDaQuestao, idioma,
+  ARQUIVO_DAS_PROVAS, SITE, coresDaProva, descricaoDasProvas, tituloDasProvas, descricaoDaQuestao, descricaoDoGabarito, diasDaProva, fraseDasCores, gabaritoDaQuestao, idioma,
   letra, nomeDaQuestao, arquivoDaProva, rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, tituloDoGabarito, vizinhas,
 } from '../src/app/core/seo/questao-seo.ts';
-import type { Cor, Prova } from '../src/app/core/seo/questao-seo.ts';
+import type { Cor, Prova, ProvasDoSite } from '../src/app/core/seo/questao-seo.ts';
 
 const API = process.env['API_URL'] ?? 'https://api.studyhub.com.br';
 const SAIDA = 'dist/studyhub/browser';
@@ -25,11 +26,14 @@ type ComEndereco = Questao & Required<Pick<Questao, 'slug' | 'numeros'>>;
 
 const modelo = readFileSync(join(SAIDA, 'index.html'), 'utf8');
 const enderecos: string[] = [];
+const provas: ProvasDoSite[] = [];
 
 for (const instituicao of INSTITUICOES) {
   const todas = (await buscar(instituicao)).filter((q): q is ComEndereco => !!q.slug && !!q.numeros);
   const porAno = Map.groupBy(todas, (q) => q.ano);
   const anos = [...porAno.keys()].sort().reverse();
+
+  if (anos.length) provas.push({ instituicao, anos: [] });
 
   for (const ano of anos) {
     const questoes = porAno.get(ano)!.sort((a, b) => a.numeros.azul! - b.numeros.azul! || (a.slug < b.slug ? 1 : -1));
@@ -41,15 +45,35 @@ for (const instituicao of INSTITUICOES) {
       })),
     };
     gravar(arquivoDaProva(instituicao, ano), JSON.stringify(prova));
+    provas.at(-1)!.anos.push({ ano, questoes: questoes.length, cores: coresDaProva(prova) });
     for (const cor of coresDaProva(prova)) paginaDoGabarito(prova, cor);
     for (const q of questoes) paginaDaQuestao(q, prova);
     console.log(`${instituicao} ${ano}: ${questoes.length} questões, provas ${coresDaProva(prova).join(', ')}`);
   }
 }
 
+gravar(ARQUIVO_DAS_PROVAS, JSON.stringify(provas));
+if (provas.length) paginaDasProvas();
+
 const sitemap = readFileSync(join(SAIDA, 'sitemap.xml'), 'utf8');
 gravar('/sitemap.xml', sitemap.replace('</urlset>', enderecos.map((e) => `  <url><loc>${SITE}${e}</loc></url>\n`).join('') + '</urlset>'));
 console.log(`${enderecos.length} páginas geradas`);
+
+function paginaDasProvas(): void {
+  gravarPagina({
+    titulo: tituloDasProvas(provas),
+    descricao: descricaoDasProvas(provas),
+    caminho: '/provas',
+    trilha: [],
+    corpo: `
+<h1 class="h3 fw-bold">${tituloDasProvas(provas)}</h1>
+<p>Escolha o ano e a cor da prova para ver o gabarito e responder cada questão.</p>
+${provas.map((p) => `<ul class="list-unstyled card border-0 shadow-sm rounded-4 px-4 py-2">${p.anos.map((a) => `
+<li class="py-3"><h2 class="h5 fw-bold mb-1">${p.instituicao} ${a.ano}</h2><p class="small text-muted mb-2">${a.questoes} questões</p>
+${a.cores.map((c) => `<a class="me-3" href="${rotaDoGabarito(p.instituicao, a.ano, c)}">Prova ${c}</a>`).join('')}</li>`).join('')}
+</ul>`).join('')}`,
+  });
+}
 
 function paginaDaQuestao(q: ComEndereco, prova: Prova): void {
   const { anterior, proxima } = vizinhas(prova, q.slug);
@@ -85,7 +109,7 @@ ${q.analise ? `<h2 class="h6 fw-bold mt-3">Análise da questão</h2>${html(q.ana
 ${anterior ? `<a href="/questoes/${anterior.slug}">Questão anterior</a>` : ''}
 ${proxima ? `<a class="ms-auto" href="/questoes/${proxima.slug}">Próxima questão</a>` : ''}
 </div>
-<p class="small mt-3 mb-0">Gabarito do ${prova.instituicao} ${prova.ano}: ${coresDaProva(prova).map((c) => `<a href="${rotaDoGabarito(prova.instituicao, prova.ano, c)}">prova ${c}</a>`).join(', ')}</p>
+<p class="small mt-3 mb-0">Gabarito do ${prova.instituicao} ${prova.ano}: ${coresDaProva(prova).map((c) => `<a href="${rotaDoGabarito(prova.instituicao, prova.ano, c)}">prova ${c}</a>`).join(', ')}. <a href="/provas">Todas as provas</a></p>
 </nav>`,
   });
 }
@@ -110,6 +134,7 @@ function paginaDoGabarito(prova: Prova, cor: Cor): void {
     caminho: rotaDoGabarito(instituicao, ano, cor),
     trilha: [[titulo, rotaDoGabarito(instituicao, ano, cor)]],
     corpo: `
+<p class="mb-2"><a href="/provas">Todas as provas</a></p>
 <h1 class="h3 fw-bold">${titulo}</h1>
 <p>Toque em uma questão para ver o enunciado, responder e conferir a análise.</p>
 ${outras.length ? `<p>Sua prova é de outra cor? ${outras.map((c) => `<a class="me-3" href="${rotaDoGabarito(instituicao, ano, c)}">Prova ${c}</a>`).join('')}</p>` : ''}
@@ -136,7 +161,7 @@ function gravarPagina(p: Pagina): void {
   const trilha = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [['Questões', '/questoes'], ...p.trilha].map(([name, caminho], i) => ({
+    itemListElement: [['Provas', '/provas'], ...p.trilha].map(([name, caminho], i) => ({
       '@type': 'ListItem', position: i + 1, name, item: SITE + caminho,
     })),
   };

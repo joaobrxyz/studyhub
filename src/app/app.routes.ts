@@ -42,6 +42,11 @@ export const routes: Routes = [
 
 
   {
+    path: 'provas',
+    data: { tituloProprio: true },
+    loadComponent: () => import('./features/provas/provas').then((c) => c.Provas),
+  },
+  {
     path: 'questoes',
     title: 'Questões de provas com gabarito',
     data: { descricao: 'Busque questões da OAB, do ENEM e de concursos por matéria, banca e ano. Responda e veja o gabarito na hora, sem criar conta.' },

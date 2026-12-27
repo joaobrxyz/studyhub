@@ -26,6 +26,23 @@ export interface Prova {
   questoes: ItemDaProva[];
 }
 
+/** As provas de cada ano, para a aba Provas. Fica em /provas/indice.json. */
+export interface ProvasDoSite {
+  instituicao: string;
+  anos: { ano: string; questoes: number; cores: Cor[] }[];
+}
+
+export const ARQUIVO_DAS_PROVAS = '/provas/indice.json';
+
+export function tituloDasProvas(provas: ProvasDoSite[]): string {
+  return `Provas do ${lista(provas.map((p) => p.instituicao))} com gabarito`;
+}
+
+export function descricaoDasProvas(provas: ProvasDoSite[]): string {
+  const faixas = provas.map((p) => `${p.instituicao} de ${p.anos.at(-1)!.ano} a ${p.anos[0].ano}`);
+  return `Provas do ${lista(faixas)}: escolha o ano e a cor, veja o gabarito oficial e responda cada questão online, de graça.`;
+}
+
 type ComNumero = Pick<Questao, 'slug' | 'numeros' | 'ano' | 'instituicao'>;
 
 export function rotaDaQuestao(questao: Pick<Questao, 'id' | 'slug'>): string {

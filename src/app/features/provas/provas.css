@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  background-color: #F8F9FA;
+  width: 100%;
+  min-height: calc(100vh - 96px);
+}
+
+.lista { list-style: none; margin: 0; }
+
+.ano {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 0;
+}
+.ano + .ano { border-top: 1px solid #E9ECEF; }
+.ano-nome { width: 8rem; }
+.cores { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1; min-width: 12rem; }
+
+.cor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.85rem;
+  border: 1px solid #CED4DA;
+  border-radius: 0.5rem;
+  color: #212529;
+  text-decoration: none;
+}
+.cor:hover { border-color: #0d6efd; color: #0d6efd; }
+.cor:focus-visible { outline: 3px solid #9EC5FE; outline-offset: 1px; }
+
+/* A capa do caderno, na cor da prova */
+.folha { width: 12px; height: 16px; border-radius: 2px; border: 1px solid rgb(0 0 0 / 25%); }
+.folha-azul { background: #2F80ED; }
+.folha-amarela { background: #F9D949; }
+.folha-branca { background: #FFFFFF; }
+.folha-cinza { background: #A7ADB4; }
+.folha-rosa { background: #F28AB2; }
+.folha-verde { background: #3DAA5C; }
