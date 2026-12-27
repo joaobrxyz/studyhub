@@ -1,33 +1,13 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { marcarFormulas } from './formulas';
 
-// Declaração do KaTeX global
-declare const katex: any;
-
+/** Marca as fórmulas entre $...$. Quem desenha é o sanitizador do Markdown, em app.config.ts. */
 @Pipe({
   name: 'katex',
   standalone: true
 })
 export class KatexPipe implements PipeTransform {
-
-  // Remova o constructor(private sanitizer: DomSanitizer) {}
-
-  // Mude o retorno de SafeHtml para string
   transform(value: string): string {
-    if (!value) return '';
-
-    // A lógica de substituição continua a mesma
-    const textoRenderizado = value.replace(/\$(.*?)\$/g, (match, formula) => {
-      try {
-        return katex.renderToString(formula, {
-          throwOnError: false,
-          displayMode: false 
-        });
-      } catch (e) {
-        return match;
-      }
-    });
-
-    // Retorne a string direto, sem passar pelo bypassSecurityTrustHtml
-    return textoRenderizado;
+    return value ? marcarFormulas(value) : '';
   }
 }

@@ -1,7 +1,9 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { TitleStrategy, provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideMarkdown } from 'ngx-markdown';
+import { DomSanitizer } from '@angular/platform-browser';
+import { SANITIZE, provideMarkdown } from 'ngx-markdown';
+import { sanitizarComFormulas } from './shared/pipes/formulas';
 import { routes } from './app.routes';
 import { TituloDaPagina } from './core/services/titulo-da-pagina';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -28,7 +30,9 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withInterceptors([authInterceptor])
     ),
-    provideMarkdown(),
+    provideMarkdown({
+      sanitize: { provide: SANITIZE, useFactory: sanitizarComFormulas, deps: [DomSanitizer] },
+    }),
     provideCharts(withDefaultRegisterables()),
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
     provideAnalytics(() => getAnalytics())
