@@ -11,6 +11,7 @@ import { HistoricoService } from '../../../questions/services/historico-service'
 import { RegistrarTentativaDTO } from '../../../questions/services/historico-service';
 import { Cronometro } from '../../components/cronometro/cronometro';
 import { Auth } from '../../../../core/services/auth';
+import { Medicao } from '../../../../core/services/medicao';
 import { take } from 'rxjs';
 
 @Component({
@@ -28,6 +29,7 @@ export class SimuladoResponder implements OnInit {
   questaoService = inject(QuestionService);
   historicoService = inject(HistoricoService);
   authService = inject(Auth);
+  private medicao = inject(Medicao);
   tentativaOriginalId: string | null = null;
   isModoReforco: boolean = false;
   isRevisao: boolean = false;
@@ -267,6 +269,7 @@ export class SimuladoResponder implements OnInit {
     this.cronometroVisivel = true;
 
     this.calcularResultados();
+    this.medicao.evento('simulado_fim', { acertos: this.resultado.acertos, total: this.resultado.total });
     this.salvarHistoricoEmLote();
     this.persistirTentativaNoBanco();
 

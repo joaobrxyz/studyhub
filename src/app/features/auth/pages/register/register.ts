@@ -2,8 +2,9 @@ import { Component, inject, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Subscription, catchError, of, switchMap } from 'rxjs';
+import { Subscription, catchError, of, switchMap, tap } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
+import { Medicao } from '../../../../core/services/medicao';
 import { Visitante, destinoAposEntrar } from '../../../../core/services/visitante';
 
 @Component({
@@ -17,6 +18,7 @@ export class Register implements OnDestroy {
   private authService = inject(Auth);
   private router = inject(Router);
   private visitante = inject(Visitante);
+  private medicao = inject(Medicao);
   private readonly destino = destinoAposEntrar(inject(ActivatedRoute));
   private registerSubscription?: Subscription;
 
@@ -51,6 +53,7 @@ export class Register implements OnDestroy {
     const { name, email, password } = this.registerForm.getRawValue();
 
     this.registerSubscription = this.authService.register({ nome: name, email, senha: password }).pipe(
+      tap(() => this.medicao.evento('sign_up', { method: 'email' })),
       // Com a conta criada, uma falha ao entrar leva ao login, e não a um novo cadastro
       switchMap(() => this.authService.login({ email, password }, (token) => this.visitante.enviar(token)).pipe(
         catchError(() => of(undefined))

@@ -7,6 +7,7 @@ import { RemoveImageMarkdownPipe } from '../../../../shared/pipes/remove-image-m
 import { KatexPipe } from '../../../../shared/pipes/katex.pipe';
 import { HistoricoService } from '../../services/historico-service';
 import { Auth } from '../../../../core/services/auth';
+import { Medicao } from '../../../../core/services/medicao';
 import { Visitante } from '../../../../core/services/visitante';
 import { take } from 'rxjs';
 import { Router } from '@angular/router';
@@ -25,6 +26,7 @@ export class QuestionCard implements OnChanges, OnInit {
   private historicoService = inject(HistoricoService);
   private authService = inject(Auth);
   private visitante = inject(Visitante);
+  private medicao = inject(Medicao);
 
   @Input() questao!: Questao;
   @Input() mostrarResultado = false; 
@@ -134,6 +136,10 @@ export class QuestionCard implements OnChanges, OnInit {
   // Função interna que avisa o pai que o botão foi clicado
   clicouResponder() {
     this.acaoResponder.emit();
+    this.medicao.evento('questao_respondida', {
+      instituicao: this.questao.instituicao, disciplina: this.questao.disciplina,
+      conta: this.authService.isLoggedIn() ? 'com conta' : 'sem conta'
+    });
     if (this.questao.anulada) return; // Não entra no histórico
     if (this.authService.isLoggedIn()) { 
         const acertou = this.alternativaSelecionada === this.questao.resposta;

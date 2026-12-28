@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, ViewportScroller } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
+import { Medicao } from '../../../../core/services/medicao';
 import { Questao } from '../../../../core/models/Question';
 import { Flashcard } from '../../../flashcards/services/flashcard-service';
 import { QuestionCard } from '../../../questions/components/question-card/question-card';
@@ -20,6 +21,7 @@ export class Experimentar implements OnInit {
   private router = inject(Router);
   private trilhaService = inject(TrilhaService);
   private scroller = inject(ViewportScroller);
+  private medicao = inject(Medicao);
   private logado = inject(Auth).isLoggedIn();
 
   readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug')!;
@@ -85,6 +87,8 @@ export class Experimentar implements OnInit {
     const questao = this.questoes[this.posicao];
     this.mostrarResultado = true;
     this.resultados[questao.id] = this.alternativaSelecionada === questao.resposta;
+    if (this.posicao === 0) this.medicao.evento('amostra_inicio', { trilha: this.slug });
+    if (this.posicao === this.total - 1) this.medicao.evento('amostra_fim', { trilha: this.slug, acertos: this.acertos });
   }
 
   avancar(): void {
