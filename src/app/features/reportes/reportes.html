@@ -1,0 +1,24 @@
+<div class="container pagina estreita">
+  <h1 class="titulo">Avisos de erro</h1>
+  <p class="subtitulo">O que as pessoas reportaram nas questões, do mais novo para o mais antigo.</p>
+
+  <p *ngIf="erro === 'acesso'" class="painel">Esta página é só para o administrador.</p>
+  <div *ngIf="erro === 'falha'" class="painel mb-3" role="alert">
+    <p class="mb-3">Não foi possível falar com o servidor.</p>
+    <button type="button" class="btn btn-cor rounded-pill px-4" (click)="carregar()">Tentar de novo</button>
+  </div>
+  <p *ngIf="!reportes && !erro" class="text-muted" role="status">Carregando avisos...</p>
+  <p *ngIf="reportes?.length === 0" class="painel">Nenhum aviso aberto.</p>
+
+  <ul *ngIf="reportes?.length" class="lista">
+    <li *ngFor="let r of reportes">
+      <div>
+        <strong>{{ MOTIVOS[r.motivo] }}</strong>
+        <span class="detalhe ms-2">{{ r.criadoEm | date: 'dd/MM, HH:mm' }}</span>
+        <p *ngIf="r.detalhe" class="texto">{{ r.detalhe }}</p>
+        <a [routerLink]="'/questoes/' + (r.slug ?? r.questaoId)" target="_blank">{{ r.slug ?? r.questaoId }}</a>
+      </div>
+      <button type="button" class="btn btn-light border rounded-pill px-3" [disabled]="resolvendo.has(r.id)" (click)="resolver(r)">Resolvido</button>
+    </li>
+  </ul>
+</div>

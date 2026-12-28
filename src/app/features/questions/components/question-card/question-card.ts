@@ -9,6 +9,7 @@ import { HistoricoService } from '../../services/historico-service';
 import { Auth } from '../../../../core/services/auth';
 import { Medicao } from '../../../../core/services/medicao';
 import { Visitante } from '../../../../core/services/visitante';
+import { JanelaReporte } from '../../../reportes/janela-reporte';
 import { take } from 'rxjs';
 import { Router } from '@angular/router';
 import { UserService } from '../../../profile/services/user-service';
@@ -27,6 +28,7 @@ export class QuestionCard implements OnChanges, OnInit {
   private authService = inject(Auth);
   private visitante = inject(Visitante);
   private medicao = inject(Medicao);
+  private janelaReporte = inject(JanelaReporte);
 
   @Input() questao!: Questao;
   @Input() mostrarResultado = false; 
@@ -77,6 +79,10 @@ export class QuestionCard implements OnChanges, OnInit {
           });
       }
     }
+
+  reportar(): void {
+    this.janelaReporte.abrir(this.questao.id);
+  }
 
   // Método para alternar a visualização da resolução
   alternarResolucao() {
