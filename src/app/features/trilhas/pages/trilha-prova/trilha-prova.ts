@@ -11,6 +11,7 @@ import { Cronometro } from '../../../simulados/components/cronometro/cronometro'
 import { SimuladoService } from '../../../simulados/services/simulado';
 import { ItemProva, Prova, TrilhaService } from '../../services/trilha-service';
 import { buscarTrilhaInfo } from '../../trilhas-info';
+import { desenharCartao, nomeCurto } from '../../cartao-resultado';
 
 /** Andamento guardado no navegador, para o aluno poder parar e voltar. */
 interface Andamento {
@@ -63,6 +64,7 @@ export class TrilhaProva implements OnInit, OnDestroy {
   erro = false;
   erroAoSalvar = false;
   salvando = false;
+  compartilhando = false;
   tempoEsgotado = false;
   cronometroVisivel = true;
 
@@ -186,6 +188,72 @@ export class TrilhaProva implements OnInit, OnDestroy {
     this.guardar();
     this.iniciarRelogio();
     this.scroller.scrollToPosition([0, 0]);
+  }
+
+  /** No celular, abre a lista de aplicativos com a imagem pronta. No computador, mostra a imagem para baixar. */
+  async compartilhar(): Promise<void> {
+    const prova = this.prova!;
+    const nome = nomeCurto(prova.nome);
+    const endereco = `https://studyhub.com.br${prova.cor ? '/provas/' : '/experimentar/'}${this.slug}?utm_source=resultado&utm_medium=compartilhar`;
+    const texto = `Fiz ${this.acertos} de ${prova.questoes.length} no ${nome}. Faça você também: ${endereco}`;
+
+    this.compartilhando = true;
+    try {
+      const imagem = await desenharCartao({
+        prova: nome, acertos: this.acertos, total: prova.questoes.length, tempo: this.tempoCurto,
+        passou: this.faltaram === 0, cor: this.info?.cor ?? '#1d4ed8'
+      });
+      const arquivo = new File([imagem], 'resultado-studyhub.png', { type: 'image/png' });
+      const noCelular = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [arquivo] });
+      if (noCelular) {
+        await navigator.share({ files: [arquivo], text: texto });
+        this.medicao.evento('share', { method: 'celular', content_type: 'resultado', item_id: nome });
+      } else {
+        await this.mostrarImagem(imagem, texto, nome);
+      }
+    } catch (erro) {
+      // Fechar a lista de aplicativos sem escolher também cai aqui
+      if ((erro as Error)?.name !== 'AbortError') Swal.fire('Não foi possível criar a imagem', 'Tente de novo.', 'error');
+    } finally {
+      this.compartilhando = false;
+    }
+  }
+
+  private async mostrarImagem(imagem: Blob, texto: string, nome: string): Promise<void> {
+    const url = URL.createObjectURL(imagem);
+    const r = await Swal.fire({
+      title: 'Seu resultado',
+      text: 'Baixe a imagem e anexe no post.',
+      imageUrl: url,
+      imageHeight: 380,
+      imageAlt: texto,
+      showDenyButton: true,
+      showCloseButton: true,
+      confirmButtonText: 'Baixar imagem',
+      denyButtonText: 'Escrever no X',
+      confirmButtonColor: this.info?.cor,
+      denyButtonColor: '#0f172a',
+      // Baixar não fecha a janela, para a pessoa poder postar em seguida
+      preConfirm: () => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'resultado-studyhub.png';
+        link.click();
+        this.medicao.evento('share', { method: 'baixar', content_type: 'resultado', item_id: nome });
+        return false;
+      }
+    });
+    URL.revokeObjectURL(url);
+    if (r.isDenied) {
+      window.open(`https://x.com/intent/post?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+      this.medicao.evento('share', { method: 'x', content_type: 'resultado', item_id: nome });
+    }
+  }
+
+  /** "4h12" ou "35 min", para a imagem. */
+  private get tempoCurto(): string {
+    const minutos = Math.max(1, Math.round(this.andamento.segundos / 60));
+    return minutos < 60 ? `${minutos} min` : `${Math.floor(minutos / 60)}h${String(minutos % 60).padStart(2, '0')}`;
   }
 
   /** Grava a tentativa e depois o histórico; ao tentar de novo, não repete o que já foi salvo. */

@@ -47,7 +47,8 @@
           <span [style.width.%]="(acertos / prova.questoes.length) * 100"></span>
           <i *ngIf="prova.acertosParaPassar !== null" [style.left.%]="(prova.acertosParaPassar / prova.questoes.length) * 100"></i>
         </div>
-        <a class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" [routerLink]="prova.cor ? ['/provas', slug] : ['/trilhas', slug, 'simulado']">{{ prova.cor ? 'Fazer outra prova' : 'Fazer outro simulado' }}</a>
+        <button type="button" class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2" [disabled]="compartilhando" (click)="compartilhar()">Compartilhar resultado</button>
+        <a class="btn btn-outline-light rounded-pill px-4 py-2 me-2 mb-2" [routerLink]="prova.cor ? ['/provas', slug] : ['/trilhas', slug, 'simulado']">{{ prova.cor ? 'Fazer outra prova' : 'Fazer outro simulado' }}</a>
         <button type="button" class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" [disabled]="salvando" (click)="refazer()">Refazer este</button>
       </section>
 
