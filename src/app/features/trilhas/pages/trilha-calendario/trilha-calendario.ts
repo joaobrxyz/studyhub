@@ -3,8 +3,8 @@ import { ViewportScroller } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, finalize, switchMap } from 'rxjs';
-import { Agenda, DiaDaAgenda, TemaDaAgenda, TrilhaService } from '../../services/trilha-service';
-import { buscarTrilhaInfo } from '../../trilhas-info';
+import { Agenda, DiaDaAgenda, SimuladoDoPlano, TemaDaAgenda, TrilhaService } from '../../services/trilha-service';
+import { SimuladoDescrito, buscarTrilhaInfo, descreverSimulado } from '../../trilhas-info';
 
 /** Um quadrado do calendário; sem "dia" quando está fora do plano. */
 interface Celula {
@@ -36,8 +36,8 @@ export class TrilhaCalendario implements OnInit {
   celulas: (Celula | null)[] = [];
   escolhido = '';
 
-  /** Tema com o campo de data aberto. */
-  mudando: TemaDaAgenda | null = null;
+  /** Tema ou simulado com o campo de data aberto. */
+  mudando: TemaDaAgenda | SimuladoDoPlano | null = null;
   novaData = '';
   folgaAte = '';
   ocupado = false;
@@ -130,12 +130,25 @@ export class TrilhaCalendario implements OnInit {
     if (data === this.agenda!.dataProva) return `${nome}, dia da prova`;
     if (!dia) return nome;
     if (dia.tipo === 'FOLGA') return `${nome}, folga`;
+    if (dia.simulado) return `${nome}, ${this.simulado(dia.simulado).titulo}`;
+    if (dia.tipo === 'RETA_FINAL') return `${nome}, reta final`;
+    if (dia.tipo === 'VESPERA') return `${nome}, véspera da prova`;
     if (dia.temas.length === 0) return `${nome}, sem tema`;
     return `${nome}, ${dia.temas.length === 1 ? '1 tema' : dia.temas.length + ' temas'}`;
   }
 
-  abrirMudanca(tema: TemaDaAgenda): void {
-    this.mudando = this.mudando === tema ? null : tema;
+  simulado(s: SimuladoDoPlano): SimuladoDescrito {
+    return descreverSimulado(this.slug, s);
+  }
+
+  /** Palavra curta que cabe no quadrado do dia. */
+  etiqueta({ tipo, simulado }: DiaDaAgenda): string {
+    if (simulado) return this.simulado(simulado).provaAntiga ? 'Prova antiga' : 'Simulado';
+    return tipo === 'FOLGA' ? 'Folga' : tipo === 'RETA_FINAL' ? 'Revisão' : tipo === 'VESPERA' ? 'Véspera' : '';
+  }
+
+  abrirMudanca(item: TemaDaAgenda | SimuladoDoPlano): void {
+    this.mudando = this.mudando === item ? null : item;
     // Sugere o próximo dia em que há estudo
     this.novaData = this.agenda!.dias.find((d) => d.data > this.escolhido && d.tipo === 'ESTUDO')?.data ?? this.ultimoDia;
   }
@@ -143,6 +156,11 @@ export class TrilhaCalendario implements OnInit {
   mover(tema: TemaDaAgenda, data: string | null): void {
     const texto = data ? `${tema.titulo} foi para ${this.nomeDoDia(data)}.` : 'O plano voltou a escolher o dia deste tema.';
     this.mudar(this.trilhaService.moverTema(this.slug, tema, data), texto);
+  }
+
+  moverSimulado(simulado: SimuladoDoPlano, data: string | null): void {
+    const texto = data ? `O simulado foi para ${this.nomeDoDia(data)}.` : 'O plano voltou a escolher o dia do simulado.';
+    this.mudar(this.trilhaService.moverSimulado(this.slug, simulado, data), texto);
   }
 
   jaSei(tema: TemaDaAgenda): void {
@@ -177,8 +195,8 @@ export class TrilhaCalendario implements OnInit {
       finalize(() => (this.ocupado = false))
     ).subscribe({
       next: (agenda) => {
-        this.mostrar(agenda);
         this.mudando = null;
+        this.mostrar(agenda);
         this.aviso = aviso;
       },
       error: () => (this.erroAoMudar = true)

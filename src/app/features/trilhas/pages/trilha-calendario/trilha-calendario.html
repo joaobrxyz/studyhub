@@ -40,14 +40,14 @@
               <span></span>
             } @else {
               <button type="button" class="dia" [class.hoje]="c.data === agenda.hoje" [class.escolhido]="c.data === escolhido"
-                      [class.passado]="c.data < agenda.hoje" [class.folga]="c.dia?.tipo === 'FOLGA'" [class.prova]="c.data === agenda.dataProva"
+                      [class.passado]="c.data < agenda.hoje" [class.folga]="c.dia?.tipo === 'FOLGA'" [class.simulado]="c.dia?.simulado" [class.reta]="c.dia?.tipo === 'RETA_FINAL' || c.dia?.tipo === 'VESPERA'" [class.prova]="c.data === agenda.dataProva"
                       [disabled]="!c.dia && c.data !== agenda.dataProva" [attr.aria-label]="descrever(c)"
                       [attr.aria-pressed]="c.data === escolhido" [attr.aria-current]="c.data === agenda.hoje ? 'date' : null" (click)="escolher(c.data)">
                 <span class="numero">{{ c.numero }}</span>
                 @if (c.data === agenda.dataProva) {
                   <span class="etiqueta">Prova</span>
-                } @else if (c.dia?.tipo === 'FOLGA') {
-                  <span class="etiqueta">Folga</span>
+                } @else if (c.dia && etiqueta(c.dia)) {
+                  <span class="etiqueta">{{ etiqueta(c.dia) }}</span>
                 } @else if (c.dia?.temas?.length) {
                   <span class="pontos">
                     @for (t of c.dia!.temas.slice(0, 4); track $index) { <i [class.feito]="t.feito"></i> }
@@ -69,9 +69,37 @@
         @if (erroAoMudar) { <p class="text-danger mt-2 mb-0" role="alert">Não foi possível mudar o plano. Tente de novo.</p> }
 
         @if (escolhido === agenda.dataProva) {
-          <p class="mt-3 mb-0">Dia da prova. Os últimos dias antes dela ficam livres para revisar.</p>
+          <p class="mt-3 mb-0">Dia da prova. Os últimos dias antes dela são só para revisar.</p>
         }
         @if (dia; as d) {
+          @if (d.simulado; as s) {
+            <div class="cartao-simulado">
+              <strong>{{ simulado(s).titulo }}</strong>
+              <p>{{ s.feito ? 'Você já entregou este.' : simulado(s).provaAntiga ? 'Escolha uma prova que você ainda não fez e use o tempo de verdade.' : s.retaFinal ? 'Faça com o tempo da prova, de uma vez só.'
+                : 'O resultado ajusta o plano: a matéria em que você foi mal vem antes.' }}</p>
+              @if (!s.feito) {
+                <div class="acoes">
+                  @if (escolhido === agenda.hoje) {
+                    <a class="btn btn-cor rounded-pill px-3" [routerLink]="simulado(s).rota">{{ simulado(s).provaAntiga ? 'Escolher a prova' : 'Começar' }}</a>
+                  } @else {
+                    <button type="button" [disabled]="ocupado" (click)="moverSimulado(s, agenda.hoje)">Fazer hoje</button>
+                  }
+                  <button type="button" [disabled]="ocupado" [attr.aria-expanded]="mudando === s" (click)="abrirMudanca(s)">Mudar de dia</button>
+                  @if (s.movido) {
+                    <button type="button" [disabled]="ocupado" (click)="moverSimulado(s, null)">Desfazer</button>
+                  }
+                </div>
+                @if (mudando === s) {
+                  <form class="mudar" (ngSubmit)="moverSimulado(s, novaData)">
+                    <label for="novo-dia">Fazer em</label>
+                    <input id="novo-dia" name="novaData" type="date" class="form-control" required [min]="agenda.hoje" [max]="ultimoDia" [(ngModel)]="novaData">
+                    <button type="submit" class="btn btn-cor rounded-pill px-3"
+                            [disabled]="ocupado || novaData < agenda.hoje || novaData > ultimoDia || novaData === escolhido">Mudar</button>
+                  </form>
+                }
+              }
+            </div>
+          }
           @if (d.temas.length > 0) {
             <ul class="temas">
               @for (t of d.temas; track t.disciplina + t.tema) {
@@ -101,8 +129,10 @@
                 </li>
               }
             </ul>
-          } @else {
+          } @else if (!d.simulado) {
             <p class="mt-3 mb-0">{{ d.tipo === 'FOLGA' ? 'Você marcou folga neste dia.' : escolhido < agenda.hoje ? 'Nenhum tema concluído neste dia.'
+              : d.tipo === 'RETA_FINAL' ? 'Reta final. Sem tema novo: neste dia, o plano mostra os temas em que você mais errou.'
+              : d.tipo === 'VESPERA' ? 'Dia leve. Reveja os flashcards, separe o documento e a caneta e durma cedo.'
               : d.tipo === 'LIVRE' ? 'Dia livre na sua semana.' : 'Sem tema novo. Bom dia para revisar os erros e os flashcards.' }}</p>
           }
 

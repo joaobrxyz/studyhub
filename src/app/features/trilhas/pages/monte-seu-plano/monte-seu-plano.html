@@ -45,7 +45,7 @@
             Mais {{ d.totalTemas - d.temas.length }} {{ d.totalTemas - d.temas.length === 1 ? 'tema' : 'temas' }}
           </li>
         </ul>
-        <ng-template #livre><p class="detalhe mb-0">{{ d.livre ? 'Dia livre' : 'Dia para revisar' }}</p></ng-template>
+        <ng-template #livre><p class="detalhe mb-0">{{ nomeDoDiaSemTema(d) }}</p></ng-template>
       </li>
     </ol>
 

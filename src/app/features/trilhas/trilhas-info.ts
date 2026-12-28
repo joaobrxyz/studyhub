@@ -110,6 +110,21 @@ export const TRILHAS: TrilhaInfo[] = [
   }
 ];
 
+export interface SimuladoDescrito {
+  titulo: string;
+  rota: string[];
+  provaAntiga: boolean;
+}
+
+/** Título e endereço de um simulado do plano. A OAB e o ENEM têm provas antigas no site para a reta final. */
+export function descreverSimulado(trilha: string, { parte, retaFinal }: { parte: number; retaFinal: boolean }): SimuladoDescrito {
+  const provaAntiga = retaFinal && ['oab', 'enem'].includes(trilha);
+  const dia = parte ? `, ${parte}º dia` : '';
+  return provaAntiga
+    ? { titulo: `Prova antiga completa${dia}`, rota: ['/provas', trilha], provaAntiga }
+    : { titulo: `Simulado${dia}`, rota: ['/trilhas', trilha, 'simulado'], provaAntiga };
+}
+
 export function buscarTrilhaInfo(slug: string | null): TrilhaInfo | undefined {
   return TRILHAS.find((t) => t.slug === slug);
 }

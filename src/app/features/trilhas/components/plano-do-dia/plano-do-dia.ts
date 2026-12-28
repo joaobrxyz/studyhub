@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NovoPlano, PlanoDoDia as Plano, TemaDoDia, TrilhaService } from '../../services/trilha-service';
 import { FormPlano } from '../form-plano/form-plano';
-import { TrilhaInfo, buscarTrilhaInfo } from '../../trilhas-info';
+import { TrilhaInfo, SimuladoDescrito, buscarTrilhaInfo, descreverSimulado } from '../../trilhas-info';
 
 interface PlanoNaTela extends Plano {
   info?: TrilhaInfo;
@@ -14,6 +14,10 @@ interface PlanoNaTela extends Plano {
   meta: string;
   /** Em dia livre, quando voltam os temas. */
   volta?: string;
+  /** Título, endereço e explicação do simulado de hoje ou do que ficou para trás. */
+  prova?: SimuladoDescrito & { detalhe: string };
+  /** O que o último simulado mudou, em uma frase. */
+  mudanca?: string;
 }
 
 /** O que estudar hoje nas trilhas com data de prova, para o Dashboard. Sem nenhuma, pede a data. */
@@ -70,11 +74,36 @@ export class PlanoDoDia implements OnInit {
       proximo: plano.temas.find((t) => !t.feito),
       restantes: plano.metaTemas - plano.temas.length,
       meta: this.descreverMeta(plano),
-      volta: plano.proximoDia ? TrilhaService.escreverData(plano.proximoDia, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined
+      volta: plano.proximoDia ? TrilhaService.escreverData(plano.proximoDia, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined,
+      prova: this.descreverProva(plano),
+      mudanca: this.descreverMudanca(plano)
     };
   }
 
-  private descreverMeta({ metaTemas, temasFeitos, proximoDia }: Plano): string {
+  private descreverProva({ trilha, simulado, tipo }: Plano): PlanoNaTela['prova'] {
+    if (!simulado) return undefined;
+    const detalhe = simulado.feito ? 'Agora veja as questões que você errou'
+      : tipo !== 'SIMULADO' && simulado.dia < TrilhaService.dataLocal() ? `Ficou de ${TrilhaService.escreverData(simulado.dia, { weekday: 'long', day: 'numeric', month: 'long' })}. Ainda dá para fazer`
+      : simulado.retaFinal ? 'Faça com o tempo da prova, de uma vez só' : 'O resultado ajusta a ordem das matérias no plano';
+    return { ...descreverSimulado(trilha, simulado), detalhe };
+  }
+
+  private descreverMudanca({ ajuste }: Plano): string | undefined {
+    if (!ajuste) return undefined;
+    const listar = (nomes: string[]) => new Intl.ListFormat('pt-BR').format(nomes.length > 3 ? [...nomes.slice(0, 2), `mais ${nomes.length - 2}`] : nomes);
+    const partes = [];
+    if (ajuste.antes.length) partes.push(`${listar(ajuste.antes)} ${ajuste.antes.length === 1 ? 'vem' : 'vêm'} antes`);
+    if (ajuste.depois.length) partes.push(`${listar(ajuste.depois)} ${ajuste.depois.length === 1 ? 'fica' : 'ficam'} para depois`);
+    return `${partes.join(', e ')}.`;
+  }
+
+  private descreverMeta({ metaTemas, temasFeitos, proximoDia, tipo, simulado, trilha }: Plano): string {
+    if (metaTemas === 0) {
+      if (tipo === 'SIMULADO') return simulado?.feito ? 'Simulado de hoje concluído' : simulado && descreverSimulado(trilha, simulado).provaAntiga ? 'Hoje é dia de prova antiga' : 'Hoje é dia de simulado';
+      if (tipo === 'VESPERA') return 'Descanse, a prova é amanhã';
+      if (tipo === 'RETA_FINAL') return 'Reta final: hoje é só revisar';
+      if (tipo === 'LIVRE' || tipo === 'FOLGA') return 'Hoje é seu dia livre';
+    }
     if (metaTemas === 0 && proximoDia) return 'Hoje é seu dia livre';
     if (metaTemas === 0) return 'Você concluiu todos os temas';
     if (temasFeitos >= metaTemas) return 'Plano de hoje concluído';

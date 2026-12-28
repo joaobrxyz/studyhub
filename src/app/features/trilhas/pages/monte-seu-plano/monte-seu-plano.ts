@@ -7,8 +7,8 @@ import { Medicao } from '../../../../core/services/medicao';
 import { Visitante } from '../../../../core/services/visitante';
 import { BotaoGoogle } from '../../../auth/components/botao-google/botao-google';
 import { FormPlano } from '../../components/form-plano/form-plano';
-import { NovoPlano, PreviaPlano, TrilhaService } from '../../services/trilha-service';
-import { TrilhaInfo, buscarTrilhaInfo } from '../../trilhas-info';
+import { DiaDaPrevia, NovoPlano, PreviaPlano, TrilhaService } from '../../services/trilha-service';
+import { TrilhaInfo, buscarTrilhaInfo, descreverSimulado } from '../../trilhas-info';
 
 /** Mais que isto por dia é difícil de cumprir, e a página avisa. */
 const TEMAS_DEMAIS = 5;
@@ -81,6 +81,13 @@ export class MonteSeuPlano {
 
   contar(temas: number): string {
     return temas === 1 ? '1 tema' : `${temas} temas`;
+  }
+
+  nomeDoDiaSemTema({ tipo, livre }: DiaDaPrevia): string {
+    if (tipo === 'SIMULADO') return descreverSimulado(this.previa!.trilha, { parte: 0, retaFinal: true }).titulo;
+    if (tipo === 'VESPERA') return 'Véspera da prova, dia leve';
+    if (tipo === 'RETA_FINAL') return 'Reta final, só revisão';
+    return livre ? 'Dia livre' : 'Dia para revisar';
   }
 
   get apertado(): boolean {

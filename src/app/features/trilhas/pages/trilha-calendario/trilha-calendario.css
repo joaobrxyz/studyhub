@@ -11,7 +11,7 @@
 .grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cabeca { text-align: center; color: #64748b; font-size: 0.8rem; font-weight: 600; padding: 0.25rem 0; }
 
-.dia { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 58px; min-width: 0; padding: 6px 2px; border: 1px solid transparent; border-radius: 0.75rem; background: #f8fafc; color: #0f172a; text-align: center; }
+.dia { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 58px; min-width: 0; padding: 6px 0; border: 1px solid transparent; border-radius: 0.75rem; background: #f8fafc; color: #0f172a; text-align: center; }
 .dia:hover:not(:disabled) { border-color: var(--cor); }
 .dia:disabled { background: none; color: #94a3b8; }
 .numero { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-weight: 600; font-size: 0.95rem; }
@@ -20,7 +20,10 @@
 .dia.escolhido { border-color: var(--cor); box-shadow: inset 0 0 0 1px var(--cor); }
 .dia.folga { background: repeating-linear-gradient(135deg, #f1f5f9 0 6px, #fff 6px 12px); }
 .dia.prova { background: #facc15; }
-.etiqueta { font-size: 0.72rem; font-weight: 600; color: #475569; }
+.dia.simulado { background: color-mix(in srgb, var(--cor) 14%, #fff); }
+.dia.simulado .etiqueta { color: var(--cor); }
+.dia.reta { background: #fef9c3; }
+.etiqueta { max-width: 100%; line-height: 1.15; font-size: 0.62rem; font-weight: 600; color: #475569; }
 .prova .etiqueta { color: #0f172a; }
 
 .pontos { display: flex; gap: 3px; }
@@ -37,6 +40,8 @@
 .acoes { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
 .acoes button { min-height: 40px; padding: 0 0.8rem; border: 1px solid #cbd5e1; border-radius: 50rem; background: #fff; color: #334155; font-size: 0.875rem; font-weight: 600; }
 .acoes button:hover:not(:disabled) { border-color: var(--cor); color: var(--cor); }
+.cartao-simulado { margin-top: 0.75rem; padding: 1rem; border-radius: 0.75rem; background: color-mix(in srgb, var(--cor) 9%, #fff); }
+.cartao-simulado p { margin: 0.25rem 0 0; color: #475569; }
 
 .mudar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 .mudar label { flex-basis: 100%; font-size: 0.9rem; color: #475569; }
