@@ -24,6 +24,7 @@
           {{ p.temasFeitos > 0 || t.respondidas > 0 ? 'Continuar' : 'Começar' }}
         </a>
         <a *ngIf="!p.proximo" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
+        <a class="ajustar" [routerLink]="['/trilhas', p.trilha, 'calendario']">Ver calendário</a>
         <a class="ajustar" [routerLink]="['/trilhas', p.trilha]" fragment="cronograma">Mudar data ou dias</a>
       </div>
 

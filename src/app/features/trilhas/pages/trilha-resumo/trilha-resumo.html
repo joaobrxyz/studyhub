@@ -61,7 +61,10 @@
 
         <section class="col-lg-5" id="cronograma">
           <div class="painel h-100">
-            <h2 class="secao mb-3">Cronograma</h2>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <h2 class="secao">Cronograma</h2>
+              <a *ngIf="trilha.dataProva" class="btn btn-light border rounded-pill px-3" [routerLink]="['/trilhas', slug, 'calendario']">Ver calendário</a>
+            </div>
             <app-form-plano [trilha]="slug" [dataProva]="trilha.dataProva" [dias]="trilha.dias" [minutos]="trilha.minutos" [niveis]="trilha.niveis"
                             textoBotao="Salvar" [ocupado]="salvando" (enviar)="salvarPlano($event)"></app-form-plano>
             <button *ngIf="trilha.dataProva" type="button" class="btn btn-link detalhe p-0 mt-2" (click)="apagarPlano()">Apagar o plano</button>
