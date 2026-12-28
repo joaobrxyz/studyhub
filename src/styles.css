@@ -1,3 +1,10 @@
 body {
     font-family: "DM Sans", sans-serif;
 }
+
+/* Tabelas e trechos de código nas questões e resoluções */
+markdown table { display: block; width: max-content; max-width: 100%; overflow-x: auto; margin-bottom: 1rem; border-collapse: collapse; }
+markdown th, markdown td { padding: 0.4rem 0.8rem; border: 1px solid #cbd5e1; }
+markdown th { background: #f1f5f9; }
+markdown pre { padding: 0.9rem 1.1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #f8fafc; overflow-x: auto; }
+markdown :not(pre) > code { padding: 0.1em 0.35em; border-radius: 0.3rem; background: #eef2f6; color: #0f172a; }
