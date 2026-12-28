@@ -12,6 +12,31 @@ label, legend { display: block; float: none; width: auto; font-size: 1rem; font-
 .dias button:hover { border-color: var(--cor, #2563eb); }
 .dias .ativo { background: var(--cor, #2563eb); border-color: var(--cor, #2563eb); color: #fff; }
 
+.mais { flex-basis: 100%; min-width: 0; container-type: inline-size; }
+.abrir { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0; border: 0; background: none; color: var(--cor, #2563eb); font-weight: 600; }
+.abrir:hover { text-decoration: underline; text-underline-offset: 4px; }
+.abrir svg { transition: transform 0.2s; }
+.abrir .aberta { transform: rotate(180deg); }
+.resumo { display: block; margin-top: -0.35rem; color: #64748b; font-size: 0.9rem; }
+.mais fieldset { margin: 0.5rem 0 1.5rem; }
+.mais legend { margin-bottom: 0.6rem; }
+.mais .aviso { margin: 0; }
+.resumo::first-letter { text-transform: uppercase; }
+.mais h3 { margin: 1.25rem 0 0.25rem; font-size: 0.95rem; font-weight: 600; color: #64748b; }
+.mais label { margin: 0; font-weight: 500; }
+
+.tempos { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 0.75rem; }
+.tempos label { margin-bottom: 0.25rem; font-size: 0.95rem; }
+
+.materias > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 52px; border-bottom: 1px solid #eef2f6; }
+.materias .form-select { flex: none; width: 180px; padding-left: 0.65rem; padding-right: 1.9rem; }
+.materias .marcado { border-color: var(--cor, #2563eb); color: var(--cor, #2563eb); font-weight: 600; }
+.materias .fora label { color: #64748b; text-decoration: line-through; }
+@container (min-width: 640px) {
+  .materias { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .abrir svg { transition: none; } }
+
 .enviar { background: var(--cor, #2563eb); color: #fff; font-weight: 600; min-height: 44px; }
 .enviar:hover { background: color-mix(in srgb, var(--cor, #2563eb) 85%, #000); color: #fff; }
 button:focus-visible { outline: 3px solid var(--cor, #2563eb); outline-offset: 2px; }

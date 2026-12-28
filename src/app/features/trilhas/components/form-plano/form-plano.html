@@ -40,6 +40,62 @@
     </div>
   </fieldset>
 
+  @if (slug) {
+    <div class="mais">
+      <button type="button" class="abrir" [attr.aria-expanded]="personalizar" [attr.aria-controls]="id + '-mais'" (click)="abrirPersonalizar()">
+        <svg [class.aberta]="personalizar" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5" /></svg>
+        Personalizar mais
+      </button>
+      @if (!personalizar) { <span class="resumo">{{ resumo || 'Tempo de cada dia e matérias em que você vai mal. Opcional.' }}</span> }
+
+      @if (personalizar) {
+        <div [id]="id + '-mais'">
+          <fieldset>
+            <legend>Quanto tempo você tem em cada dia?</legend>
+            <div class="tempos">
+              @for (d of diasEscolhidos; track d.numero) {
+                <div>
+                  <label [for]="id + '-tempo-' + d.numero">{{ d.nome }}</label>
+                  <select [id]="id + '-tempo-' + d.numero" [name]="'tempo' + d.numero" class="form-select"
+                          [ngModel]="tempo[d.numero] || 0" (ngModelChange)="tempo[d.numero] = $event; avisarMudanca()">
+                    <option [ngValue]="0">Não sei</option>
+                    @for (t of tempos; track t.minutos) { <option [ngValue]="t.minutos">{{ t.texto }}</option> }
+                  </select>
+                </div>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Como você vai em cada matéria?</legend>
+            <p class="aviso">As que você vai mal aparecem antes e mais vezes.{{ slug === 'enem' ? ' Na prova você escolhe inglês ou espanhol: marque "Não estudar" na outra.' : '' }}</p>
+            @if (erroMaterias) {
+              <p class="mb-0">Não foi possível carregar as matérias.
+                <button type="button" class="btn btn-link p-0 align-baseline" (click)="carregarMaterias()">Tentar de novo</button></p>
+            } @else if (grupos.length === 0) {
+              <p class="aviso" role="status">Carregando matérias...</p>
+            }
+            @for (g of grupos; track g.titulo) {
+              <h3>{{ g.titulo }}</h3>
+              <div class="materias">
+                @for (m of g.materias; track m.slug) {
+                  <div [class.fora]="nivel[m.slug] === 'PULAR'">
+                    <label [for]="id + '-' + m.slug">{{ m.titulo }}</label>
+                    <select [id]="id + '-' + m.slug" [name]="m.slug" class="form-select" [class.marcado]="nivel[m.slug] !== 'MEDIO'"
+                            [(ngModel)]="nivel[m.slug]" (ngModelChange)="avisarMudanca()">
+                      @for (o of opcoesDeNivel; track o.valor) { <option [value]="o.valor">{{ o.texto }}</option> }
+                    </select>
+                  </div>
+                }
+              </div>
+            }
+          </fieldset>
+        </div>
+      }
+    </div>
+  }
+
   @if (erro) { <p class="text-danger mb-0 linha" role="alert">{{ erro }}</p> }
   <button type="submit" class="btn enviar rounded-pill px-4" [disabled]="ocupado">{{ textoBotao }}</button>
 </form>

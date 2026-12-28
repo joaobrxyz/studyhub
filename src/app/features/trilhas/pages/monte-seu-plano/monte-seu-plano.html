@@ -12,15 +12,18 @@
   <ng-container *ngIf="previa as p">
     <section class="resumo" aria-labelledby="titulo-previa">
       <h2 #resultado id="titulo-previa" class="titulo" tabindex="-1">
-        {{ p.temasPorDia }} {{ p.temasPorDia === 1 ? 'tema' : 'temas' }} por dia de estudo
+        {{ p.temasPorDia ? contar(p.temasPorDia) + ' por dia de estudo' : contar(p.temasNaSemana) + ' na primeira semana' }}
       </h2>
       <p class="mb-0">
-        {{ info?.titulo }}: {{ p.totalTemas }} temas e
+        {{ info?.titulo }}: {{ contar(p.totalTemas) }} e
         {{ p.diasParaProva === 1 ? '1 dia' : p.diasParaProva + ' dias' }} até a prova.
-        <ng-container *ngIf="p.terminaEm && !apertado">
+        <ng-container *ngIf="p.terminaEm && !apertado && !p.faltaTempo">
           Você termina em {{ escrever(p.terminaEm, { day: 'numeric', month: 'long' }) }} e usa os dias que sobram para revisar.
         </ng-container>
-        <ng-container *ngIf="apertado">
+        <ng-container *ngIf="p.faltaTempo">
+          Seu tempo não dá para todos os temas. Aumente o tempo, tire matérias ou siga a ordem até onde der.
+        </ng-container>
+        <ng-container *ngIf="apertado && !p.faltaTempo">
           É bastante para um dia. Se não der tempo de tudo, siga a ordem: ela começa pelas matérias que mais caem.
         </ng-container>
       </p>

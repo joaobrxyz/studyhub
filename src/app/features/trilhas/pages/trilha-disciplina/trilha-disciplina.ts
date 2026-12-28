@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { finalize } from 'rxjs';
 import { Disciplina, TemaResumo, TrilhaService } from '../../services/trilha-service';
 import { buscarTrilhaInfo } from '../../trilhas-info';
 
@@ -20,6 +21,9 @@ export class TrilhaDisciplina implements OnInit {
   readonly hoje = TrilhaService.dataLocal();
   disciplina: Disciplina | null = null;
   erro = false;
+  /** Tema que está sendo tirado do plano ou posto de volta. */
+  mudando = '';
+  erroAoPular = false;
 
   ngOnInit(): void {
     this.carregar();
@@ -30,6 +34,16 @@ export class TrilhaDisciplina implements OnInit {
     this.trilhaService.getDisciplina(this.slug, this.route.snapshot.paramMap.get('disciplina')!).subscribe({
       next: (disciplina) => (this.disciplina = disciplina),
       error: () => (this.erro = true)
+    });
+  }
+
+  pular(tema: TemaResumo): void {
+    this.mudando = tema.slug;
+    this.erroAoPular = false;
+    this.trilhaService.pularTema(this.slug, this.disciplina!.slug, tema.slug, !tema.pulado).pipe(finalize(() => (this.mudando = ''))).subscribe({
+      // As datas dos outros temas também mudam
+      next: () => this.carregar(),
+      error: () => (this.erroAoPular = true)
     });
   }
 

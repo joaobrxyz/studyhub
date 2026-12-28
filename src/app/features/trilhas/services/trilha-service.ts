@@ -38,11 +38,26 @@ export interface TemaDoDia {
   feito: boolean;
 }
 
-/** Escolhas de quem monta um plano. "dias" vai de 1 (segunda) a 7 (domingo). */
+/** Como a pessoa vai em uma matéria. */
+export type Nivel = 'FRACO' | 'MEDIO' | 'BOM' | 'PULAR';
+
+export interface Materia {
+  slug: string;
+  titulo: string;
+  grupo: string;
+  totalTemas: number;
+}
+
+/**
+ * Escolhas de quem monta um plano. "dias" vai de 1 (segunda) a 7 (domingo). "minutos" tem o tempo de segunda a
+ * domingo, com 0 nos dias livres, e só vai quando a pessoa informa. "niveis" usa o slug da matéria.
+ */
 export interface NovoPlano {
   trilha: string;
   dataProva: string; // YYYY-MM-DD
   dias: number[];
+  minutos?: number[] | null;
+  niveis?: Record<string, Nivel>;
 }
 
 export interface DiaDaPrevia {
@@ -57,7 +72,9 @@ export interface PreviaPlano {
   dataProva: string;
   diasParaProva: number;
   totalTemas: number;
-  temasPorDia: number;
+  temasPorDia: number | null; // Null quando muda conforme o dia
+  temasNaSemana: number;
+  faltaTempo: boolean;
   terminaEm: string | null;
   semana: DiaDaPrevia[];
 }
@@ -86,13 +103,17 @@ export interface Trilha {
   titulo: string;
   dataProva: string | null; // YYYY-MM-DD
   dias?: number[] | null; // Dias de estudo; null quando são todos
+  minutos?: number[] | null;
+  niveis?: Record<string, Nivel>;
   totalQuestoes: number;
   respondidas: number;
   acertos: number;
   revisoesPendentes: number;
   totalTemas: number;
   temasConcluidos: number;
-  temasPorDia: number | null;
+  temasPorDia: number | null; // Null sem data de prova ou quando muda conforme o dia
+  temasNaSemana?: number;
+  faltaTempo?: boolean;
   proximos: ProximoTema[];
   disciplinas: DisciplinaResumo[];
 }
@@ -106,6 +127,7 @@ export interface TemaResumo {
   acertos: number;
   temAula: boolean;
   dataSugerida: string | null; // YYYY-MM-DD
+  pulado?: boolean; // A pessoa já sabe e tirou do plano
 }
 
 export interface Disciplina {
@@ -209,12 +231,24 @@ export class TrilhaService {
   }
 
   /** Pública: como ficaria o plano de quem ainda não começou. */
-  getPreviaDoPlano({ trilha, dataProva, dias }: NovoPlano): Observable<PreviaPlano> {
-    return this.http.get<PreviaPlano>(`${this.API}/${trilha}/previa-do-plano`, { params: { dataProva, dias: dias.join(',') } });
+  getPreviaDoPlano({ trilha, ...escolhas }: NovoPlano): Observable<PreviaPlano> {
+    return this.http.post<PreviaPlano>(`${this.API}/${trilha}/previa-do-plano`, escolhas);
   }
 
-  salvarPlano({ trilha, dataProva, dias }: NovoPlano): Observable<void> {
-    return this.http.put<void>(`${this.API}/${trilha}/plano`, { dataProva, dias }, { headers: this.getHeaders() });
+  /** Pública: matérias da trilha, para a pessoa dizer como vai em cada uma. */
+  getMaterias(slug: string): Observable<Materia[]> {
+    return this.http.get<Materia[]>(`${this.API}/${slug}/materias`);
+  }
+
+  salvarPlano({ trilha, ...escolhas }: NovoPlano): Observable<void> {
+    return this.http.put<void>(`${this.API}/${trilha}/plano`, escolhas, { headers: this.getHeaders() });
+  }
+
+  /** Tira do plano um tema que a pessoa já sabe, ou põe de volta. */
+  pularTema(slug: string, disciplina: string, tema: string, pulado: boolean): Observable<void> {
+    return this.http.put<void>(`${this.API}/${slug}/disciplinas/${disciplina}/temas/${tema}/pulado`, { pulado }, {
+      headers: this.getHeaders()
+    });
   }
 
   apagarPlano(slug: string): Observable<void> {
