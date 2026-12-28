@@ -56,7 +56,7 @@ export class MonteSeuPlano {
         this.previa = previa;
         this.info = buscarTrilhaInfo(plano.trilha);
         if (!this.logado) this.visitante.guardarPlano(plano);
-        this.medicao.evento('plano_montado', { trilha: plano.trilha, dias_por_semana: plano.dias.length });
+        this.medicao.evento('plano_montado', { trilha: plano.trilha, dias_por_semana: plano.dias.length, personalizado: plano.minutos || Object.keys(plano.niveis ?? {}).length ? 'sim' : 'nao' });
         afterNextRender(() => this.resultado?.nativeElement.focus(), { injector: this.injector });
       },
       error: () => (this.erro = 'Não foi possível montar o plano. Tente de novo.')
@@ -77,6 +77,10 @@ export class MonteSeuPlano {
       next: () => this.router.navigate(['/dashboard']),
       error: () => (this.erro = 'Não foi possível salvar o plano. Tente de novo.')
     });
+  }
+
+  contar(temas: number): string {
+    return temas === 1 ? '1 tema' : `${temas} temas`;
   }
 
   get apertado(): boolean {

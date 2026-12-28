@@ -24,8 +24,10 @@
 
     <p *ngIf="disciplina.temas.length === 0" class="painel text-center">Esta disciplina ainda não tem questões.</p>
 
+    <p *ngIf="erroAoPular" class="text-danger" role="alert">Não foi possível mudar o plano. Tente de novo.</p>
+
     <ol class="caminho">
-      <li *ngFor="let tema of disciplina.temas; let i = index" [class.feito]="concluido(tema)"
+      <li *ngFor="let tema of disciplina.temas; let i = index" [class.feito]="concluido(tema)" [class.pulado]="tema.pulado"
           [class.atual]="tema.slug === disciplina.proximoTema">
         <span class="parada" aria-hidden="true">
           <svg *ngIf="concluido(tema); else numero" width="18" height="18" viewBox="0 0 16 16" fill="none"
@@ -40,6 +42,7 @@
           </span>
           <span class="situacao numeros">
             <span class="d-block">{{ situacao(tema) }}</span>
+            <span *ngIf="tema.pulado" class="detalhe">Fora do plano</span>
             <span *ngIf="tema.dataSugerida" class="detalhe" [class.hoje]="tema.dataSugerida === hoje">
               {{ tema.dataSugerida === hoje ? 'Estudar hoje' : 'Estudar em ' + (tema.dataSugerida | date: 'dd/MM') }}
             </span>
@@ -48,6 +51,10 @@
             {{ tema.respondidas > 0 ? 'Continuar tema' : 'Estudar este tema' }}
           </span>
         </a>
+        <button *ngIf="!concluido(tema)" type="button" class="saber" [disabled]="!!mudando" (click)="pular(tema)"
+                [attr.aria-label]="(tema.pulado ? 'Voltar ao plano: ' : 'Já sei: ') + tema.titulo">
+          {{ tema.pulado ? 'Voltar ao plano' : 'Já sei' }}
+        </button>
       </li>
     </ol>
   </ng-container>

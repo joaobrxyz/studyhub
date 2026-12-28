@@ -52,6 +52,16 @@
 .hoje { color: var(--cor); font-weight: 700; }
 .acao { flex-basis: auto; background: var(--cor); color: #fff; font-weight: 600; border-radius: 50rem; padding: 0.4rem 1.25rem; margin-top: 0.5rem; }
 
+.saber { flex: none; align-self: center; min-height: 44px; padding: 0 0.9rem; border: 1px solid #cbd5e1; border-radius: 50rem; background: #fff; color: #475569; font-size: 0.9rem; font-weight: 600; }
+.saber:hover { border-color: var(--cor); color: var(--cor); }
+.pulado .nome { color: #64748b; font-weight: 500; }
+
+@media (max-width: 575.98px) {
+  .caminho li { flex-wrap: wrap; gap: 0 0.75rem; }
+  .tema { flex-basis: calc(100% - 60px); padding-inline: 0.5rem; }
+  .saber { margin-left: 64px; min-height: 40px; }
+}
+
 @media (min-width: 768px) {
   .situacao { text-align: right; }
   .acao { margin-top: 0; }
