@@ -1,8 +1,8 @@
-import { Component, signal, Optional } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Layout } from './layout/layout';
 import { Auth } from './core/services/auth';
-import { Injectable, inject } from '@angular/core';
-import { Analytics, logEvent } from '@angular/fire/analytics';
+import { inject } from '@angular/core';
+import { Medicao } from './core/services/medicao';
 
 @Component({
   selector: 'app-root',
@@ -14,10 +14,8 @@ export class App {
   protected readonly title = signal('studyhub');
   private authService = inject(Auth);
 
-  constructor(@Optional() private analytics: Analytics) {
-    if (this.analytics) {
-      logEvent(this.analytics, 'app_open');
-    }
+  constructor() {
+    inject(Medicao).iniciar();
   }
 
   ngOnInit() {

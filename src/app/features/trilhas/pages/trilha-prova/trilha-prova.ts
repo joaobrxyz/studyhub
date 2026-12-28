@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Observable, concatMap, of, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { Questao } from '../../../../core/models/Question';
+import { Medicao } from '../../../../core/services/medicao';
 import { QuestionCard } from '../../../questions/components/question-card/question-card';
 import { HistoricoService } from '../../../questions/services/historico-service';
 import { Cronometro } from '../../../simulados/components/cronometro/cronometro';
@@ -48,6 +49,7 @@ export class TrilhaProva implements OnInit, OnDestroy {
   private simuladoService = inject(SimuladoService);
   private historicoService = inject(HistoricoService);
   private scroller = inject(ViewportScroller);
+  private medicao = inject(Medicao);
 
   readonly slug = this.route.snapshot.paramMap.get('slug')!;
   readonly id = this.route.snapshot.paramMap.get('id')!;
@@ -88,6 +90,8 @@ export class TrilhaProva implements OnInit, OnDestroy {
         if (this.andamento.finalizado) {
           this.corrigir();
         } else if (prova.questoes.length > 0) {
+          // Quem volta para continuar já foi contado
+          if (this.andamento.segundos === 0) this.medicao.evento('prova_inicio', { trilha: this.slug, prova: prova.nome });
           this.iniciarRelogio();
         }
       },
@@ -239,6 +243,9 @@ export class TrilhaProva implements OnInit, OnDestroy {
     this.pararRelogio();
     this.andamento.finalizado = true;
     this.corrigir();
+    this.medicao.evento('prova_fim', {
+      trilha: this.slug, prova: this.prova!.nome, acertos: this.acertos, total: this.prova!.questoes.length, respondidas: this.respondidas
+    });
     this.guardar();
     this.salvarResultado();
     this.scroller.scrollToPosition([0, 0]);

@@ -3,12 +3,15 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { take } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
+import { Medicao } from '../../../../core/services/medicao';
 import { UserService, Usuario } from '../../../profile/services/user-service';
 import { ActivatedRoute } from '@angular/router'; 
 import Swal from 'sweetalert2';
 import { environment } from '../../../../../environments/environment.prod';
 
 declare var MercadoPago: any;
+
+const PRECO = 9.9;
 
 @Component({
   selector: 'app-premium-plan',
@@ -22,6 +25,7 @@ export class PremiumPlan implements OnInit {
   private authService = inject(Auth);
   private userService = inject(UserService);
   private route = inject(ActivatedRoute);
+  private medicao = inject(Medicao);
   isLoading = false;
   usuario: Usuario | undefined;
 
@@ -43,6 +47,10 @@ export class PremiumPlan implements OnInit {
     const status = this.route.snapshot.queryParamMap.get('status');
     
     if (status === 'approved') {
+      // Com o número do pagamento, o Analytics não conta de novo se a pessoa recarregar a página
+      this.medicao.evento('purchase', {
+        transaction_id: this.route.snapshot.queryParamMap.get('payment_id') ?? undefined, value: PRECO, currency: 'BRL'
+      });
       this.userService.atualizarDadosUsuario().subscribe(() => {
         Swal.fire('Sucesso!', 'Seu StudyHub PRO está ativo!', 'success');
       });
@@ -55,6 +63,7 @@ export class PremiumPlan implements OnInit {
 
   iniciarAssinatura() {
     this.isLoading = true;
+    this.medicao.evento('begin_checkout', { value: PRECO, currency: 'BRL' });
 
     // Pega o token que você salvou no login
     const token = this.authService.getToken();
