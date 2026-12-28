@@ -39,8 +39,8 @@ export class ForgotPassword {
         this.loading = false;
         Swal.fire({
           icon: 'success',
-          title: 'Link Enviado!',
-          html: `Verifique sua caixa de entrada no <b>${this.email}</b> e sua pasta de spam. O link expira em 60 minutos.`,
+          title: 'Confira seu e-mail',
+          text: 'Se houver uma conta com este e-mail, o link chega em alguns minutos e vale por 60. Olhe também o spam.',
           confirmButtonText: 'Entendi'
         }).then(() => {
             this.router.navigate(['/auth/login']); 
