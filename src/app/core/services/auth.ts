@@ -49,7 +49,7 @@ export class Auth {
     const { email, password, manterConectado = false } = credenciais;
     return this.entrar('/signin', { email, senha: password, manterConectado }, antesDeEntrar).pipe(
       catchError((err: HttpErrorResponse) => throwError(() => ({
-        error: { message: err.status === 401 ? 'E-mail ou senha inválidos.' : 'Não foi possível entrar. Tente de novo.' }
+        error: { message: err.status === 401 ? 'E-mail ou senha inválidos. Se você criou a conta com o Google, use o botão abaixo.' : 'Não foi possível entrar. Tente de novo.' }
       })))
     );
   }
