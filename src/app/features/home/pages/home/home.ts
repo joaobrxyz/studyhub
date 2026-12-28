@@ -6,7 +6,13 @@ import { QuestionService } from '../../../questions/services/questionService';
 import { TrilhaService } from '../../../trilhas/services/trilha-service';
 import { COR_DO_CURSO, DataDeProva, TRILHAS } from '../../../trilhas/trilhas-info';
 
-/** Alguns dos primeiros temas de cada trilha, para o desenho do caminho. */
+/** Uma parada no desenho do caminho. */
+interface Parada {
+  titulo: string;
+  detalhe: string;
+}
+
+/** Alguns dos primeiros temas de cada trilha. */
 const TEMAS: Record<string, { titulo: string; materia: string }[]> = {
   enem: [
     { titulo: 'Interpretação de texto', materia: 'Língua Portuguesa' },
@@ -22,11 +28,6 @@ const TEMAS: Record<string, { titulo: string; materia: string }[]> = {
     { titulo: 'Proposições e tabela-verdade', materia: 'Raciocínio Lógico' },
     { titulo: 'Interpretação de texto', materia: 'Língua Portuguesa' },
     { titulo: 'Licitações e contratos', materia: 'Direito Administrativo' }
-  ],
-  'curso-superior': [
-    { titulo: 'Direitos sociais', materia: 'Direito Constitucional' },
-    { titulo: 'Contratos', materia: 'Direito Civil' },
-    { titulo: 'Crimes contra a pessoa', materia: 'Direito Penal' }
   ]
 };
 
@@ -38,12 +39,25 @@ interface Aba {
   datas?: DataDeProva[];
   plano: { rota: string; prova?: string };
   amostra: string;
+  paradas: Parada[];
+  chegada?: Parada;
 }
 
 const ABAS: Aba[] = [
-  ...TRILHAS.map((t) => ({ ...t, plano: { rota: '/plano', prova: t.slug }, amostra: t.slug }))
+  ...TRILHAS.map((t) => ({ ...t, plano: { rota: '/plano', prova: t.slug }, amostra: t.slug,
+    paradas: TEMAS[t.slug].map((tema, i) => ({ titulo: tema.titulo, detalhe: (i === 0 ? 'Hoje, ' : '') + tema.materia }))
+  }))
     .sort((a, b) => Number(b.slug === 'enem') - Number(a.slug === 'enem')),
-  { slug: 'curso-superior', titulo: 'Curso superior', cor: COR_DO_CURSO, plano: { rota: '/trilhas/curso-superior' }, amostra: 'direito' }
+  {
+    slug: 'curso-superior', titulo: 'Curso superior', cor: COR_DO_CURSO, plano: { rota: '/trilhas/curso-superior' }, amostra: 'direito',
+    // Serve para qualquer curso, então mostra os passos em vez dos temas de um deles
+    paradas: [
+      { titulo: 'Escolha seu curso', detalhe: 'E veja as matérias dele' },
+      { titulo: 'Marque suas matérias', detalhe: 'Só as deste semestre' },
+      { titulo: 'Estude um tema por vez', detalhe: 'A prova mais perto vem antes' }
+    ],
+    chegada: { titulo: 'Dia da prova', detalhe: 'Uma data por matéria' }
+  }
 ];
 
 @Component({
@@ -96,11 +110,11 @@ export class Home implements OnInit {
     (evento.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }
 
-  get temas() {
-    return TEMAS[this.trilha.slug] ?? [];
+  get chegada(): Parada {
+    return this.trilha.chegada ?? { titulo: 'Dia da prova', detalhe: this.diaDaProva };
   }
 
-  get diaDaProva(): string {
+  private get diaDaProva(): string {
     const proxima = this.trilha.datas?.find((d) => d.data >= TrilhaService.dataLocal());
     if (!proxima) return 'Na data que você marcar';
     const data = TrilhaService.escreverData(proxima.data, proxima.aviso ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' });
