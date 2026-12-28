@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpUrlEncodingCodec, HttpHeaders } from '@angular/common/http'; // 1. Importe o Codec
-import { Observable } from 'rxjs';
+import { Observable, of, retry } from 'rxjs';
 import { PageableResponse, Questao } from '../../../core/models/Question'; 
 import { ARQUIVO_DAS_PROVAS, Prova, ProvasDoSite, arquivoDaProva } from '../../../core/seo/questao-seo';
 import { Auth } from '../../../core/services/auth';
@@ -25,6 +25,7 @@ class CustomHttpUrlEncodingCodec extends HttpUrlEncodingCodec {
 export class QuestionService {
 
   private http = inject(HttpClient);
+  private document = inject(DOCUMENT);
   private authService = inject(Auth);
 
   public cachedFilters: any = null;
@@ -86,11 +87,21 @@ export class QuestionService {
 
   /** Gabarito da prova inteira, gerado na publicação do site. */
   getProva(instituicao: string, ano: string): Observable<Prova> {
-    return this.http.get<Prova>(arquivoDaProva(instituicao, ano));
+    return this.arquivo<Prova>(arquivoDaProva(instituicao, ano));
   }
 
   getProvas(): Observable<ProvasDoSite[]> {
-    return this.http.get<ProvasDoSite[]>(ARQUIVO_DAS_PROVAS);
+    return this.arquivo<ProvasDoSite[]>(ARQUIVO_DAS_PROVAS);
+  }
+
+  /**
+   * Quem chega pelo Google já recebe o arquivo dentro da página. Sem isso, uma falha na busca
+   * trocaria a página pronta por "não encontrado", e o Google deixaria de mostrá-la.
+   */
+  private arquivo<T>(caminho: string): Observable<T> {
+    const naPagina = this.document.getElementById('arquivo-da-pagina');
+    if (naPagina?.dataset['caminho'] === caminho) return of(JSON.parse(naPagina.textContent!) as T);
+    return this.http.get<T>(caminho).pipe(retry({ count: 2, delay: 1000 }));
   }
 
   buscarPorIds(ids: string[]): Observable<Questao[]> {

@@ -70,6 +70,7 @@ function paginaDasProvas(): void {
     titulo: TITULO_DAS_PROVAS,
     descricao: descricaoDasProvas(provas),
     caminho: '/provas',
+    extra: dentroDaPagina(ARQUIVO_DAS_PROVAS, provas),
     trilha: [],
     corpo: `
 <h1 class="h3 fw-bold">${TITULO_DAS_PROVAS}</h1>
@@ -85,6 +86,7 @@ function paginaDaInstituicao(p: ProvasDoSite): void {
     titulo: tituloDaInstituicao(p),
     descricao: descricaoDaInstituicao(p),
     caminho: rotaDaInstituicao(p.instituicao),
+    extra: dentroDaPagina(ARQUIVO_DAS_PROVAS, provas),
     trilha: [[p.instituicao, rotaDaInstituicao(p.instituicao)]],
     corpo: `
 <p class="mb-2"><a href="/provas">Todas as provas</a></p>
@@ -154,6 +156,7 @@ function paginaDoGabarito(prova: Prova, cor: Cor): void {
     titulo,
     descricao: descricaoDoGabarito(prova, cor),
     caminho: rotaDoGabarito(instituicao, ano, cor),
+    extra: dentroDaPagina(arquivoDaProva(instituicao, ano), prova),
     trilha: [[instituicao, rotaDaInstituicao(instituicao)], [titulo, rotaDoGabarito(instituicao, ano, cor)]],
     corpo: `
 <p class="mb-2"><a href="${rotaDaInstituicao(instituicao)}">Todas as provas ${daInstituicao(instituicao)}</a></p>
@@ -203,6 +206,11 @@ function gravarPagina(p: Pagina): void {
 
   gravar(`${p.caminho}/index.html`, pagina);
   enderecos.push(p.caminho);
+}
+
+/** O arquivo de dados vai junto na página, para a tela não depender de outra busca. */
+function dentroDaPagina(caminho: string, dados: unknown): string {
+  return `<script type="application/json" id="arquivo-da-pagina" data-caminho="${caminho}">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`;
 }
 
 function trocar(texto: string, onde: RegExp, novo: string): string {
