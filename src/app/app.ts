@@ -19,8 +19,7 @@ export class App {
   }
 
   ngOnInit() {
-    // Ao abrir o site (ou dar F5), ele calcula quanto tempo falta e arma a bomba relógio
-    this.authService.verificarEAgendarLogout();
+    this.authService.manterEnquantoUsa();
   }
 }
 

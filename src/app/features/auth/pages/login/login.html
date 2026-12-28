@@ -109,10 +109,10 @@
           </div>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div class="form-check">
-            <input class="form-check-input" type="checkbox" value="" id="lembrarDeMim" />
-            <label class="form-check-label" for="lembrarDeMim"> Lembrar de mim </label>
+            <input class="form-check-input" type="checkbox" id="manterConectado" formControlName="manterConectado" />
+            <label class="form-check-label" for="manterConectado">Manter conectado por 7 dias</label>
           </div>
           <a href="/auth/forgot-password" class="small text-decoration-none">Esqueceu a senha?</a>
         </div>
@@ -136,6 +136,8 @@
           <span *ngIf="isLoading"> Entrando...</span>
         </button>
       </form>
+
+      <app-botao-google [destino]="destino" [manterConectado]="loginForm.controls.manterConectado.value"></app-botao-google>
 
       <p class="text-center mt-4 text-muted">
         Não tem uma conta? <a routerLink="/auth/register" queryParamsHandling="preserve">Criar conta grátis</a>

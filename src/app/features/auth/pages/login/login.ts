@@ -5,12 +5,13 @@ import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
+import { BotaoGoogle } from '../../components/botao-google/botao-google';
 import { Visitante, destinoAposEntrar } from '../../../../core/services/visitante';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, BotaoGoogle],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
@@ -19,7 +20,7 @@ export class Login implements OnDestroy {
   private router = inject(Router);
   private visitante = inject(Visitante);
 
-  private readonly destino = destinoAposEntrar(inject(ActivatedRoute));
+  readonly destino = destinoAposEntrar(inject(ActivatedRoute));
   /** A pessoa veio de uma página que exige conta. */
   readonly precisaEntrar = this.destino !== '/dashboard';
 
@@ -32,6 +33,7 @@ export class Login implements OnDestroy {
   public loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required, Validators.minLength(3)]),
+    manterConectado: new FormControl(false, { nonNullable: true }),
   });
 
   constructor() {
