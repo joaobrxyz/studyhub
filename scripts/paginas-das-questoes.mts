@@ -6,6 +6,7 @@
 //   questoes/enem/2026/gabarito-prova-azul/index.html     o gabarito de cada cor
 //   questoes/oab/46-exame/...                             o mesmo para os exames da OAB
 //   provas/index.html e provas/enem/index.html            as instituições, e os anos e cores de cada uma
+//   gabarito-oab-48/index.html                            o gabarito do 48º Exame, com as respostas quando saírem
 //   provas/*.json                                         os dados que o site usa nessas páginas
 //   sitemap.xml                                           o sitemap do site mais todas elas
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +20,11 @@ import {
   coresDe, daInstituicao, edicao, nomeDaCor, nomeDaProva, provaDaQuestao,
   letra, nomeDaQuestao, arquivoDaProva, rotaDaQuestao, rotaDoGabarito, tituloDaQuestao, tituloDoGabarito, vizinhas,
 } from '../src/app/core/seo/questao-seo.ts';
+import {
+  ARQUIVO_DO_GABARITO_OAB, CORES_DO_CADERNO, DATAS_DO_EXAME, DESCRICAO_DO_GABARITO_OAB, PERGUNTAS, ROTA_DO_GABARITO_OAB, TITULO_DO_GABARITO_OAB,
+  erroNoGabarito, gabaritoPublicado,
+} from '../src/app/core/seo/gabarito-oab.ts';
+import type { GabaritoOab } from '../src/app/core/seo/gabarito-oab.ts';
 import type { Cor, Prova, ProvasDoSite } from '../src/app/core/seo/questao-seo.ts';
 
 const API = process.env['API_URL'] ?? 'https://api.studyhub.com.br';
@@ -60,6 +66,7 @@ for (const [instituicao, naApi] of INSTITUICOES) {
 gravar(ARQUIVO_DAS_PROVAS, JSON.stringify(provas));
 if (provas.length) paginaDasProvas();
 provas.forEach(paginaDaInstituicao);
+paginaDoGabaritoDaOab();
 
 const sitemap = readFileSync(join(SAIDA, 'sitemap.xml'), 'utf8');
 gravar('/sitemap.xml', sitemap.replace('</urlset>', enderecos.map((e) => `  <url><loc>${SITE}${e}</loc></url>\n`).join('') + '</urlset>'));
@@ -81,6 +88,33 @@ function paginaDasProvas(): void {
   });
 }
 
+function paginaDoGabaritoDaOab(): void {
+  const gabarito: GabaritoOab = JSON.parse(readFileSync(join(SAIDA, ARQUIVO_DO_GABARITO_OAB), 'utf8'));
+  const erro = erroNoGabarito(gabarito);
+  if (erro) throw new Error(erro);
+  const respostas = CORES_DO_CADERNO.filter((cor) => gabarito[cor]).map((cor) => `
+<h2 class="h5 fw-bold mt-4">Gabarito da prova ${cor}</h2>
+<p>${[...gabarito[cor]].map((l, i) => `${i + 1}${l === 'X' ? ' anulada' : l}`).join(', ')}</p>`);
+
+  gravarPagina({
+    titulo: TITULO_DO_GABARITO_OAB,
+    descricao: DESCRICAO_DO_GABARITO_OAB,
+    caminho: ROTA_DO_GABARITO_OAB,
+    trilha: [['OAB', rotaDaInstituicao('OAB')], ['Gabarito da OAB 48', ROTA_DO_GABARITO_OAB]],
+    corpo: `
+<h1 class="h3 fw-bold">Gabarito da OAB 48</h1>
+<p>${gabaritoPublicado(gabarito)
+    ? 'Escolha a cor do seu caderno, marque o que você respondeu e veja quantas acertou.'
+    : 'A prova é no domingo, 10 de janeiro, das 13h às 18h. O gabarito preliminar sai no mesmo dia, até as 22h.'}</p>
+${respostas.join('')}
+<h2 class="h5 fw-bold mt-4">Datas do 48º Exame</h2>
+<ul>${DATAS_DO_EXAME.map((d) => `<li><strong>${d.data}</strong>: ${d.texto}</li>`).join('')}</ul>
+<h2 class="h5 fw-bold mt-4">Dúvidas sobre o gabarito</h2>
+${PERGUNTAS.map((p) => `<h3 class="h6 fw-bold">${p.pergunta}</h3><p>${p.resposta}</p>`).join('')}
+<p><a href="/provas/oab">Provas antigas da OAB com gabarito</a></p>`,
+  });
+}
+
 function paginaDaInstituicao(p: ProvasDoSite): void {
   gravarPagina({
     titulo: tituloDaInstituicao(p),
@@ -92,6 +126,7 @@ function paginaDaInstituicao(p: ProvasDoSite): void {
 <p class="mb-2"><a href="/provas">Todas as provas</a></p>
 <h1 class="h3 fw-bold">${tituloDaInstituicao(p)}</h1>
 <p>Escolha o ${edicao(p.instituicao)} para fazer a prova ou ver o gabarito.</p>
+${p.instituicao === 'OAB' ? `<p><a href="${ROTA_DO_GABARITO_OAB}">Gabarito da OAB 48: confira sua nota na prova de 10 de janeiro</a></p>` : ''}
 <ul class="list-unstyled card border-0 shadow-sm rounded-4 px-4 py-2">${p.anos.map((a) => `
 <li class="py-3"><h2 class="h5 fw-bold mb-1">${nomeDaProva({ instituicao: p.instituicao, ano: a.ano })}</h2><p class="small text-muted mb-2">${a.questoes} questões${a.ano === a.aplicada ? '' : `, ${a.aplicada}`}</p>
 ${a.cores.map((c) => `<a class="me-3" href="${rotaDoGabarito(p.instituicao, a.ano, c)}">${nomeDaCor(c)}</a>`).join('')}</li>`).join('')}

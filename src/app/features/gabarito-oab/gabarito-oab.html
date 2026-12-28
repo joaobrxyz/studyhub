@@ -1,0 +1,98 @@
+<!-- O script que gera as páginas para o Google repete os textos principais: scripts/paginas-das-questoes.mts -->
+<section class="capa">
+  <div class="container estreita">
+    <p class="situacao" role="status">{{ situacao }}</p>
+    <h1>Gabarito da OAB 48</h1>
+    @if (publicado) {
+      <p>Escolha a cor do seu caderno, marque o que você respondeu e veja quantas acertou.</p>
+    } @else if (marcando) {
+      <p>Marque suas respostas agora. Quando a FGV publicar o gabarito, sua nota aparece aqui sozinha.</p>
+    } @else {
+      <p>A prova é no domingo, 10 de janeiro, das 13h às 18h. O gabarito preliminar sai no mesmo dia, até as 22h.</p>
+      <div class="botoes">
+        <a class="btn claro" routerLink="/plano" [queryParams]="{ prova: 'oab' }">Montar plano até a prova</a>
+        <a class="btn contorno" routerLink="/provas/oab">Treinar com provas antigas</a>
+      </div>
+    }
+  </div>
+</section>
+
+<div class="container estreita corpo">
+  @if (!marcando && !publicado) {
+    <section class="painel">
+      <h2>No dia da prova, confira sua nota aqui</h2>
+      <p class="mb-0">A partir das 17h, você escolhe a cor do caderno e marca suas 80 respostas. Assim que o gabarito sair, a página mostra quantas você acertou. Não precisa criar conta.</p>
+    </section>
+  } @else {
+    <section class="painel">
+      <h2 id="qual-cor">Qual é a cor do seu caderno?</h2>
+      <div class="cores" role="group" aria-labelledby="qual-cor">
+        @for (c of cores; track c) {
+          <button type="button" [class.ativa]="c === cor" [attr.aria-pressed]="c === cor" (click)="escolherCor(c)">
+            <span class="folha" [class]="'folha-' + c" aria-hidden="true"></span>{{ c }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (cor) {
+      <section class="painel">
+        <div class="placar" [class.com-nota]="oficial">
+          @if (oficial && marcadas > 0) {
+            <p class="nota" role="status"><strong>{{ acertos }}</strong> de {{ total }}</p>
+            <p class="mb-0">
+              @if (acertos >= minimo) { Pelo gabarito preliminar, você passou para a 2ª fase. Parabéns! }
+              @else if (minimo - acertos <= 4) { Você ficou a {{ minimo - acertos }} {{ minimo - acertos === 1 ? 'ponto' : 'pontos' }} de passar. Cada questão anulada nos recursos dá um ponto a todos. }
+              @else { Para passar, são {{ minimo }} acertos. O 49º Exame é em 9 de maio, e dá tempo de se preparar. }
+              @if (anuladas) { A nota já conta {{ anuladas === 1 ? 'a questão anulada' : 'as ' + anuladas + ' questões anuladas' }}. }
+              @if (marcadas < total) { Faltam {{ total - marcadas }} respostas para marcar. }
+            </p>
+          } @else {
+            <p class="mb-0"><strong>{{ marcadas }} de {{ total }}</strong> respostas marcadas.
+              {{ oficial ? 'Marque o que você respondeu para ver a nota.' : publicado ? 'O gabarito desta cor ainda não está aqui.' : 'Elas ficam salvas neste aparelho até o gabarito sair.' }}</p>
+          }
+        </div>
+
+        <ol class="folha-de-respostas">
+          @for (q of questoes; track q) {
+            <li role="group" [attr.aria-label]="'Questão ' + (q + 1) + (oficial[q] === 'X' ? ', anulada' : '')">
+              <span class="numero">{{ q + 1 }}</span>
+              @for (l of letras; track l) {
+                <button type="button" [class]="estado(q, l)" [attr.aria-pressed]="respostas[q] === l" (click)="marcar(q, l)"
+                        [attr.aria-label]="l + (estado(q, l) === 'certa' ? ', resposta certa' : estado(q, l) === 'errada' ? ', você errou' : '')">{{ l }}</button>
+              }
+              @if (oficial[q] === 'X') { <span class="anulada">anulada</span> }
+            </li>
+          }
+        </ol>
+        @if (oficial) { <p class="legenda">Verde é a resposta certa. Vermelho é a que você marcou e errou.</p> }
+        @if (marcadas > 0) { <button type="button" class="btn btn-link limpar" (click)="limpar()">Apagar minhas respostas</button> }
+      </section>
+    }
+
+    <section class="painel proximo">
+      @if (oficial && marcadas > 0 && acertos >= minimo) {
+        <h2>Agora é a 2ª fase</h2>
+        <p>Ela é em 28 de fevereiro. Conte para quem está estudando com você que dá para conferir a nota aqui.</p>
+        <a class="btn principal" href="https://twitter.com/intent/tweet?text=Acabei%20de%20conferir%20minha%20nota%20da%20OAB%2048%20aqui%3A&url=https%3A%2F%2Fstudyhub.com.br%2Fgabarito-oab-48" target="_blank" rel="noopener">Compartilhar no X</a>
+      } @else {
+        <h2>Já pensando no 49º Exame?</h2>
+        <p>A 1ª fase é em 9 de maio. Monte seu plano e veja o que estudar em cada dia, de graça.</p>
+        <a class="btn principal" routerLink="/plano" [queryParams]="{ prova: 'oab' }">Montar meu plano</a>
+      }
+    </section>
+  }
+
+  <section class="painel">
+    <h2>Datas do 48º Exame</h2>
+    <ul class="datas">
+      @for (d of datas; track d.texto) { <li><strong>{{ d.data }}</strong><span>{{ d.texto }}</span></li> }
+    </ul>
+    <p class="fonte">Datas prováveis do edital. O gabarito oficial é o da FGV: <a href="https://oab.fgv.br" target="_blank" rel="noopener">oab.fgv.br</a></p>
+  </section>
+
+  <section class="painel">
+    <h2>Dúvidas sobre o gabarito</h2>
+    @for (p of perguntas; track p.pergunta) { <h3>{{ p.pergunta }}</h3><p>{{ p.resposta }}</p> }
+  </section>
+</div>
