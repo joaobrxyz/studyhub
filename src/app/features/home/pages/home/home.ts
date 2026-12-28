@@ -4,7 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
 import { QuestionService } from '../../../questions/services/questionService';
 import { TrilhaService } from '../../../trilhas/services/trilha-service';
-import { TRILHAS, TrilhaInfo } from '../../../trilhas/trilhas-info';
+import { COR_DO_CURSO, DataDeProva, TRILHAS } from '../../../trilhas/trilhas-info';
 
 /** Alguns dos primeiros temas de cada trilha, para o desenho do caminho. */
 const TEMAS: Record<string, { titulo: string; materia: string }[]> = {
@@ -23,19 +23,28 @@ const TEMAS: Record<string, { titulo: string; materia: string }[]> = {
     { titulo: 'Interpretação de texto', materia: 'Língua Portuguesa' },
     { titulo: 'Licitações e contratos', materia: 'Direito Administrativo' }
   ],
-  'engenharia-de-software': [
-    { titulo: 'Introdução à arquitetura de sistemas', materia: 'Arquitetura de Software' },
-    { titulo: 'Fundamentos da engenharia de requisitos', materia: 'Requisitos' },
-    { titulo: 'Segurança da informação', materia: 'Segurança' }
-  ],
-  'jogos-digitais': [
-    { titulo: 'Game design e seus elementos', materia: 'Game Engine 2D' },
-    { titulo: 'Gêneros e sistemas de jogos', materia: 'Cenários e Personagens' },
-    { titulo: 'Introdução ao som', materia: 'Som e Trilha Sonora' }
+  'curso-superior': [
+    { titulo: 'Controle de constitucionalidade', materia: 'Direito Constitucional' },
+    { titulo: 'Contratos em espécie', materia: 'Direito Civil' },
+    { titulo: 'Crimes contra a vida', materia: 'Direito Penal' }
   ]
 };
 
-const ENEM = TRILHAS.find((t) => t.slug === 'enem')!;
+/** Uma aba da abertura e para onde vão os botões dela. */
+interface Aba {
+  slug: string;
+  titulo: string;
+  cor: string;
+  datas?: DataDeProva[];
+  plano: { rota: string; prova?: string };
+  amostra: string;
+}
+
+const ABAS: Aba[] = [
+  ...TRILHAS.map((t) => ({ ...t, plano: { rota: '/plano', prova: t.slug }, amostra: t.slug }))
+    .sort((a, b) => Number(b.slug === 'enem') - Number(a.slug === 'enem')),
+  { slug: 'curso-superior', titulo: 'Curso superior', cor: COR_DO_CURSO, plano: { rota: '/trilhas/curso-superior' }, amostra: 'direito' }
+];
 
 @Component({
   selector: 'app-home',
@@ -49,8 +58,8 @@ export class Home implements OnInit {
   private scroller = inject(ViewportScroller);
 
   readonly logado = inject(Auth).isLoggedIn();
-  readonly trilhas = [ENEM, ...TRILHAS.filter((t) => t !== ENEM)];
-  trilha = ENEM;
+  readonly trilhas = ABAS;
+  trilha = ABAS[0];
 
   readonly recursos = [
     {
@@ -81,7 +90,7 @@ export class Home implements OnInit {
     this.questionService.lastResponse = null;
   }
 
-  escolher(trilha: TrilhaInfo, evento: Event): void {
+  escolher(trilha: Aba, evento: Event): void {
     this.trilha = trilha;
     // No celular, a aba pode estar cortada na borda
     (evento.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });

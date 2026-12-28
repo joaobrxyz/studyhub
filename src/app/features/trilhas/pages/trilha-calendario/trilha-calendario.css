@@ -24,6 +24,7 @@
 .dia.simulado .etiqueta { color: var(--cor); }
 .dia.reta { background: #fef9c3; }
 .etiqueta { max-width: 100%; line-height: 1.15; font-size: 0.62rem; font-weight: 600; color: #475569; }
+.qual { display: none; }
 .prova .etiqueta { color: #0f172a; }
 
 .pontos { display: flex; gap: 3px; }
@@ -59,5 +60,6 @@
   .nomes span { overflow: hidden; hyphens: auto; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-left: 6px; border-left: 3px solid color-mix(in srgb, var(--cor) 45%, #fff); }
   .nomes .feito { border-color: var(--cor); color: #64748b; text-decoration: line-through; }
   .nomes .mais { border-color: transparent; color: #64748b; }
+  .qual { display: block; font-weight: 400; overflow-wrap: anywhere; hyphens: auto; }
   .etiqueta { font-size: 0.8rem; padding-left: 4px; }
 }

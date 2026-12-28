@@ -12,8 +12,8 @@
           <a class="btn principal" [routerLink]="['/trilhas', trilha.slug]">Abrir trilha</a>
           <a class="secundaria" routerLink="/dashboard">Ver plano de hoje</a>
         } @else {
-          <a class="btn principal" routerLink="/plano" [queryParams]="{ prova: trilha.slug }">Montar meu plano</a>
-          <a class="secundaria" [routerLink]="['/experimentar', trilha.slug]">Responder 5 questões</a>
+          <a class="btn principal" [routerLink]="trilha.plano.rota" [queryParams]="{ prova: trilha.plano.prova }">Montar meu plano</a>
+          <a class="secundaria" [routerLink]="['/experimentar', trilha.amostra]">Responder 5 questões</a>
         }
       </div>
     </div>
@@ -51,7 +51,7 @@
   <div class="container">
     <a routerLink="/questoes"><strong>Mais de 8 mil questões</strong><span>Da OAB, do ENEM e de concursos, com gabarito</span></a>
     <a routerLink="/provas"><strong>Provas antigas inteiras</strong><span>44 da OAB e as do ENEM, no tempo da prova real</span></a>
-    <a [routerLink]="logado ? '/flashcards' : '/experimentar/' + trilha.slug"><strong>Mais de 1.300 flashcards</strong><span>O que você esquece volta antes</span></a>
+    <a [routerLink]="logado ? '/flashcards' : '/experimentar/' + trilha.amostra"><strong>Mais de 1.300 flashcards</strong><span>O que você esquece volta antes</span></a>
   </div>
 </section>
 

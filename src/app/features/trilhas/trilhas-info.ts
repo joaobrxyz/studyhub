@@ -35,7 +35,7 @@ export interface TrilhaInfo {
   datas?: DataDeProva[];
 }
 
-/** Trilhas na ordem em que aparecem na tela. O conteúdo de cada uma vem da API. */
+/** Trilhas de uma prova só, na ordem em que aparecem na tela. O conteúdo de cada uma vem da API. */
 export const TRILHAS: TrilhaInfo[] = [
   {
     slug: 'oab',
@@ -83,32 +83,42 @@ export const TRILHAS: TrilhaInfo[] = [
     chamadaSimulado: 'Teste seu nível para concursos',
     divisaoSimulado: 'As cinco matérias da trilha entram. Cada banca tem seu formato, então este é um treino geral.',
     provas: [{ slug: 'geral', titulo: 'Simulado Concursos', detalhe: '50 questões em 3 horas.' }]
+  }
+];
+
+/** Cor do curso superior, a mesma nas páginas de todos os cursos. */
+export const COR_DO_CURSO = '#5b21b6';
+
+/** Cursos superiores: a pessoa escolhe as matérias do semestre, e cada uma tem a sua prova. */
+export const CURSOS: TrilhaInfo[] = [
+  {
+    slug: 'direito',
+    area: 'Curso superior',
+    titulo: 'Direito',
+    descricao: 'As matérias do curso divididas em temas, com questões da OAB.',
+    cor: COR_DO_CURSO,
+    materias: 20,
+    busca: 'direito',
+    chamadaSimulado: '',
+    divisaoSimulado: '',
+    provas: []
   },
   {
     slug: 'engenharia-de-software',
-    area: 'Tecnologia',
+    area: 'Curso superior',
     titulo: 'Engenharia de Software',
     descricao: 'Arquitetura, requisitos, gestão de projetos, segurança, Flutter, C#, C e bancos NoSQL.',
-    cor: '#5b21b6',
+    cor: COR_DO_CURSO,
     materias: 9,
     busca: 'engenharia de software',
     chamadaSimulado: 'Teste o que você já sabe',
     divisaoSimulado: 'São 5 questões de cada matéria.',
     provas: [{ slug: 'geral', titulo: 'Simulado Engenharia de Software', detalhe: '45 questões em 2h15.' }]
-  },
-  {
-    slug: 'jogos-digitais',
-    area: 'Tecnologia',
-    titulo: 'Jogos Digitais',
-    descricao: 'Game design, Construct, cenários e personagens, arte digital e som.',
-    cor: '#b45309',
-    materias: 4,
-    busca: 'jogos digitais',
-    chamadaSimulado: 'Teste o que você já sabe',
-    divisaoSimulado: 'São 10 questões de cada matéria.',
-    provas: [{ slug: 'geral', titulo: 'Simulado Jogos Digitais', detalhe: '40 questões em 2 horas.' }]
   }
 ];
+
+/** As que têm simulado e flashcards próprios. O curso de Direito usa os da OAB. */
+export const TRILHAS_COM_SIMULADO = [...TRILHAS, ...CURSOS.filter((c) => c.provas.length > 0)];
 
 export interface SimuladoDescrito {
   titulo: string;
@@ -126,5 +136,9 @@ export function descreverSimulado(trilha: string, { parte, retaFinal }: { parte:
 }
 
 export function buscarTrilhaInfo(slug: string | null): TrilhaInfo | undefined {
-  return TRILHAS.find((t) => t.slug === slug);
+  return [...TRILHAS, ...CURSOS].find((t) => t.slug === slug);
+}
+
+export function ehCurso(slug: string): boolean {
+  return CURSOS.some((c) => c.slug === slug);
 }

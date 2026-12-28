@@ -32,6 +32,8 @@ export class TrilhaCalendario implements OnInit {
 
   agenda: Agenda | null = null;
   private dias = new Map<string, DiaDaAgenda>();
+  /** Matérias com prova em cada dia. No curso superior, a data final do plano não é uma prova. */
+  private provas = new Map<string, string[]>();
   mes = ''; // YYYY-MM
   celulas: (Celula | null)[] = [];
   escolhido = '';
@@ -64,6 +66,10 @@ export class TrilhaCalendario implements OnInit {
   private mostrar(agenda: Agenda): void {
     this.agenda = agenda;
     this.dias = new Map(agenda.dias.map((d) => [d.data, d]));
+    this.provas = new Map();
+    for (const p of agenda.provas ?? [{ data: agenda.dataProva ?? '', materia: '' }]) {
+      this.provas.set(p.data, [...(this.provas.get(p.data) ?? []), p.materia]);
+    }
     if (agenda.dias.length === 0) return;
     if (!this.escolhido) this.escolher(agenda.hoje, false);
     this.verMes(this.mes || agenda.hoje.slice(0, 7));
@@ -107,6 +113,12 @@ export class TrilhaCalendario implements OnInit {
     if (rolar) this.painel?.nativeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
+  /** Undefined quando o dia não tem prova; vazio nas trilhas com uma prova só. */
+  provaEm(data: string): string | undefined {
+    const materias = this.provas.get(data);
+    return materias && new Intl.ListFormat('pt-BR').format(materias.filter(Boolean));
+  }
+
   get dia(): DiaDaAgenda | undefined {
     return this.dias.get(this.escolhido);
   }
@@ -127,7 +139,8 @@ export class TrilhaCalendario implements OnInit {
   /** O que o leitor de tela diz em cada quadrado. */
   descrever({ data, dia }: Celula): string {
     const nome = this.nomeDoDia(data);
-    if (data === this.agenda!.dataProva) return `${nome}, dia da prova`;
+    const prova = this.provaEm(data);
+    if (prova !== undefined) return `${nome}, ${prova ? 'prova de ' + prova : 'dia da prova'}`;
     if (!dia) return nome;
     if (dia.tipo === 'FOLGA') return `${nome}, folga`;
     if (dia.simulado) return `${nome}, ${this.simulado(dia.simulado).titulo}`;

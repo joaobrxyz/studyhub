@@ -49,3 +49,5 @@
   .cabecalho { padding-top: 1rem; }
   .cabecalho .detalhe { display: block; margin-top: 0.25rem; }
 }
+
+.perto { color: #b91c1c; font-weight: 600; }

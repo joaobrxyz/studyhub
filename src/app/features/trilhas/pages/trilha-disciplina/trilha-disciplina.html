@@ -17,7 +17,7 @@
   <ng-container *ngIf="disciplina && !erro">
     <h1 class="titulo">{{ disciplina.titulo }}</h1>
     <p *ngIf="disciplina.lei; else semLei" class="subtitulo">
-      {{ disciplina.questoesNaProva }} questões na prova. Lei principal:
+      {{ disciplina.questoesNaProva ? disciplina.questoesNaProva + ' questões na prova. ' : '' }}Lei principal:
       <a [href]="disciplina.leiUrl" target="_blank" rel="noopener">{{ disciplina.lei }}</a>
     </p>
     <ng-template #semLei><p class="subtitulo">{{ disciplina.temas.length }} temas para estudar.</p></ng-template>

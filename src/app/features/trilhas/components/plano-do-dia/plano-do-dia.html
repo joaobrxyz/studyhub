@@ -8,10 +8,16 @@
     <button type="button" class="btn btn-light border rounded-pill px-3 ms-2" (click)="carregar()">Tentar de novo</button>
   </div>
 
-  <div *ngIf="planos?.length === 0" class="caixa vazio">
+  <div *ngIf="trilha && planos?.length === 0" class="caixa vazio">
+    <p class="mb-3">Suas provas já passaram. Coloque as próximas datas ou escolha as matérias do novo semestre.</p>
+    <a class="btn btn-cor rounded-pill px-4" routerLink="/trilhas/curso-superior" [queryParams]="{ curso: trilha }">Atualizar semestre</a>
+  </div>
+
+  <div *ngIf="!trilha && planos?.length === 0" class="caixa vazio">
     <p class="mb-3">Escolha a prova e os dias em que você estuda para saber o que fazer a cada dia.</p>
     <app-form-plano textoBotao="Criar plano" [ocupado]="criando" (enviar)="criar($event)"></app-form-plano>
     <p *ngIf="erroAoCriar" class="text-danger mt-3 mb-0" role="alert">{{ erroAoCriar }}</p>
+    <p class="mt-3 mb-0">Faz faculdade? <a routerLink="/trilhas/curso-superior">Monte o plano do semestre</a></p>
   </div>
 
   <div *ngIf="planos?.length" class="planos">
@@ -19,7 +25,7 @@
       <div class="capa">
         <a class="trilha" [routerLink]="['/trilhas', p.trilha]">{{ p.info?.titulo ?? p.trilha }}</a>
         <p class="meta">{{ p.meta }}</p>
-        <p class="prazo">{{ p.diasParaProva === 1 ? (p.tipo === 'VESPERA' ? 'Você já fez a sua parte.' : 'A prova é amanhã.') : 'Faltam ' + p.diasParaProva + ' dias para a prova.' }}</p>
+        <p class="prazo">{{ p.prazo }}</p>
         <a *ngIf="p.proximo as t" class="btn comecar" [routerLink]="['/trilhas', p.trilha, t.disciplina, t.tema]">
           {{ p.temasFeitos > 0 || t.respondidas > 0 ? 'Continuar' : 'Começar' }}
         </a>
@@ -30,10 +36,13 @@
             <ng-template #provas><a class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a></ng-template>
           </ng-container>
           <a *ngIf="p.tipo === 'VESPERA'" class="btn comecar" routerLink="/flashcards/estudar" [queryParams]="{ trilha: p.trilha }">Rever flashcards</a>
-          <a *ngIf="!p.tipo || p.tipo === 'REVISAO'" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
+          <a *ngIf="!p.semestre && (!p.tipo || p.tipo === 'REVISAO')" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
         </ng-container>
         <a class="ajustar" [routerLink]="['/trilhas', p.trilha, 'calendario']">Ver calendário</a>
-        <a class="ajustar" [routerLink]="['/trilhas', p.trilha]" fragment="cronograma">Mudar data ou dias</a>
+        <a *ngIf="!p.semestre; else mudarSemestre" class="ajustar" [routerLink]="['/trilhas', p.trilha]" fragment="cronograma">Mudar data ou dias</a>
+        <ng-template #mudarSemestre>
+          <a class="ajustar" routerLink="/trilhas/curso-superior" [queryParams]="{ curso: p.trilha }">Mudar matérias ou datas</a>
+        </ng-template>
       </div>
 
       <ul class="tarefas">

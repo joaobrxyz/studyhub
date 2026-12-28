@@ -17,7 +17,34 @@
       <p class="painel text-center">Esta trilha ainda não tem questões.</p>
     </ng-container>
 
-    <ng-container *ngIf="trilha.disciplinas.length > 0">
+    <ng-container *ngIf="trilha.disciplinas.length > 0 && trilha.semestre">
+      <h1 class="titulo mb-4">{{ info?.titulo }}</h1>
+      <app-plano-do-dia [trilha]="slug" [premium]="premium"></app-plano-do-dia>
+
+      <section class="mb-4" aria-labelledby="titulo-semestre">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h2 id="titulo-semestre" class="secao">Meu semestre</h2>
+          <a class="btn btn-light border rounded-pill px-3" routerLink="/trilhas/curso-superior" [queryParams]="{ curso: slug }">Mudar matérias ou datas</a>
+        </div>
+        <ul class="materias">
+          <li *ngFor="let d of semestre">
+            <a class="materia" [routerLink]="['/trilhas', slug, d.slug]">
+              <span>
+                <span class="d-block fw-semibold">{{ d.titulo }}</span>
+                <span class="detalhe" [class.perto]="d.perto">{{ d.quando }}</span>
+              </span>
+              <span class="andamento">
+                <span class="tracos" aria-hidden="true"><span *ngFor="let feito of d.tracos" [class.feito]="feito"></span></span>
+                <span class="detalhe numeros">{{ d.temasConcluidos }} de {{ d.totalTemas }} temas</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <button *ngIf="!todas" type="button" class="btn btn-link p-0 mb-5" (click)="todas = true">Ver todas as matérias do curso</button>
+    </ng-container>
+
+    <ng-container *ngIf="trilha.disciplinas.length > 0 && !trilha.semestre">
       <section class="faixa mb-4" aria-label="Seu progresso">
         <div class="topo">
           <h1 class="titulo mb-0">{{ info?.titulo ?? trilha.titulo }}</h1>
@@ -61,6 +88,12 @@
 
         <section class="col-lg-5" id="cronograma">
           <div class="painel h-100">
+            <div *ngIf="curso" class="mb-4">
+              <h2 class="secao mb-2">Está na faculdade?</h2>
+              <p>Escolha só as matérias deste semestre e a data de cada prova.</p>
+              <a class="btn btn-cor rounded-pill px-4" routerLink="/trilhas/curso-superior" [queryParams]="{ curso: slug }">Escolher matérias</a>
+            </div>
+            <ng-container *ngIf="!curso || trilha.dataProva">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
               <h2 class="secao">Cronograma</h2>
               <a *ngIf="trilha.dataProva" class="btn btn-light border rounded-pill px-3" [routerLink]="['/trilhas', slug, 'calendario']">Ver calendário</a>
@@ -83,18 +116,21 @@
             <p *ngIf="!trilha.dataProva && !erroData" class="detalhe mt-3 mb-0">
               A trilha calcula quantos temas estudar por dia e mostra seu plano no Dashboard.
             </p>
+            </ng-container>
           </div>
         </section>
       </div>
 
-      <a *ngIf="info" class="simulado" [routerLink]="['/trilhas', slug, 'simulado']">
+      <a *ngIf="info?.provas?.length" class="simulado" [routerLink]="['/trilhas', slug, 'simulado']">
         <span>
-          <strong class="d-block fs-5">{{ info.chamadaSimulado }}</strong>
+          <strong class="d-block fs-5">{{ info?.chamadaSimulado }}</strong>
           <span class="detalhe">Faça um simulado com tempo marcado e veja seu resultado por matéria.</span>
         </span>
         <span class="acao">Fazer simulado</span>
       </a>
+    </ng-container>
 
+    <ng-container *ngIf="!trilha.semestre || todas">
       <section *ngFor="let grupo of grupos" class="grupo">
         <div class="cabecalho">
           <h2 class="secao">{{ grupo.titulo }}</h2>
