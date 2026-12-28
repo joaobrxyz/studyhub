@@ -19,6 +19,8 @@ export class Home implements OnInit {
 
   readonly logado = inject(Auth).isLoggedIn();
   readonly trilhas = TRILHAS;
+  // Depois que a 1ª fase do 48º Exame começa, a faixa passa para o texto sem data
+  readonly antesDoExame = Date.now() < Date.parse('2027-01-10T13:00:00-03:00');
 
   readonly recursos = [
     {

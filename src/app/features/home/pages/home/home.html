@@ -1,6 +1,9 @@
 <section class="abertura">
   <div class="container">
     <h1>Para qual prova você estuda?</h1>
+    @if (!logado) {
+      <p class="sobre">Provas antigas com gabarito, questões com resolução, trilhas de estudo e flashcards para a OAB, o ENEM, concursos e muito mais.</p>
+    }
     <p class="chamada">
       {{ logado ? 'Escolha uma trilha e continue de onde parou.' : 'Escolha uma trilha e responda 5 questões agora, sem criar conta.' }}
     </p>
@@ -13,6 +16,14 @@
           <span class="acao">{{ logado ? 'Abrir trilha' : 'Responder 5 questões' }}</span>
         </a>
       }
+    </div>
+
+    <div class="provas-oab">
+      <div>
+        <h2>{{ antesDoExame ? '48º Exame da OAB: 10 de janeiro' : '44 provas da OAB com gabarito' }}</h2>
+        <p>{{ antesDoExame ? 'Treine com as 44 provas anteriores, no tempo real da prova.' : 'Do 4º ao 47º Exame, para treinar no tempo real da prova.' }}</p>
+      </div>
+      <a class="btn btn-primary rounded-pill px-4 py-2" routerLink="/provas/oab">Ver provas da OAB</a>
     </div>
   </div>
 </section>

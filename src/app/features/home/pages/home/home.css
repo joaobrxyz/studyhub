@@ -5,7 +5,8 @@ h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 700; letter-spacing: -
 h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 
 .abertura { background: #f1f5f9; padding: clamp(2rem, 6vw, 4rem) 0 clamp(2.5rem, 6vw, 4.5rem); }
-.chamada { font-size: clamp(1.05rem, 2.5vw, 1.3rem); color: #475569; margin-bottom: 2rem; }
+.sobre { font-size: clamp(1.1rem, 2.5vw, 1.35rem); line-height: 1.45; color: #334155; max-width: 62ch; text-wrap: pretty; margin-bottom: 1rem; }
+.chamada { font-size: 1.05rem; font-weight: 600; margin-bottom: 1.5rem; }
 
 .trilhas { display: grid; gap: 1rem; }
 .trilha { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: var(--cor); color: #fff; text-decoration: none; }
@@ -13,6 +14,11 @@ h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 .trilha:focus-visible { outline: 3px solid var(--cor); outline-offset: 3px; }
 .nome { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .acao { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.provas-oab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: #fff; }
+.provas-oab h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.provas-oab p { color: #475569; margin: 0; }
+.provas-oab .btn { font-weight: 600; }
 
 .recursos { padding-top: clamp(3rem, 8vw, 6rem); padding-bottom: clamp(3rem, 8vw, 6rem); }
 .recursos h2 { margin-bottom: 2.5rem; }
