@@ -1,0 +1,45 @@
+<form class="form" (ngSubmit)="confirmar()" novalidate>
+  @if (!trilhaFixa) {
+    <div class="campo">
+      <label [for]="id + '-trilha'">Prova</label>
+      <select [id]="id + '-trilha'" name="trilha" class="form-select" [(ngModel)]="slug" (ngModelChange)="trocarTrilha()">
+        <option value="" disabled>Escolha</option>
+        @for (t of trilhas; track t.slug) { <option [value]="t.slug">{{ t.titulo }}</option> }
+      </select>
+    </div>
+  }
+
+  @if (slug && datas.length > 0) {
+    <div class="campo">
+      <label [for]="id + '-opcao'">Data da prova</label>
+      <select [id]="id + '-opcao'" name="opcao" class="form-select" [(ngModel)]="opcao" (ngModelChange)="avisarMudanca()"
+              [attr.aria-describedby]="aviso ? id + '-aviso' : null">
+        @for (d of datas; track d.data) {
+          <option [value]="d.data">{{ d.titulo }}, {{ formatar(d.data) }}{{ d.aviso ? ' (prevista)' : '' }}</option>
+        }
+        <option value="outra">Outra data</option>
+      </select>
+    </div>
+  }
+  @if (slug && opcao === 'outra') {
+    <div class="campo">
+      <label [for]="id + '-data'">{{ datas.length > 0 ? 'Qual data?' : 'Data da prova' }}</label>
+      <input [id]="id + '-data'" name="data" type="date" class="form-control" [min]="dataMinima" [max]="dataMaxima"
+             [(ngModel)]="dataDigitada" (ngModelChange)="avisarMudanca()">
+    </div>
+  }
+  @if (aviso) { <p class="aviso" [id]="id + '-aviso'">{{ aviso }}</p> }
+
+  <fieldset class="dias">
+    <legend>Dias em que você pode estudar</legend>
+    <div>
+      @for (d of semana; track d.numero) {
+        <button type="button" [class.ativo]="escolhidos.has(d.numero)" [attr.aria-pressed]="escolhidos.has(d.numero)"
+                [attr.aria-label]="d.nome" (click)="alternar(d.numero)">{{ d.curto }}</button>
+      }
+    </div>
+  </fieldset>
+
+  @if (erro) { <p class="text-danger mb-0 linha" role="alert">{{ erro }}</p> }
+  <button type="submit" class="btn enviar rounded-pill px-4" [disabled]="ocupado">{{ textoBotao }}</button>
+</form>

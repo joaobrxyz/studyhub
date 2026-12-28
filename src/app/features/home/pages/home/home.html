@@ -18,6 +18,16 @@
       }
     </div>
 
+    @if (!logado) {
+      <a class="monte" routerLink="/plano">
+        <span>
+          <strong>Monte seu plano de estudos</strong>
+          <span>Escolha a prova e os dias em que você pode estudar. O StudyHub divide os temas para você.</span>
+        </span>
+        <span class="acao">Montar plano</span>
+      </a>
+    }
+
     <div class="provas-oab">
       <div>
         <h2>{{ antesDoExame ? '48º Exame da OAB: 10 de janeiro' : '44 provas da OAB com gabarito' }}</h2>

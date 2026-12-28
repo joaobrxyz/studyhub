@@ -163,6 +163,13 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'plano',
+    title: 'Monte seu plano de estudos',
+    data: { descricao: 'Escolha a prova e os dias em que você estuda e veja na hora o que estudar em cada dia, para a OAB, o ENEM e concursos. Grátis.' },
+    loadComponent: () =>
+      import('./features/trilhas/pages/monte-seu-plano/monte-seu-plano').then((c) => c.MonteSeuPlano)
+  },
+  {
     path: 'experimentar/:slug',
     title: (rota) => `${infoDaRota(rota)?.titulo ?? 'Trilha'}: questões e flashcards grátis`,
     resolve: {

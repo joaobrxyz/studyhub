@@ -15,6 +15,12 @@ h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 .nome { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .acao { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
+.monte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: #0f172a; color: #fff; text-decoration: none; }
+.monte:hover { background: #1e293b; }
+.monte:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.monte strong { display: block; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 0.25rem; }
+.monte strong + span { color: #cbd5e1; }
+
 .provas-oab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: #fff; }
 .provas-oab h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
 .provas-oab p { color: #475569; margin: 0; }
@@ -40,11 +46,13 @@ h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 .opcao .btn { font-weight: 600; }
 .nota { color: #64748b; }
 
-/* Até a prova, no celular a faixa da OAB vem antes das trilhas */
+/* No celular, o plano vem antes das trilhas e, até a prova, a faixa da OAB também */
 @media (max-width: 767.98px) {
-  .antes-do-exame .container { display: flex; flex-direction: column; }
-  .antes-do-exame .chamada, .antes-do-exame .trilhas { order: 1; }
-  .antes-do-exame .provas-oab { margin: 0.25rem 0 1.75rem; }
+  .abertura .container { display: flex; flex-direction: column; }
+  .monte { margin: 0.25rem 0 1.75rem; }
+  .chamada, .trilhas, .provas-oab { order: 1; }
+  .antes-do-exame .provas-oab { order: 0; margin: 0 0 1.75rem; }
+  .antes-do-exame .monte { margin-bottom: 1rem; }
 }
 
 @media (min-width: 768px) {

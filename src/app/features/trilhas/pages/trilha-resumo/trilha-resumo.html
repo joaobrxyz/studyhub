@@ -59,25 +59,20 @@
           </div>
         </section>
 
-        <section class="col-lg-5">
+        <section class="col-lg-5" id="cronograma">
           <div class="painel h-100">
             <h2 class="secao mb-3">Cronograma</h2>
-            <form (ngSubmit)="salvarData()">
-              <label for="dataProva" class="form-label mb-1">Data da sua prova</label>
-              <div class="d-flex flex-wrap gap-2">
-                <input id="dataProva" name="dataProva" type="date" class="form-control w-auto"
-                       [min]="dataMinima" [(ngModel)]="dataProva">
-                <button type="submit" class="btn btn-light border rounded-pill px-4"
-                        [disabled]="dataProva === (trilha.dataProva ?? '')">Salvar</button>
-              </div>
-            </form>
+            <app-form-plano [trilha]="slug" [dataProva]="trilha.dataProva" [dias]="trilha.dias"
+                            textoBotao="Salvar" [ocupado]="salvando" (enviar)="salvarPlano($event)"></app-form-plano>
+            <button *ngIf="trilha.dataProva" type="button" class="btn btn-link detalhe p-0 mt-2" (click)="apagarPlano()">Apagar o plano</button>
+            <p *ngIf="salvou" class="mt-2 mb-0" role="status">Plano salvo.</p>
             <p *ngIf="erroData" class="text-danger small mt-2 mb-0" role="alert">{{ erroData }}</p>
             <p *ngIf="trilha.temasPorDia" class="mt-3 mb-0">
               Para terminar a tempo, estude
-              <strong>{{ trilha.temasPorDia }} {{ trilha.temasPorDia === 1 ? 'tema' : 'temas' }} por dia</strong>.
+              <strong>{{ trilha.temasPorDia }} {{ trilha.temasPorDia === 1 ? 'tema' : 'temas' }} por dia de estudo</strong>.
             </p>
             <p *ngIf="!trilha.dataProva && !erroData" class="detalhe mt-3 mb-0">
-              Com a data, a trilha calcula quantos temas estudar por dia e mostra seu plano no Dashboard.
+              A trilha calcula quantos temas estudar por dia e mostra seu plano no Dashboard.
             </p>
           </div>
         </section>

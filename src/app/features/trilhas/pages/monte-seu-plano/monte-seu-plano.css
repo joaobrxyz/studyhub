@@ -1,0 +1,24 @@
+.resumo { margin: 1.5rem 0; padding: clamp(1.5rem, 4vw, 2.25rem); border-radius: 1.25rem; background: var(--cor); color: #fff; }
+.resumo .titulo { color: #fff; outline: none; scroll-margin-top: 6rem; }
+.resumo p { max-width: 58ch; font-size: 1.05rem; }
+
+.semana { list-style: none; margin: 0 0 1.5rem; padding: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; }
+.semana > li { display: grid; gap: 0.5rem; padding: 1.1rem 1.5rem; }
+.semana > li + li { border-top: 1px solid #e2e8f0; }
+.semana ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.quando { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; }
+.quando strong { color: var(--cor); }
+.quando strong::first-letter { text-transform: uppercase; }
+.nome { display: block; font-weight: 600; color: #0f172a; }
+.livre .quando strong { color: #64748b; }
+
+.salvar { text-align: center; padding: clamp(1.5rem, 5vw, 2.5rem); }
+.salvar .titulo { font-size: clamp(1.4rem, 4vw, 1.9rem); }
+.salvar .btn { width: 100%; max-width: 400px; }
+.salvar a:not(.btn) { color: var(--cor); }
+app-botao-google { display: block; max-width: 400px; margin: 0 auto; }
+
+@media (min-width: 640px) {
+  .semana > li { grid-template-columns: 170px 1fr; align-items: baseline; }
+  .quando { flex-direction: column; gap: 0; }
+}

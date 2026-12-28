@@ -1,0 +1,17 @@
+:host { display: block; }
+
+.form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+.campo { flex: 1 1 220px; max-width: 340px; }
+label, legend { display: block; float: none; width: auto; font-size: 1rem; font-weight: 600; color: #0f172a; margin-bottom: 0.35rem; }
+.aviso { flex-basis: 100%; margin: -0.35rem 0 0; color: #64748b; font-size: 0.875rem; }
+.linha { flex-basis: 100%; }
+
+.dias { flex-basis: 100%; min-width: 0; }
+.dias div { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; max-width: 460px; }
+.dias button { min-height: 44px; padding: 0; border: 1px solid #cbd5e1; border-radius: 0.75rem; background: #fff; color: #475569; font-weight: 600; font-size: 0.9rem; }
+.dias button:hover { border-color: var(--cor, #2563eb); }
+.dias .ativo { background: var(--cor, #2563eb); border-color: var(--cor, #2563eb); color: #fff; }
+
+.enviar { background: var(--cor, #2563eb); color: #fff; font-weight: 600; min-height: 44px; }
+.enviar:hover { background: color-mix(in srgb, var(--cor, #2563eb) 85%, #000); color: #fff; }
+button:focus-visible { outline: 3px solid var(--cor, #2563eb); outline-offset: 2px; }
