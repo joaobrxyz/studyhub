@@ -173,6 +173,12 @@ export const routes: Routes = [
       import('./features/trilhas/pages/experimentar/experimentar').then((c) => c.Experimentar)
   },
   {
+    path: 'reportes',
+    title: 'Avisos de erro',
+    loadComponent: () => import('./features/reportes/reportes').then((c) => c.Reportes),
+    canActivate: [authGuard]
+  },
+  {
     path: 'dashboard',
     title: 'Dashboard',
     component: Dashboard,
