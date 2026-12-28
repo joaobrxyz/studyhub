@@ -15,13 +15,6 @@ footer { background-color: #FAFAFA !important; }
 .footer-text-link {
   color: #6B7280; /* Cinza suave que você escolheu */
   font-size: 0.875rem;
-  text-decoration: none; /* Remove o sublinhado padrão */
-  transition: color 0.2s ease-in-out;
-}
-
-.footer-text-link:hover {
-  color: #2563eb; /* Muda para o azul StudyHub no hover */
-  text-decoration: underline; /* Adiciona sublinhado apenas no hover para indicar que é um link */
 }
 
 .footer-link:hover { color: #2563eb; }
