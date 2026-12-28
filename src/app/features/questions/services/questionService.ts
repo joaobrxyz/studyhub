@@ -111,6 +111,11 @@ export class QuestionService {
     return this.http.get<Questao[]>(`${API_URL}/lista`, { params, headers: this.getHeaders() });
   }
 
+  /** Só para o administrador. Uma questão com o mesmo id é trocada, e não duplicada. */
+  salvarQuestoes(questoes: Questao[]): Observable<void> {
+    return this.http.post<void>(API_URL, questoes, { headers: this.getHeaders() });
+  }
+
   // As rotas são públicas, mas a API só devolve a resolução para quem está logado e é Premium
   private getHeaders(): HttpHeaders {
     const token = this.authService.getToken();

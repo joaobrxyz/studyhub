@@ -1,0 +1,54 @@
+<div class="container pagina estreita">
+  <h1 class="titulo">Importar questões</h1>
+  <p class="subtitulo">Escolha um arquivo JSON, confira as questões e salve no site.</p>
+
+  <p *ngIf="acesso === 'conferindo'" class="text-muted" role="status">Conferindo seu acesso...</p>
+  <p *ngIf="acesso === 'negado'" class="painel">Esta página é só para o administrador.</p>
+  <div *ngIf="acesso === 'falha'" class="painel" role="alert">
+    <p class="mb-3">Não foi possível falar com o servidor.</p>
+    <button type="button" class="btn btn-cor rounded-pill px-4" (click)="conferirAcesso()">Tentar de novo</button>
+  </div>
+
+  <ng-container *ngIf="acesso === 'liberado'">
+    <div class="painel">
+      <label class="form-label fw-semibold" for="arquivo-questoes">Arquivo de questões</label>
+      <input #campo type="file" class="form-control" id="arquivo-questoes" accept=".json,application/json"
+             [disabled]="salvando" (change)="escolher(campo)">
+    </div>
+
+    <p *ngIf="salvas" class="painel mt-3" role="status"><strong>{{ salvas }} questões salvas.</strong> Matérias novas podem levar até 1 hora para aparecer na trilha.</p>
+
+    <div *ngIf="erros.length" class="painel mt-3" role="alert">
+      <h2 class="nome">Corrija o arquivo antes de salvar</h2>
+      <ul class="erros">
+        <li *ngFor="let e of erros.slice(0, 20)">{{ e }}</li>
+      </ul>
+      <p *ngIf="erros.length > 20" class="mb-0">E mais {{ erros.length - 20 }}.</p>
+    </div>
+
+    <ng-container *ngIf="questoes.length">
+      <div class="painel mt-3">
+        <h2 class="nome">{{ questoes.length }} questões em {{ arquivo }}</h2>
+        <ul class="materias">
+          <li *ngFor="let m of materias"><span>{{ m.nome }}</span><strong>{{ m.total }}</strong></li>
+        </ul>
+        <p *ngIf="repetidas === null && !erroAoSalvar" class="text-muted" role="status">Vendo quais já estão no site...</p>
+        <p *ngIf="repetidas === 0">Todas são novas.</p>
+        <p *ngIf="repetidas"><strong>{{ repetidas }} já estão no site</strong> e serão trocadas pela versão do arquivo.</p>
+        <p *ngIf="erroAoSalvar" class="text-danger" role="alert">{{ erroAoSalvar }}</p>
+        <button *ngIf="repetidas !== null" type="button" class="btn btn-cor rounded-pill px-4" [disabled]="salvando" (click)="salvar()">
+          {{ salvando ? 'Salvando...' : 'Salvar ' + questoes.length + ' questões' }}
+        </button>
+        <button *ngIf="repetidas === null && erroAoSalvar" type="button" class="btn btn-cor rounded-pill px-4" (click)="contarRepetidas()">Tentar de novo</button>
+      </div>
+
+      <div class="navegar">
+        <button type="button" class="btn btn-light border rounded-pill px-3" [disabled]="posicao === 0" (click)="posicao = posicao - 1">Anterior</button>
+        <span>Questão {{ posicao + 1 }} de {{ questoes.length }}</span>
+        <button type="button" class="btn btn-light border rounded-pill px-3" [disabled]="posicao === questoes.length - 1" (click)="posicao = posicao + 1">Próxima</button>
+      </div>
+      <app-question-card [questao]="questoes[posicao]" [mostrarResultado]="true" [ehCorreto]="true" [bloquearInteracao]="true"
+                         [resolucaoLivre]="true" [alternativaSelecionada]="questoes[posicao].resposta" idUnico="importar" />
+    </ng-container>
+  </ng-container>
+</div>

@@ -209,6 +209,12 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'importar-questoes',
+    title: 'Importar questões',
+    loadComponent: () => import('./features/importar-questoes/importar-questoes').then((c) => c.ImportarQuestoes),
+    canActivate: [authGuard]
+  },
+  {
     path: 'dashboard',
     title: 'Dashboard',
     component: Dashboard,
