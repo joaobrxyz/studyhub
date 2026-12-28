@@ -59,3 +59,7 @@
 .folha-rosa { background: #F28AB2; }
 .folha-verde { background: #3DAA5C; }
 .folha-unica { background: #FFFFFF; }
+
+.novo-exame { display: block; margin-bottom: 1rem; padding: 1rem 1.5rem; border-radius: 1rem; background: #9f1239; color: #fff; text-decoration: none; }
+.novo-exame strong { display: block; font-size: 1.15rem; }
+.novo-exame:hover { background: #881337; }

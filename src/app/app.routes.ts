@@ -1,3 +1,4 @@
+import { DESCRICAO_DO_GABARITO_OAB, TITULO_DO_GABARITO_OAB } from './core/seo/gabarito-oab';
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
 import { premiumGuard } from './core/guards/premium-guard';
@@ -41,6 +42,12 @@ export const routes: Routes = [
   },
 
 
+  {
+    path: 'gabarito-oab-48',
+    title: TITULO_DO_GABARITO_OAB,
+    data: { descricao: DESCRICAO_DO_GABARITO_OAB },
+    loadComponent: () => import('./features/gabarito-oab/gabarito-oab').then((c) => c.GabaritoDaOab)
+  },
   {
     path: 'provas',
     data: { tituloProprio: true },

@@ -15,6 +15,15 @@
     ],
     "headers": [
       {
+        "source": "/gabaritos/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "regex": "^/([^.]*|index\\.html)$",
         "headers": [
           {
