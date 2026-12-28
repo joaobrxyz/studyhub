@@ -27,6 +27,7 @@
 .faixa a:focus-visible { outline-color: #fff; }
 
 .btn-cor { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; background: var(--cor); font-weight: 600; }
+.btn-cor:disabled { color: #fff; }
 .btn-cor:hover { background: color-mix(in srgb, var(--cor) 85%, #000); }
 .btn-claro { background: #fff; color: var(--cor); font-weight: 600; }
 .btn-claro:hover { background: rgba(255, 255, 255, 0.88); color: var(--cor); }
