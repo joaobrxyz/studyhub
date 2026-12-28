@@ -3,12 +3,43 @@ import { ViewportScroller } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
 import { QuestionService } from '../../../questions/services/questionService';
-import { TrilhaCaminho } from '../../../trilhas/components/trilha-caminho/trilha-caminho';
-import { TRILHAS } from '../../../trilhas/trilhas-info';
+import { TrilhaService } from '../../../trilhas/services/trilha-service';
+import { TRILHAS, TrilhaInfo } from '../../../trilhas/trilhas-info';
+
+/** Alguns dos primeiros temas de cada trilha, para o desenho do caminho. */
+const TEMAS: Record<string, { titulo: string; materia: string }[]> = {
+  enem: [
+    { titulo: 'Interpretação de texto', materia: 'Língua Portuguesa' },
+    { titulo: 'Antiguidade', materia: 'História' },
+    { titulo: 'Cartografia', materia: 'Geografia' }
+  ],
+  oab: [
+    { titulo: 'Atividade da advocacia e mandato', materia: 'Ética Profissional' },
+    { titulo: 'Direitos e prerrogativas', materia: 'Ética Profissional' },
+    { titulo: 'Inscrição na OAB e estágio', materia: 'Ética Profissional' }
+  ],
+  concursos: [
+    { titulo: 'Proposições e tabela-verdade', materia: 'Raciocínio Lógico' },
+    { titulo: 'Interpretação de texto', materia: 'Língua Portuguesa' },
+    { titulo: 'Licitações e contratos', materia: 'Direito Administrativo' }
+  ],
+  'engenharia-de-software': [
+    { titulo: 'Introdução à arquitetura de sistemas', materia: 'Arquitetura de Software' },
+    { titulo: 'Fundamentos da engenharia de requisitos', materia: 'Requisitos' },
+    { titulo: 'Segurança da informação', materia: 'Segurança' }
+  ],
+  'jogos-digitais': [
+    { titulo: 'Game design e seus elementos', materia: 'Game Engine 2D' },
+    { titulo: 'Gêneros e sistemas de jogos', materia: 'Cenários e Personagens' },
+    { titulo: 'Introdução ao som', materia: 'Som e Trilha Sonora' }
+  ]
+};
+
+const ENEM = TRILHAS.find((t) => t.slug === 'enem')!;
 
 @Component({
   selector: 'app-home',
-  imports: [RouterModule, TrilhaCaminho],
+  imports: [RouterModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -18,9 +49,8 @@ export class Home implements OnInit {
   private scroller = inject(ViewportScroller);
 
   readonly logado = inject(Auth).isLoggedIn();
-  readonly trilhas = TRILHAS;
-  // Depois que a 1ª fase do 48º Exame começa, a faixa passa para o texto sem data
-  readonly antesDoExame = Date.now() < Date.parse('2027-01-10T13:00:00-03:00');
+  readonly trilhas = [ENEM, ...TRILHAS.filter((t) => t !== ENEM)];
+  trilha = ENEM;
 
   readonly recursos = [
     {
@@ -49,6 +79,23 @@ export class Home implements OnInit {
     this.questionService.cachedPage = 0;
     this.questionService.cachedScroll = 0;
     this.questionService.lastResponse = null;
+  }
+
+  escolher(trilha: TrilhaInfo, evento: Event): void {
+    this.trilha = trilha;
+    // No celular, a aba pode estar cortada na borda
+    (evento.currentTarget as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+
+  get temas() {
+    return TEMAS[this.trilha.slug] ?? [];
+  }
+
+  get diaDaProva(): string {
+    const proxima = this.trilha.datas?.find((d) => d.data >= TrilhaService.dataLocal());
+    if (!proxima) return 'Na data que você marcar';
+    const data = TrilhaService.escreverData(proxima.data, proxima.aviso ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' });
+    return proxima.aviso ? data[0].toUpperCase() + data.slice(1) : `${proxima.titulo}, ${data}`;
   }
 
   buscarQuestoes(termo: string, event: Event): void {
