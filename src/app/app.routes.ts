@@ -114,6 +114,13 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'trilhas/:slug/calendario',
+    title: (rota) => `Calendário: ${tituloDaTrilha(rota)}`,
+    loadComponent: () =>
+      import('./features/trilhas/pages/trilha-calendario/trilha-calendario').then((c) => c.TrilhaCalendario),
+    canActivate: [authGuard]
+  },
+  {
     path: 'trilhas/:slug/revisao',
     title: tituloDaTrilha,
     loadComponent: () =>

@@ -79,6 +79,24 @@ export interface PreviaPlano {
   semana: DiaDaPrevia[];
 }
 
+export interface TemaDaAgenda extends TemaDoDia {
+  /** A pessoa escolheu o dia deste tema. */
+  movido: boolean;
+}
+
+export interface DiaDaAgenda {
+  data: string; // YYYY-MM-DD
+  tipo: 'ESTUDO' | 'REVISAO' | 'LIVRE' | 'FOLGA';
+  temas: TemaDaAgenda[];
+}
+
+/** O plano dia a dia, das últimas semanas até a véspera da prova. Vazio sem data de prova. */
+export interface Agenda {
+  hoje: string;
+  dataProva: string | null;
+  dias: DiaDaAgenda[];
+}
+
 /** Tema concluído com poucos acertos, para refazer hoje. */
 export interface Reforco {
   disciplina: string;
@@ -254,6 +272,21 @@ export class TrilhaService {
 
   salvarPlano({ trilha, ...escolhas }: NovoPlano): Observable<void> {
     return this.http.put<void>(`${this.API}/${trilha}/plano`, escolhas, { headers: this.getHeaders() });
+  }
+
+  getAgenda(slug: string): Observable<Agenda> {
+    return this.http.get<Agenda>(`${this.API}/${slug}/agenda`, { headers: this.getHeaders() });
+  }
+
+  /** Põe um tema em um dia. Com null, o plano volta a escolher. */
+  moverTema(slug: string, { disciplina, tema }: TemaDoDia, data: string | null): Observable<void> {
+    return this.http.put<void>(`${this.API}/${slug}/disciplinas/${disciplina}/temas/${tema}/dia`, { data }, {
+      headers: this.getHeaders()
+    });
+  }
+
+  marcarFolga(slug: string, de: string, ate: string, folga: boolean): Observable<void> {
+    return this.http.put<void>(`${this.API}/${slug}/agenda/folgas`, { de, ate, folga }, { headers: this.getHeaders() });
   }
 
   /** Tira do plano um tema que a pessoa já sabe, ou põe de volta. */
