@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TRILHAS_COM_SIMULADO } from '../../../trilhas/trilhas-info';
+import { TODAS_AS_TRILHAS } from '../../../trilhas/trilhas-info';
 import { SimuladoCreateModal } from '../../components/simulado-create-modal/simulado-create-modal';
 @Component({
   selector: 'app-simulado-selection',
@@ -10,7 +10,7 @@ import { SimuladoCreateModal } from '../../components/simulado-create-modal/simu
   styleUrl: './simulado-selection.css',
 })
 export class SimuladoSelection {
-  readonly trilhas = TRILHAS_COM_SIMULADO;
+  readonly trilhas = TODAS_AS_TRILHAS;
   exibirModal: boolean = false;
 
   abrirModalManual() {

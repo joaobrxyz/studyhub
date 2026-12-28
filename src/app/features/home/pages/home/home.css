@@ -90,6 +90,9 @@ circle { fill: #fff; stroke: color-mix(in srgb, var(--cor) 60%, #fff); stroke-wi
   .caminho li:nth-child(1) { left: 13.8%; top: auto; bottom: 76%; }
   .caminho li:nth-child(2) { left: 41%; top: 78%; }
   .caminho li:nth-child(3) { left: 69%; top: auto; bottom: 76%; }
-  .caminho .chegada:nth-child(n) { left: 91%; top: 64%; bottom: auto; width: 200px; }
-  .caminho .chegada strong { font-size: 1.6rem; }
+  .caminho .chegada:nth-child(n) { left: 91%; top: 64%; bottom: auto; width: min(200px, 18%); }
+  .caminho .chegada strong { font-size: clamp(1.2rem, 1.9vw, 1.6rem); }
 }
+
+/* O desenho encolhe e os textos não: abre espaço para um nome de duas linhas não encostar nas abas */
+@media (min-width: 992px) and (max-width: 1399px) { .caminho { margin-top: 2rem; } }

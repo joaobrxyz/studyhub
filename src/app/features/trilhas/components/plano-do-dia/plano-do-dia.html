@@ -36,7 +36,7 @@
             <ng-template #provas><a class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a></ng-template>
           </ng-container>
           <a *ngIf="p.tipo === 'VESPERA'" class="btn comecar" routerLink="/flashcards/estudar" [queryParams]="{ trilha: p.trilha }">Rever flashcards</a>
-          <a *ngIf="!p.semestre && (!p.tipo || p.tipo === 'REVISAO')" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
+          <a *ngIf="!p.tipo || p.tipo === 'REVISAO'" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
         </ng-container>
         <a class="ajustar" [routerLink]="['/trilhas', p.trilha, 'calendario']">Ver calendário</a>
         <a *ngIf="!p.semestre; else mudarSemestre" class="ajustar" [routerLink]="['/trilhas', p.trilha]" fragment="cronograma">Mudar data ou dias</a>

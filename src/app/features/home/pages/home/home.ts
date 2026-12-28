@@ -24,9 +24,9 @@ const TEMAS: Record<string, { titulo: string; materia: string }[]> = {
     { titulo: 'Licitações e contratos', materia: 'Direito Administrativo' }
   ],
   'curso-superior': [
-    { titulo: 'Controle de constitucionalidade', materia: 'Direito Constitucional' },
-    { titulo: 'Contratos em espécie', materia: 'Direito Civil' },
-    { titulo: 'Crimes contra a vida', materia: 'Direito Penal' }
+    { titulo: 'Direitos sociais', materia: 'Direito Constitucional' },
+    { titulo: 'Contratos', materia: 'Direito Civil' },
+    { titulo: 'Crimes contra a pessoa', materia: 'Direito Penal' }
   ]
 };
 
