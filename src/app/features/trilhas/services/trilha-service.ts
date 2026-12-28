@@ -60,11 +60,25 @@ export interface NovoPlano {
   niveis?: Record<string, Nivel>;
 }
 
+/** RETA_FINAL são os últimos dias, só de revisão, e VESPERA é o dia antes da prova. */
+export type TipoDeDia = 'ESTUDO' | 'REVISAO' | 'LIVRE' | 'FOLGA' | 'SIMULADO' | 'RETA_FINAL' | 'VESPERA';
+
+/** Simulado dentro do plano. O da reta final é uma prova antiga completa. */
+export interface SimuladoDoPlano {
+  alvo: string; // Identifica o simulado para mudar o dia
+  dia: string;
+  parte: number; // 1º ou 2º dia da prova, no ENEM; 0 nas outras
+  retaFinal: boolean;
+  feito: boolean;
+  movido: boolean;
+}
+
 export interface DiaDaPrevia {
   data: string; // YYYY-MM-DD
   livre: boolean;
   totalTemas: number;
   temas: { tituloDisciplina: string; titulo: string; totalQuestoes: number }[]; // Só os primeiros do dia
+  tipo?: TipoDeDia;
 }
 
 export interface PreviaPlano {
@@ -86,8 +100,9 @@ export interface TemaDaAgenda extends TemaDoDia {
 
 export interface DiaDaAgenda {
   data: string; // YYYY-MM-DD
-  tipo: 'ESTUDO' | 'REVISAO' | 'LIVRE' | 'FOLGA';
+  tipo: TipoDeDia;
   temas: TemaDaAgenda[];
+  simulado?: SimuladoDoPlano | null;
 }
 
 /** O plano dia a dia, das últimas semanas até a véspera da prova. Vazio sem data de prova. */
@@ -117,7 +132,11 @@ export interface PlanoDoDia {
   cartoes: number; // Flashcards para rever hoje
   proximoDia?: string | null; // Só em dia livre: quando voltam os temas
   faltas?: number; // Dias de estudo em branco desde a última resposta
-  reforco?: Reforco | null;
+  reforcos?: Reforco[];
+  tipo?: TipoDeDia;
+  simulado?: SimuladoDoPlano | null; // O de hoje ou um que ficou para trás
+  temasDeFora?: number; // Na reta final, os que não deu tempo de estudar
+  ajuste?: { antes: string[]; depois: string[] } | null; // Matérias que o último simulado mudou de lugar
   temas: TemaDoDia[]; // Pode ser menor que a meta quando a prova está muito perto
 }
 
@@ -283,6 +302,10 @@ export class TrilhaService {
     return this.http.put<void>(`${this.API}/${slug}/disciplinas/${disciplina}/temas/${tema}/dia`, { data }, {
       headers: this.getHeaders()
     });
+  }
+
+  moverSimulado(slug: string, { alvo }: SimuladoDoPlano, data: string | null): Observable<void> {
+    return this.http.put<void>(`${this.API}/${slug}/agenda/simulados/${alvo}/dia`, { data }, { headers: this.getHeaders() });
   }
 
   marcarFolga(slug: string, de: string, ate: string, folga: boolean): Observable<void> {

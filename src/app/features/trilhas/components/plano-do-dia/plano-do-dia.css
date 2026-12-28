@@ -24,6 +24,7 @@
 .faltas { padding: 0.9rem 1.25rem; background: color-mix(in srgb, var(--cor) 8%, #fff); color: #334155; font-size: 0.95rem; margin-top: -0.5rem; }
 .faltas strong { display: block; color: #0f172a; }
 .mais { padding: 0.75rem 1.25rem; }
+.tarefas a.solto { display: inline; padding: 0; text-decoration: underline; }
 
 .marca { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #cbd5e1; color: #fff; }
 .marca.feita { background: var(--cor); border-color: var(--cor); }
