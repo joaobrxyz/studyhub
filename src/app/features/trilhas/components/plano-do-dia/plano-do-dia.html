@@ -8,24 +8,11 @@
     <button type="button" class="btn btn-light border rounded-pill px-3 ms-2" (click)="carregar()">Tentar de novo</button>
   </div>
 
-  <form *ngIf="planos?.length === 0" class="caixa vazio" (ngSubmit)="criar()">
-    <p class="mb-3">Informe a data da sua prova para saber o que estudar a cada dia.</p>
-    <div class="campos">
-      <div>
-        <label for="plano-trilha" class="form-label mb-1">Trilha</label>
-        <select id="plano-trilha" name="trilha" class="form-select" required [(ngModel)]="trilha">
-          <option value="" disabled>Escolha a trilha</option>
-          <option *ngFor="let t of trilhas" [value]="t.slug">{{ t.titulo }}</option>
-        </select>
-      </div>
-      <div>
-        <label for="plano-data" class="form-label mb-1">Data da prova</label>
-        <input id="plano-data" name="dataProva" type="date" class="form-control" required [min]="dataMinima" [(ngModel)]="dataProva">
-      </div>
-      <button type="submit" class="btn btn-primary rounded-pill px-4" [disabled]="!trilha || !dataProva || criando">Criar plano</button>
-    </div>
+  <div *ngIf="planos?.length === 0" class="caixa vazio">
+    <p class="mb-3">Escolha a prova e os dias em que você estuda para saber o que fazer a cada dia.</p>
+    <app-form-plano textoBotao="Criar plano" [ocupado]="criando" (enviar)="criar($event)"></app-form-plano>
     <p *ngIf="erroAoCriar" class="text-danger mt-3 mb-0" role="alert">{{ erroAoCriar }}</p>
-  </form>
+  </div>
 
   <div *ngIf="planos?.length" class="planos">
     <article *ngFor="let p of planos" class="caixa plano" [style.--cor]="p.info?.cor">
@@ -37,6 +24,7 @@
           {{ p.temasFeitos > 0 || t.respondidas > 0 ? 'Continuar' : 'Começar' }}
         </a>
         <a *ngIf="!p.proximo" class="btn comecar" [routerLink]="['/trilhas', p.trilha, 'simulado']">Fazer um simulado</a>
+        <a class="ajustar" [routerLink]="['/trilhas', p.trilha]" fragment="cronograma">Mudar data ou dias</a>
       </div>
 
       <ul class="tarefas">
@@ -76,7 +64,10 @@
             </span>
           </a>
         </li>
-        <li *ngIf="p.temas.length === 0 && p.revisoes === 0 && !p.cartoes" class="mais detalhe">Nada pendente nesta trilha.</li>
+        <li *ngIf="p.temas.length === 0 && p.proximoDia" class="mais detalhe">
+          Os temas voltam {{ p.volta }}. Se quiser adiantar, abra a trilha.
+        </li>
+        <li *ngIf="p.temas.length === 0 && !p.proximoDia && p.revisoes === 0 && !p.cartoes" class="mais detalhe">Nada pendente nesta trilha.</li>
       </ul>
     </article>
   </div>

@@ -1,0 +1,65 @@
+<div class="container pagina estreita" [style.--cor]="info?.cor">
+  <h1 class="titulo">Monte seu plano de estudos</h1>
+  <p class="subtitulo">Escolha a prova e os dias em que você pode estudar. O StudyHub divide os temas até a data.</p>
+
+  <section class="painel">
+    <app-form-plano [trilha]="provaDoEndereco?.slug ?? ''" [escolherTrilha]="true" textoBotao="Montar plano"
+                    [ocupado]="carregando" (mudou)="limpar()" (enviar)="montar($event)"></app-form-plano>
+    <p *ngIf="carregando" class="detalhe mt-3 mb-0" role="status">Montando seu plano...</p>
+    <p *ngIf="erro && !previa" class="text-danger mt-3 mb-0" role="alert">{{ erro }}</p>
+  </section>
+
+  <ng-container *ngIf="previa as p">
+    <section class="resumo" aria-labelledby="titulo-previa">
+      <h2 #resultado id="titulo-previa" class="titulo" tabindex="-1">
+        {{ p.temasPorDia }} {{ p.temasPorDia === 1 ? 'tema' : 'temas' }} por dia de estudo
+      </h2>
+      <p class="mb-0">
+        {{ info?.titulo }}: {{ p.totalTemas }} temas e
+        {{ p.diasParaProva === 1 ? '1 dia' : p.diasParaProva + ' dias' }} até a prova.
+        <ng-container *ngIf="p.terminaEm && !apertado">
+          Você termina em {{ escrever(p.terminaEm, { day: 'numeric', month: 'long' }) }} e usa os dias que sobram para revisar.
+        </ng-container>
+        <ng-container *ngIf="apertado">
+          É bastante para um dia. Se não der tempo de tudo, siga a ordem: ela começa pelas matérias que mais caem.
+        </ng-container>
+      </p>
+    </section>
+
+    <h2 class="secao mb-2">Sua primeira semana</h2>
+    <ol class="semana">
+      <li *ngFor="let d of p.semana; first as hoje" [class.livre]="d.totalTemas === 0">
+        <p class="quando">
+          <strong>{{ hoje ? 'Hoje' : escrever(d.data, { weekday: 'long' }) }}</strong>
+          <span class="detalhe">{{ escrever(d.data, { day: '2-digit', month: '2-digit' }) }}</span>
+        </p>
+        <ul *ngIf="d.totalTemas > 0; else livre">
+          <li *ngFor="let t of d.temas">
+            <span class="nome">{{ t.titulo }}</span>
+            <span class="detalhe">{{ t.tituloDisciplina }}, {{ t.totalQuestoes === 1 ? '1 questão' : t.totalQuestoes + ' questões' }}</span>
+          </li>
+          <li *ngIf="d.totalTemas > d.temas.length" class="detalhe">
+            Mais {{ d.totalTemas - d.temas.length }} {{ d.totalTemas - d.temas.length === 1 ? 'tema' : 'temas' }}
+          </li>
+        </ul>
+        <ng-template #livre><p class="detalhe mb-0">{{ d.livre ? 'Dia livre' : 'Dia para revisar' }}</p></ng-template>
+      </li>
+    </ol>
+
+    <section class="painel salvar" *ngIf="!logado; else comConta">
+      <h2 class="titulo">Crie sua conta grátis para salvar este plano</h2>
+      <p>Você vê a lista de cada dia, responde as questões de cada tema e acompanha seu progresso.</p>
+      <a class="btn btn-cor btn-lg rounded-pill" routerLink="/auth/register" [queryParams]="{ voltar: '/dashboard' }">Criar conta grátis</a>
+      <app-botao-google destino="/dashboard"></app-botao-google>
+      <p class="detalhe mt-3 mb-0">
+        Ao criar a conta, você concorda com os <a routerLink="/termos" target="_blank">Termos de Uso</a>
+        e a <a routerLink="/privacidade" target="_blank">Política de Privacidade</a>.
+      </p>
+      <p class="mt-2 mb-0">Já tem conta? <a routerLink="/auth/login" [queryParams]="{ voltar: '/dashboard' }">Entrar</a></p>
+    </section>
+    <ng-template #comConta>
+      <button type="button" class="btn btn-cor btn-lg rounded-pill w-100" [disabled]="salvando" (click)="salvar()">Salvar este plano</button>
+      <p *ngIf="erro" class="text-danger mt-3 mb-0" role="alert">{{ erro }}</p>
+    </ng-template>
+  </ng-container>
+</div>

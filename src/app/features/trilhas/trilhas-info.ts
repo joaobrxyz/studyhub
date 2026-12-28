@@ -5,6 +5,14 @@ export interface ProvaInfo {
   detalhe: string;
 }
 
+/** Uma aplicação da prova que já tem data, para a pessoa não precisar digitar. */
+export interface DataDeProva {
+  titulo: string;
+  data: string; // YYYY-MM-DD
+  /** Explicação de uma data que ainda não é oficial. */
+  aviso?: string;
+}
+
 export interface TrilhaInfo {
   slug: string;
   area: string;
@@ -23,6 +31,8 @@ export interface TrilhaInfo {
   provas: ProvaInfo[];
   /** Acerto mínimo na prova, quando existe. */
   acertoMinimo?: number;
+  /** Próximas provas. As que já passaram somem sozinhas. */
+  datas?: DataDeProva[];
 }
 
 /** Trilhas na ordem em que aparecem na tela. O conteúdo de cada uma vem da API. */
@@ -38,7 +48,11 @@ export const TRILHAS: TrilhaInfo[] = [
     chamadaSimulado: 'Você passaria na OAB hoje?',
     divisaoSimulado: 'Cada matéria tem o mesmo número de questões da prova.',
     provas: [{ slug: 'prova', titulo: 'Simulado OAB', detalhe: '80 questões em 5 horas. Para passar, acerte pelo menos 40.' }],
-    acertoMinimo: 50
+    acertoMinimo: 50,
+    datas: [
+      { titulo: '48º Exame', data: '2027-01-10' },
+      { titulo: '49º Exame', data: '2027-05-09' }
+    ]
   },
   {
     slug: 'enem',
@@ -54,7 +68,9 @@ export const TRILHAS: TrilhaInfo[] = [
       { slug: 'dia-1-ingles', titulo: '1º dia, com inglês', detalhe: '90 questões de Linguagens e Humanas em 5h30, o tempo da prova com a redação.' },
       { slug: 'dia-1-espanhol', titulo: '1º dia, com espanhol', detalhe: '90 questões de Linguagens e Humanas em 5h30, o tempo da prova com a redação.' },
       { slug: 'dia-2', titulo: '2º dia', detalhe: '90 questões de Natureza e Matemática em 5 horas.' }
-    ]
+    ],
+    // Trocar pela data oficial quando sair o edital (em 2026, saiu em maio)
+    datas: [{ titulo: 'ENEM', data: '2027-11-07', aviso: 'O Inep ainda não confirmou a data. Esta é a previsão, com base nos anos anteriores.' }]
   },
   {
     slug: 'concursos',

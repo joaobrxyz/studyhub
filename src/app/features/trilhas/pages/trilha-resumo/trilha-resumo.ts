@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, Injector, OnInit, afterNextRender, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { DisciplinaResumo, Trilha, TrilhaService } from '../../services/trilha-service';
+import { Observable, finalize } from 'rxjs';
+import { FormPlano } from '../../components/form-plano/form-plano';
+import { DisciplinaResumo, NovoPlano, Trilha, TrilhaService } from '../../services/trilha-service';
 import { TrilhaCaminho } from '../../components/trilha-caminho/trilha-caminho';
 import { buscarTrilhaInfo } from '../../trilhas-info';
 
@@ -19,12 +20,13 @@ interface GrupoDisciplinas {
 @Component({
   selector: 'app-trilha-resumo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TrilhaCaminho],
+  imports: [CommonModule, FormPlano, RouterModule, TrilhaCaminho],
   templateUrl: './trilha-resumo.html',
   styleUrls: ['../../trilhas.css', './trilha-resumo.css']
 })
 export class TrilhaResumo implements OnInit {
   private trilhaService = inject(TrilhaService);
+  private injector = inject(Injector);
 
   readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug')!;
   readonly info = buscarTrilhaInfo(this.slug);
@@ -32,9 +34,11 @@ export class TrilhaResumo implements OnInit {
   grupos: GrupoDisciplinas[] = [];
   erro = false;
 
-  dataProva = '';
-  dataMinima = TrilhaService.dataLocal(1);
+  salvando = false;
+  salvou = false;
   erroData = '';
+
+  private fragmento = inject(ActivatedRoute).snapshot.fragment;
 
   ngOnInit(): void {
     this.carregar();
@@ -46,21 +50,34 @@ export class TrilhaResumo implements OnInit {
       next: (trilha) => {
         this.trilha = trilha;
         this.grupos = this.agrupar(trilha.disciplinas);
-        this.dataProva = trilha.dataProva ?? '';
+        // A página só tem o cronograma depois que a trilha carrega
+        if (this.fragmento === 'cronograma') {
+          afterNextRender(() => document.getElementById('cronograma')?.scrollIntoView({ block: 'center' }), { injector: this.injector });
+        }
+        this.fragmento = null;
       },
       error: () => (this.erro = true)
     });
   }
 
-  salvarData(): void {
+  salvarPlano(plano: NovoPlano): void {
+    this.gravar(this.trilhaService.salvarPlano(plano), true);
+  }
+
+  apagarPlano(): void {
+    this.gravar(this.trilhaService.apagarPlano(this.slug), false);
+  }
+
+  private gravar(pedido: Observable<void>, avisar: boolean): void {
     this.erroData = '';
-    if (this.dataProva && this.dataProva < this.dataMinima) {
-      this.erroData = 'Escolha uma data a partir de amanhã.';
-      return;
-    }
-    this.trilhaService.salvarDataProva(this.slug, this.dataProva || null).subscribe({
-      next: () => this.carregar(),
-      error: () => (this.erroData = 'Não foi possível salvar a data. Tente de novo.')
+    this.salvou = false;
+    this.salvando = true;
+    pedido.pipe(finalize(() => (this.salvando = false))).subscribe({
+      next: () => {
+        this.salvou = avisar;
+        this.carregar();
+      },
+      error: () => (this.erroData = 'Não foi possível salvar o plano. Tente de novo.')
     });
   }
 

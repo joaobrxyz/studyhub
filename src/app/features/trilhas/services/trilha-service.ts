@@ -38,6 +38,30 @@ export interface TemaDoDia {
   feito: boolean;
 }
 
+/** Escolhas de quem monta um plano. "dias" vai de 1 (segunda) a 7 (domingo). */
+export interface NovoPlano {
+  trilha: string;
+  dataProva: string; // YYYY-MM-DD
+  dias: number[];
+}
+
+export interface DiaDaPrevia {
+  data: string; // YYYY-MM-DD
+  livre: boolean;
+  totalTemas: number;
+  temas: { tituloDisciplina: string; titulo: string; totalQuestoes: number }[]; // Só os primeiros do dia
+}
+
+export interface PreviaPlano {
+  trilha: string;
+  dataProva: string;
+  diasParaProva: number;
+  totalTemas: number;
+  temasPorDia: number;
+  terminaEm: string | null;
+  semana: DiaDaPrevia[];
+}
+
 export interface PlanoDoDia {
   trilha: string;
   dataProva: string; // YYYY-MM-DD
@@ -46,6 +70,7 @@ export interface PlanoDoDia {
   temasFeitos: number;
   revisoes: number;
   cartoes: number; // Flashcards para rever hoje
+  proximoDia?: string | null; // Só em dia livre: quando voltam os temas
   temas: TemaDoDia[]; // Pode ser menor que a meta quando a prova está muito perto
 }
 
@@ -60,6 +85,7 @@ export interface Trilha {
   slug: string;
   titulo: string;
   dataProva: string | null; // YYYY-MM-DD
+  dias?: number[] | null; // Dias de estudo; null quando são todos
   totalQuestoes: number;
   respondidas: number;
   acertos: number;
@@ -182,8 +208,17 @@ export class TrilhaService {
     return this.http.get<Prova>(`${this.API}/${slug}/simulado/${id}`, { headers: this.getHeaders() });
   }
 
-  salvarDataProva(slug: string, dataProva: string | null): Observable<void> {
-    return this.http.put<void>(`${this.API}/${slug}/plano`, { dataProva }, { headers: this.getHeaders() });
+  /** Pública: como ficaria o plano de quem ainda não começou. */
+  getPreviaDoPlano({ trilha, dataProva, dias }: NovoPlano): Observable<PreviaPlano> {
+    return this.http.get<PreviaPlano>(`${this.API}/${trilha}/previa-do-plano`, { params: { dataProva, dias: dias.join(',') } });
+  }
+
+  salvarPlano({ trilha, dataProva, dias }: NovoPlano): Observable<void> {
+    return this.http.put<void>(`${this.API}/${trilha}/plano`, { dataProva, dias }, { headers: this.getHeaders() });
+  }
+
+  apagarPlano(slug: string): Observable<void> {
+    return this.http.put<void>(`${this.API}/${slug}/plano`, { dataProva: null }, { headers: this.getHeaders() });
   }
 
   /** Data local em YYYY-MM-DD (toISOString usaria UTC e viraria o dia às 21h). */
@@ -191,6 +226,11 @@ export class TrilhaService {
     const d = new Date();
     d.setDate(d.getDate() + diasAFrente);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Escreve uma data YYYY-MM-DD em português. O meio-dia impede o fuso de mudar o dia. */
+  static escreverData(data: string, formato: Intl.DateTimeFormatOptions): string {
+    return new Date(`${data}T12:00`).toLocaleDateString('pt-BR', formato);
   }
 
   private getHeaders(): HttpHeaders {
