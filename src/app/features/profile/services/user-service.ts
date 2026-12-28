@@ -68,13 +68,13 @@ export class UserService {
   }
 
   atualizarDadosUsuario(): Observable<Usuario> {
-    const token = this.authService.getToken();
-    if (!token) throw new Error('Token não encontrado.');
+    const conta = this.authService.conta;
+    if (!this.authService.isLoggedIn()) throw new Error('Token não encontrado.');
 
     return this.http.get<Usuario>(this.apiUrl, { headers: this.getHeaders() }).pipe(
       tap(user => {
         // Se a conta mudou durante a busca, a resposta é de outra pessoa
-        if (this.authService.getToken() === token) this.usuarioCache = user;
+        if (this.authService.conta === conta) this.usuarioCache = user;
       })
     );
   }

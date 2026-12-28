@@ -1,11 +1,29 @@
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Subject } from 'rxjs';
-import Swal from 'sweetalert2';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { catchError, finalize, map, shareReplay, switchMap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment.prod';
+
+type AntesDeEntrar = (token: string) => Observable<unknown>;
+
+export interface Credenciais {
+  email: string;
+  password: string;
+  manterConectado?: boolean;
+}
+
+export interface LoginGoogle {
+  credencial: string;
+  manterConectado: boolean;
+  senha?: string;
+  apagarSenha?: boolean;
+}
+
+interface Entrada {
+  token: string;
+  /** O login com Google acabou de criar a conta. */
+  contaNova?: boolean;
+}
 
 interface ResetPasswordPayload {
   token: string;
@@ -16,141 +34,113 @@ interface ResetPasswordPayload {
   providedIn: 'root',
 })
 export class Auth {
-  private timerLogout: any;
   private apiUrl = `${environment.apiUrl}/auth`;
+  private readonly tokenKey = 'studyhub_token';
   public loginStatusChanged = new Subject<void>();
+
+  /** Renovação em andamento, para pedidos ao mesmo tempo não renovarem duas vezes. */
+  private renovacao: Observable<string> | null = null;
+  private ultimoUso = Date.now();
+
+  constructor(private http: HttpClient) {}
+
   /** "antesDeEntrar" roda com o token novo, antes de a tela trocar para a de quem está logado. */
-  login(
-    credentials: { email: string; password: string },
-    antesDeEntrar: (token: string) => Observable<unknown> = () => of(null)
-  ): Observable<any> {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-
-    
-    const payload = {
-      email: credentials.email,
-      senha: credentials.password,
-    };
-
-    return this.http.post<any>(this.apiUrl+ '/signin', payload, { headers }).pipe(
-      switchMap((response) => {
-        const token = response?.token || response?.accessToken;
-        if (!token) return of(response);
-        return antesDeEntrar(token).pipe(
-          map(() => {
-            this.saveToken(token);
-            return response;
-          })
-        );
-      }),
-      catchError((err) => {
-        const message = err?.error?.message || 'E-mail ou senha inválidos.';
-        return throwError(() => ({ error: { message } }));
-      })
+  login(credenciais: Credenciais, antesDeEntrar?: AntesDeEntrar): Observable<Entrada> {
+    const { email, password, manterConectado = false } = credenciais;
+    return this.entrar('/signin', { email, senha: password, manterConectado }, antesDeEntrar).pipe(
+      catchError((err: HttpErrorResponse) => throwError(() => ({
+        error: { message: err.status === 401 ? 'E-mail ou senha inválidos.' : 'Não foi possível entrar. Tente de novo.' }
+      })))
     );
   }
 
-  private tokenKey = 'studyhub_token';
-
-  constructor(
-    private router: Router,
-    private http: HttpClient) {}
-
-  register(payload: any): Observable<any> {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    return this.http.post(this.apiUrl + '/signup', payload, { headers });
+  /** Dá erro 409 se o e-mail já tem conta com senha: ela só é ligada com a senha, ou apagando a senha. */
+  loginGoogle(pedido: LoginGoogle, antesDeEntrar?: AntesDeEntrar): Observable<Entrada> {
+    return this.entrar('/google', pedido, antesDeEntrar);
   }
 
-  saveToken(token: string): void {
-    localStorage.setItem(this.tokenKey, token);
-    this.loginStatusChanged.next();
+  // A resposta traz o token curto e deixa a sessão em um cookie que os scripts da página não leem
+  private entrar(rota: string, corpo: unknown, antesDeEntrar: AntesDeEntrar = () => of(null)): Observable<Entrada> {
+    return this.http.post<Entrada>(this.apiUrl + rota, corpo, { withCredentials: true }).pipe(
+      switchMap((entrada) => antesDeEntrar(entrada.token).pipe(map(() => {
+        localStorage.setItem(this.tokenKey, entrada.token);
+        this.loginStatusChanged.next();
+        return entrada;
+      })))
+    );
+  }
+
+  register(payload: any): Observable<any> {
+    return this.http.post(this.apiUrl + '/signup', payload);
   }
 
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
   }
 
-  // 1. Agenda o logout para daqui a X milissegundos
-  public autoLogout(expirationDuration: number) {
-    // Limpa qualquer timer anterior para não duplicar
-    if (this.timerLogout) {
-      clearTimeout(this.timerLogout);
-    }
-
-    // Agenda o "Sniper" (Logout exato)
-    this.timerLogout = setTimeout(() => {
-      this.logout();
-      
-      Swal.fire({
-        title: 'Sessão Expirada',
-        text: 'Seu tempo de login acabou. Por segurança, entre novamente.',
-        icon: 'warning',
-        confirmButtonText: 'OK',
-        confirmButtonColor: '#0d6efd'
-      }).then(() => {
-        this.router.navigate(['/auth/login']);
-      });
-      
-    }, expirationDuration);
-  }
-
-  // 2. Chamado no F5 ou App.component para restaurar o timer
-  public verificarEAgendarLogout(): void {
-    const token = this.getToken();
-    if (!token) return;
-
-    const dataExpiracao = this.getDataExpiracaoToken(token);
-    if (!dataExpiracao) return;
-
-    const agora = new Date().getTime();
-    const tempoRestante = dataExpiracao.getTime() - agora;
-
-    if (tempoRestante > 0) {
-      // Se ainda tem tempo, agenda o logout para o tempo que sobra
-      console.log(`Restaurando sessão. Logout agendado para daqui a ${Math.round(tempoRestante/1000/60)} minutos.`);
-      this.autoLogout(tempoRestante);
-    } else {
-      // Se já passou, desloga na hora
-      this.logout();
-      this.router.navigate(['/auth/login']);
-    }
-  }
-
-  // 3. Lê a data do token sem precisar chamar o backend
-  private getDataExpiracaoToken(token: string): Date | null {
-    try {
-      const payloadBase64 = token.split('.')[1];
-      const payloadJson = atob(payloadBase64);
-      const payload = JSON.parse(payloadJson);
-      
-      if (!payload.exp) return null;
-
-      // O 'exp' vem em segundos, convertemos para milissegundos
-      return new Date(payload.exp * 1000); 
-    } catch (e) {
-      return null;
-    }
+  /** E-mail da conta que está no token. Não muda quando o acesso é renovado. */
+  get conta(): string | null {
+    return this.dadosDoToken()?.sub ?? null;
   }
 
   isLoggedIn(): boolean {
-    const token = this.getToken();
+    return !!this.getToken();
+  }
 
-    return !!token;
+  /** O token acabou ou acaba nos próximos segundos. */
+  precisaRenovar(folga = 30_000): boolean {
+    return this.isLoggedIn() && (this.dadosDoToken()?.exp ?? 0) * 1000 - Date.now() < folga;
+  }
+
+  /** Pede outro token com o cookie da sessão. Se a sessão acabou (401), a conta sai deste aparelho. */
+  renovar(): Observable<string> {
+    this.renovacao ??= this.http.post<{ token: string }>(`${this.apiUrl}/refresh`, null, { withCredentials: true }).pipe(
+      map(({ token }) => {
+        // Se a pessoa saiu enquanto a resposta vinha, não entra de novo
+        if (this.isLoggedIn()) localStorage.setItem(this.tokenKey, token);
+        return token;
+      }),
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 401) this.esquecer();
+        return throwError(() => err);
+      }),
+      finalize(() => (this.renovacao = null)),
+      shareReplay(1)
+    );
+    return this.renovacao;
+  }
+
+  /**
+   * Durante uma prova, a pessoa pode passar horas sem o site falar com a API. Enquanto ela estiver usando
+   * a página, renova o acesso antes de acabar; com a página parada, deixa o prazo da sessão correr.
+   */
+  manterEnquantoUsa(): void {
+    for (const evento of ['pointerdown', 'keydown', 'scroll']) {
+      addEventListener(evento, () => (this.ultimoUso = Date.now()), { passive: true });
+    }
+    setInterval(() => {
+      const emUso = Date.now() - this.ultimoUso < 15 * 60_000;
+      if (emUso && this.precisaRenovar(2 * 60_000)) this.renovar().subscribe({ error: () => {} });
+    }, 60_000);
   }
 
   logout(): void {
+    this.http.post(`${this.apiUrl}/signout`, null, { withCredentials: true }).subscribe({ error: () => {} });
+    this.esquecer();
+  }
+
+  private esquecer(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem('usuario');
-    // Cancela o timer se o usuário sair por vontade própria para não estourar erro depois
-     if (this.timerLogout) {
-       clearTimeout(this.timerLogout);
-       this.timerLogout = null;
-     }
     this.loginStatusChanged.next();
   }
 
-  getUserRole(): string {
-    return 'USER';
+  private dadosDoToken(): { sub?: string; exp?: number } | null {
+    try {
+      return JSON.parse(atob(this.getToken()!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    } catch {
+      return null;
+    }
   }
 
   requestPasswordReset(email: string): Observable<any> {
