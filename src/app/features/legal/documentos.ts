@@ -151,6 +151,7 @@ export const DOCUMENTOS: Record<'termos' | 'privacidade' | 'cookies', Documento>
         itens: [
           'Google Analytics: mostra quantas pessoas usam o site e quais páginas visitam. Seus cookies podem durar até 2 anos.',
           'Mercado Pago: segurança nos pagamentos.',
+          'Google: o botão de entrar com a conta Google, nas páginas de login e cadastro.',
           'YouTube: quando você abre uma aula ou resolução em vídeo.'
         ]
       },
