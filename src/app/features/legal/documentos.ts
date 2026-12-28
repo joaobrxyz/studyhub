@@ -5,8 +5,6 @@ interface Documento {
 
 export const EMAIL = 'contato@studyhub.com.br';
 export const ATUALIZADO_EM = '28 de dezembro de 2026';
-/** Quem responde pelo site. Trocar pelo nome completo ou empresa, com CPF ou CNPJ. */
-const RESPONSAVEL = '[PREENCHER: nome completo ou empresa, com CPF ou CNPJ]';
 
 export const DOCUMENTOS: Record<'termos' | 'privacidade' | 'cookies', Documento> = {
   termos: {
@@ -15,7 +13,7 @@ export const DOCUMENTOS: Record<'termos' | 'privacidade' | 'cookies', Documento>
       {
         titulo: 'O que é o StudyHub',
         paragrafos: [
-          `O StudyHub é um site de estudos com questões, flashcards, simulados e trilhas, mantido por ${RESPONSAVEL}. Ao criar uma conta ou usar o site, você concorda com estes termos.`
+          `O StudyHub é um site de estudos com questões, flashcards, simulados e trilhas. Ao criar uma conta ou usar o site, você concorda com estes termos.`
         ]
       },
       {
@@ -74,7 +72,7 @@ export const DOCUMENTOS: Record<'termos' | 'privacidade' | 'cookies', Documento>
       {
         titulo: 'Quem cuida dos seus dados',
         paragrafos: [
-          `O responsável pelos seus dados é ${RESPONSAVEL}. Esta política segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).`
+          `O StudyHub é responsável pelos seus dados. Para falar sobre eles, escreva para ${EMAIL}. Esta política segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).`
         ]
       },
       {
@@ -153,7 +151,6 @@ export const DOCUMENTOS: Record<'termos' | 'privacidade' | 'cookies', Documento>
         itens: [
           'Google Analytics: mostra quantas pessoas usam o site e quais páginas visitam. Seus cookies podem durar até 2 anos.',
           'Mercado Pago: segurança nos pagamentos.',
-          'Google: o botão de entrar com a conta Google, nas páginas de login e cadastro.',
           'YouTube: quando você abre uma aula ou resolução em vídeo.'
         ]
       },
