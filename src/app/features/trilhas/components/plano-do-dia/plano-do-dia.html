@@ -28,6 +28,10 @@
       </div>
 
       <ul class="tarefas">
+        <li *ngIf="p.faltas" class="faltas">
+          <strong>{{ p.faltas === 1 ? 'Você perdeu 1 dia de estudo' : 'Você perdeu ' + p.faltas + ' dias de estudo' }}.</strong>
+          Seu plano foi reorganizado: os temas que faltam estão divididos de novo até a prova.
+        </li>
         <li *ngFor="let t of p.temas">
           <a [routerLink]="['/trilhas', p.trilha, t.disciplina, t.tema]">
             <span class="marca" [class.feita]="t.feito">
@@ -44,6 +48,16 @@
         </li>
         <li *ngIf="p.restantes > 0" class="mais detalhe">
           Mais {{ p.restantes }} {{ p.restantes === 1 ? 'tema' : 'temas' }} para terminar a tempo.
+        </li>
+        <li *ngIf="p.reforco as r">
+          <a [routerLink]="['/trilhas', p.trilha, r.disciplina, r.tema]" [queryParams]="{ refazer: 1 }">
+            <span class="marca"></span>
+            <span class="texto">
+              <span class="nome">Refazer: {{ r.titulo }}</span>
+              <span class="detalhe">Você acertou {{ r.acertos }} de {{ r.totalQuestoes }}. Tente de novo para fixar</span>
+            </span>
+            <span class="detalhe situacao">{{ r.totalQuestoes === 1 ? '1 questão' : r.totalQuestoes + ' questões' }}</span>
+          </a>
         </li>
         <li *ngIf="p.revisoes > 0">
           <a [routerLink]="['/trilhas', p.trilha, 'revisao']">
@@ -67,7 +81,7 @@
         <li *ngIf="p.temas.length === 0 && p.proximoDia" class="mais detalhe">
           Os temas voltam {{ p.volta }}. Se quiser adiantar, abra a trilha.
         </li>
-        <li *ngIf="p.temas.length === 0 && !p.proximoDia && p.revisoes === 0 && !p.cartoes" class="mais detalhe">Nada pendente nesta trilha.</li>
+        <li *ngIf="p.temas.length === 0 && !p.proximoDia && p.revisoes === 0 && !p.cartoes && !p.reforco" class="mais detalhe">Nada pendente nesta trilha.</li>
       </ul>
     </article>
   </div>

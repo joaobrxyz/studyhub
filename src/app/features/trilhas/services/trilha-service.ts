@@ -79,6 +79,16 @@ export interface PreviaPlano {
   semana: DiaDaPrevia[];
 }
 
+/** Tema concluído com poucos acertos, para refazer hoje. */
+export interface Reforco {
+  disciplina: string;
+  tituloDisciplina: string;
+  tema: string;
+  titulo: string;
+  acertos: number;
+  totalQuestoes: number;
+}
+
 export interface PlanoDoDia {
   trilha: string;
   dataProva: string; // YYYY-MM-DD
@@ -88,6 +98,8 @@ export interface PlanoDoDia {
   revisoes: number;
   cartoes: number; // Flashcards para rever hoje
   proximoDia?: string | null; // Só em dia livre: quando voltam os temas
+  faltas?: number; // Dias de estudo em branco desde a última resposta
+  reforco?: Reforco | null;
   temas: TemaDoDia[]; // Pode ser menor que a meta quando a prova está muito perto
 }
 

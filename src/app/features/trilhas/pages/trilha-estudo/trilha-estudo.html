@@ -87,6 +87,7 @@
         <p class="fs-5 mb-4">Você acertou {{ acertos }} de {{ questoes.length }}.</p>
         <a *ngIf="tema?.proximoTema as proximo" class="btn btn-claro rounded-pill px-4 py-2 me-2 mb-2"
            [routerLink]="['/trilhas', slug, disciplina, proximo]">Próximo tema</a>
+        <button *ngIf="tema" type="button" class="btn btn-outline-light rounded-pill px-4 py-2 me-2 mb-2" (click)="refazer()">Refazer o tema</button>
         <a class="btn btn-outline-light rounded-pill px-4 py-2 mb-2" [routerLink]="disciplina ? ['/trilhas', slug, disciplina] : ['/trilhas', slug]">{{ disciplina ? 'Ver a disciplina' : 'Ver a trilha' }}</a>
       </div>
 

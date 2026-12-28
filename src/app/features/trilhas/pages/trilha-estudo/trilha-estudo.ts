@@ -63,7 +63,9 @@ export class TrilhaEstudo implements OnInit {
               `https://www.youtube-nocookie.com/embed/${encodeURIComponent(tema.aula.videoId)}`
             );
           }
-          this.iniciar(tema.questoes, { ...tema.resultados });
+          // O plano pede para refazer o tema inteiro, então as respostas antigas não aparecem
+          const refazer = this.route.snapshot.queryParamMap.has('refazer');
+          this.iniciar(tema.questoes, refazer ? {} : { ...tema.resultados });
         },
         error: () => this.falhar()
       });
@@ -107,6 +109,11 @@ export class TrilhaEstudo implements OnInit {
     } else {
       this.irPara(pendente);
     }
+    this.scroller.scrollToAnchor('questoes');
+  }
+
+  refazer(): void {
+    this.iniciar(this.questoes, {});
     this.scroller.scrollToAnchor('questoes');
   }
 
