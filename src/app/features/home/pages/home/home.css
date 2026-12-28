@@ -40,6 +40,13 @@ h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 .opcao .btn { font-weight: 600; }
 .nota { color: #64748b; }
 
+/* Até a prova, no celular a faixa da OAB vem antes das trilhas */
+@media (max-width: 767.98px) {
+  .antes-do-exame .container { display: flex; flex-direction: column; }
+  .antes-do-exame .chamada, .antes-do-exame .trilhas { order: 1; }
+  .antes-do-exame .provas-oab { margin: 0.25rem 0 1.75rem; }
+}
+
 @media (min-width: 768px) {
   .trilhas { grid-template-columns: repeat(6, 1fr); }
   .trilha { grid-column: span 3; }
