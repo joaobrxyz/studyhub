@@ -1,6 +1,7 @@
 <div class="container pagina estreita" [style.--cor]="info?.cor">
   <h1 class="titulo">Monte seu plano de estudos</h1>
-  <p class="subtitulo">Escolha a prova e os dias em que você pode estudar. O StudyHub divide os temas até a data.</p>
+  <p class="subtitulo">Escolha a prova e os dias em que você pode estudar. O StudyHub divide os temas até a data.
+    Faz faculdade? <a routerLink="/trilhas/curso-superior">Monte o plano do semestre</a>.</p>
 
   <section class="painel">
     <app-form-plano [trilha]="provaDoEndereco?.slug ?? ''" [escolherTrilha]="true" textoBotao="Montar plano"

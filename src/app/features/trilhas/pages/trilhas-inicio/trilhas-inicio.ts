@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
 import { ProgressoTrilha, TrilhaService } from '../../services/trilha-service';
 import { TrilhaCaminho } from '../../components/trilha-caminho/trilha-caminho';
-import { TRILHAS } from '../../trilhas-info';
+import { COR_DO_CURSO, CURSOS, TRILHAS } from '../../trilhas-info';
 
 @Component({
   selector: 'app-trilhas-inicio',
@@ -16,10 +16,9 @@ import { TRILHAS } from '../../trilhas-info';
 export class TrilhasInicio implements OnInit {
   private trilhaService = inject(TrilhaService);
 
-  readonly areas = [...new Set(TRILHAS.map((t) => t.area))].map((nome) => ({
-    nome,
-    trilhas: TRILHAS.filter((t) => t.area === nome)
-  }));
+  readonly trilhas = TRILHAS;
+  readonly corDoCurso = COR_DO_CURSO;
+  readonly cursos = new Intl.ListFormat('pt-BR').format(CURSOS.map((c) => c.titulo));
   readonly logado = inject(Auth).isLoggedIn();
   progresso: Record<string, ProgressoTrilha> = {};
 

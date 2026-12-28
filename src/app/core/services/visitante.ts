@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment.prod';
 import { RegistrarTentativaDTO } from '../../features/questions/services/historico-service';
-import type { NovoPlano } from '../../features/trilhas/services/trilha-service';
+import type { NovoPlano, NovoSemestre } from '../../features/trilhas/services/trilha-service';
 
 const CHAVE = 'studyhub_visitante';
 const CHAVE_PLANO = 'studyhub_visitante_plano';
@@ -20,12 +20,12 @@ export class Visitante {
     this.gravar([...this.ler<RegistrarTentativaDTO[]>(CHAVE, []).filter((r) => r.questaoId !== resposta.questaoId), resposta]);
   }
 
-  guardarPlano(plano: NovoPlano): void {
+  guardarPlano(plano: NovoPlano | NovoSemestre): void {
     this.gravar(plano, CHAVE_PLANO);
   }
 
-  get plano(): NovoPlano | null {
-    return this.ler<NovoPlano | null>(CHAVE_PLANO, null);
+  get plano(): NovoPlano | NovoSemestre | null {
+    return this.ler<NovoPlano | NovoSemestre | null>(CHAVE_PLANO, null);
   }
 
   /** Salva as respostas e o plano na conta do token. Uma falha aqui não pode impedir o login. */
@@ -37,7 +37,7 @@ export class Visitante {
     const plano = this.plano;
     if (!plano) return of(undefined);
     const { trilha, ...escolhas } = plano;
-    return this.http.put<void>(`${environment.apiUrl}/trilhas/${trilha}/plano`, escolhas, {
+    return this.http.put<void>(`${environment.apiUrl}/trilhas/${trilha}/${'materias' in plano ? 'semestre' : 'plano'}`, escolhas, {
       headers: { Authorization: `Bearer ${token}` }
     }).pipe(
       tap(() => this.gravar(null, CHAVE_PLANO)),

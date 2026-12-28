@@ -14,6 +14,7 @@ interface PlanoNaTela extends Plano {
   meta: string;
   /** Em dia livre, quando voltam os temas. */
   volta?: string;
+  prazo: string;
   /** Título, endereço e explicação do simulado de hoje ou do que ficou para trás. */
   prova?: SimuladoDescrito & { detalhe: string };
   /** O que o último simulado mudou, em uma frase. */
@@ -30,6 +31,8 @@ interface PlanoNaTela extends Plano {
 })
 export class PlanoDoDia implements OnInit {
   @Input() premium = false;
+  /** Mostra só o plano desta trilha. */
+  @Input() trilha = '';
 
   private trilhaService = inject(TrilhaService);
 
@@ -46,7 +49,7 @@ export class PlanoDoDia implements OnInit {
   carregar(): void {
     this.erro = false;
     this.trilhaService.getPlanoDoDia().subscribe({
-      next: (planos) => (this.planos = planos.map((p) => this.preparar(p))),
+      next: (planos) => (this.planos = planos.filter((p) => !this.trilha || p.trilha === this.trilha).map((p) => this.preparar(p))),
       error: () => (this.erro = true)
     });
   }
@@ -75,9 +78,21 @@ export class PlanoDoDia implements OnInit {
       restantes: plano.metaTemas - plano.temas.length,
       meta: this.descreverMeta(plano),
       volta: plano.proximoDia ? TrilhaService.escreverData(plano.proximoDia, { weekday: 'long', day: 'numeric', month: 'long' }) : undefined,
+      prazo: this.descreverPrazo(plano),
       prova: this.descreverProva(plano),
       mudanca: this.descreverMudanca(plano)
     };
+  }
+
+  private descreverPrazo({ diasParaProva, tipo, semestre, proximaProva }: Plano): string {
+    if (semestre) {
+      if (!proximaProva) return 'Você ainda não marcou a data das provas.';
+      const dias = Math.round((Date.parse(proximaProva.data) - Date.parse(TrilhaService.dataLocal())) / 86_400_000);
+      const quando = dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
+      return `Próxima prova: ${proximaProva.materia}, ${quando}.`;
+    }
+    if (diasParaProva > 1) return `Faltam ${diasParaProva} dias para a prova.`;
+    return tipo === 'VESPERA' ? 'Você já fez a sua parte.' : 'A prova é amanhã.';
   }
 
   private descreverProva({ trilha, simulado, tipo }: Plano): PlanoNaTela['prova'] {

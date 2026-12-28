@@ -4,6 +4,9 @@
 .aviso, .vazio { padding: 1.5rem; margin: 0; color: #475569; }
 .detalhe { color: #64748b; font-size: 0.875rem; }
 
+.btn-cor { background: var(--cor, #2563eb); color: #fff; font-weight: 600; }
+.btn-cor:hover { background: color-mix(in srgb, var(--cor, #2563eb) 85%, #000); color: #fff; }
+
 .planos { display: grid; gap: 1rem; }
 .plano { --cor: #2563eb; display: grid; overflow: hidden; }
 

@@ -109,9 +109,18 @@ export const routes: Routes = [
   {
     path: 'trilhas',
     title: 'Trilhas de estudo',
-    data: { descricao: 'Trilhas para OAB 1ª fase, ENEM, concursos, Engenharia de Software e Jogos Digitais, com questões e flashcards separados por tema.' },
+    data: { descricao: 'Trilhas para OAB 1ª fase, ENEM, concursos e curso superior, com questões e flashcards separados por tema.' },
     loadComponent: () =>
       import('./features/trilhas/pages/trilhas-inicio/trilhas-inicio').then((c) => c.TrilhasInicio)
+  },
+  // Trilha retirada em dezembro de 2026
+  { path: 'trilhas/jogos-digitais', redirectTo: '/trilhas' },
+  {
+    path: 'trilhas/curso-superior',
+    title: 'Curso superior: matérias do semestre',
+    data: { descricao: 'Escolha as matérias do semestre e a data de cada prova da faculdade e veja o que estudar em cada dia. Para Direito e Engenharia de Software. Grátis.' },
+    loadComponent: () =>
+      import('./features/trilhas/pages/curso-superior/curso-superior').then((c) => c.CursoSuperior)
   },
   {
     path: 'trilhas/:slug',

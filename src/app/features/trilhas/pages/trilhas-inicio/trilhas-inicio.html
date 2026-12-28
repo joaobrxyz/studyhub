@@ -2,29 +2,38 @@
   <h1 class="titulo">Trilhas de estudo</h1>
   <p class="subtitulo">Escolha uma trilha e avance tema por tema, no seu ritmo ou até a data da prova.</p>
 
-  <div class="areas">
-    <section *ngFor="let area of areas; let primeira = first" [class.larga]="primeira || area.trilhas.length > 1">
-      <h2 class="secao mb-3">{{ area.nome }}</h2>
-      <div class="lista">
-        <a *ngFor="let t of area.trilhas" class="trilha" [class.principal]="primeira" [style.--cor]="t.cor"
-           [routerLink]="[logado ? '/trilhas' : '/experimentar', t.slug]">
-          <span class="capa">
-            <span class="nome">{{ t.titulo }}</span>
-            <app-trilha-caminho [paradas]="t.materias" [feito]="feito(t.slug)"></app-trilha-caminho>
+  <div class="lista">
+    <a *ngFor="let t of trilhas; let primeira = first" class="trilha" [class.principal]="primeira" [style.--cor]="t.cor"
+       [routerLink]="[logado ? '/trilhas' : '/experimentar', t.slug]">
+      <span class="capa">
+        <span class="nome">{{ t.titulo }}</span>
+        <app-trilha-caminho [paradas]="t.materias" [feito]="feito(t.slug)"></app-trilha-caminho>
+      </span>
+      <span class="corpo">
+        <span class="descricao">{{ t.descricao }}</span>
+        <span class="rodape">
+          <span class="acao">{{ !logado ? 'Experimentar' : feito(t.slug) ? 'Continuar' : 'Começar' }}</span>
+          <span class="detalhe numeros">
+            {{ feito(t.slug)
+              ? progresso[t.slug].temasConcluidos + ' de ' + progresso[t.slug].totalTemas + ' temas concluídos'
+              : t.materias + ' matérias' }}
           </span>
-          <span class="corpo">
-            <span class="descricao">{{ t.descricao }}</span>
-            <span class="rodape">
-              <span class="acao">{{ !logado ? 'Experimentar' : feito(t.slug) ? 'Continuar' : 'Começar' }}</span>
-              <span class="detalhe numeros">
-                {{ feito(t.slug)
-                  ? progresso[t.slug].temasConcluidos + ' de ' + progresso[t.slug].totalTemas + ' temas concluídos'
-                  : t.materias + ' matérias' }}
-              </span>
-            </span>
-          </span>
-        </a>
-      </div>
-    </section>
+        </span>
+      </span>
+    </a>
+
+    <a class="trilha" [style.--cor]="corDoCurso" routerLink="/trilhas/curso-superior">
+      <span class="capa">
+        <span class="nome">Curso superior</span>
+        <app-trilha-caminho [paradas]="6"></app-trilha-caminho>
+      </span>
+      <span class="corpo">
+        <span class="descricao">Escolha seu curso e as matérias deste semestre. O plano vai até o dia de cada prova da faculdade.</span>
+        <span class="rodape">
+          <span class="acao">Escolher</span>
+          <span class="detalhe">{{ cursos }}</span>
+        </span>
+      </span>
+    </a>
   </div>
 </div>

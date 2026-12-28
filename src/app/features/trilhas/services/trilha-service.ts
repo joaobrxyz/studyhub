@@ -73,6 +73,22 @@ export interface SimuladoDoPlano {
   movido: boolean;
 }
 
+/** Matérias que a pessoa cursa. "provas" só tem as que já têm data. "dias" é null quando são todos. */
+export interface Semestre {
+  materias: string[];
+  provas: Record<string, string>; // YYYY-MM-DD
+  dias: number[] | null;
+}
+
+export interface NovoSemestre extends Semestre {
+  trilha: string;
+}
+
+export interface ProvaDaMateria {
+  data: string;
+  materia: string;
+}
+
 export interface DiaDaPrevia {
   data: string; // YYYY-MM-DD
   livre: boolean;
@@ -110,6 +126,7 @@ export interface Agenda {
   hoje: string;
   dataProva: string | null;
   dias: DiaDaAgenda[];
+  provas?: ProvaDaMateria[] | null; // Só no curso superior
 }
 
 /** Tema concluído com poucos acertos, para refazer hoje. */
@@ -137,6 +154,8 @@ export interface PlanoDoDia {
   simulado?: SimuladoDoPlano | null; // O de hoje ou um que ficou para trás
   temasDeFora?: number; // Na reta final, os que não deu tempo de estudar
   ajuste?: { antes: string[]; depois: string[] } | null; // Matérias que o último simulado mudou de lugar
+  semestre?: boolean; // Curso superior, com uma prova por matéria
+  proximaProva?: ProvaDaMateria | null;
   temas: TemaDoDia[]; // Pode ser menor que a meta quando a prova está muito perto
 }
 
@@ -165,6 +184,7 @@ export interface Trilha {
   faltaTempo?: boolean;
   proximos: ProximoTema[];
   disciplinas: DisciplinaResumo[];
+  semestre?: Semestre | null; // Só no curso superior, depois de escolher as matérias
 }
 
 export interface TemaResumo {
@@ -291,6 +311,10 @@ export class TrilhaService {
 
   salvarPlano({ trilha, ...escolhas }: NovoPlano): Observable<void> {
     return this.http.put<void>(`${this.API}/${trilha}/plano`, escolhas, { headers: this.getHeaders() });
+  }
+
+  salvarSemestre({ trilha, ...escolhas }: NovoSemestre): Observable<void> {
+    return this.http.put<void>(`${this.API}/${trilha}/semestre`, escolhas, { headers: this.getHeaders() });
   }
 
   getAgenda(slug: string): Observable<Agenda> {
