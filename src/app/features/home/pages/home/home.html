@@ -38,10 +38,10 @@
         <circle cx="24" cy="72" r="15" class="atual" /><circle cx="316" cy="270" r="15" />
       </svg>
       <ol>
-        @for (t of temas; track t.titulo; let primeiro = $first) {
-          <li><strong>{{ t.titulo }}</strong><span>{{ primeiro ? 'Hoje, ' : '' }}{{ t.materia }}</span></li>
+        @for (p of trilha.paradas; track p.titulo) {
+          <li><strong>{{ p.titulo }}</strong><span>{{ p.detalhe }}</span></li>
         }
-        <li class="chegada"><strong>Dia da prova</strong><span>{{ diaDaProva }}</span></li>
+        <li class="chegada"><strong>{{ chegada.titulo }}</strong><span>{{ chegada.detalhe }}</span></li>
       </ol>
     </div>
   </div>

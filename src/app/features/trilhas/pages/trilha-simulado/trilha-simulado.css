@@ -7,3 +7,9 @@
 .regras li { padding: 0.9rem 0; color: #475569; }
 .regras li + li { border-top: 1px solid #e2e8f0; }
 .regras strong { color: #0f172a; }
+
+.opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opcoes button { min-height: 44px; padding: 0.4rem 1rem; border: 1px solid #cbd5e1; border-radius: 1.4rem; background: #fff; color: #0f172a; text-align: left; }
+.opcoes button:hover { border-color: var(--cor); }
+.opcoes .tamanho { min-width: 64px; text-align: center; }
+.opcoes .ativo { background: var(--cor); border-color: var(--cor); color: #fff; }

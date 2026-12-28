@@ -8,7 +8,32 @@
   <p *ngIf="!info" class="painel text-center">Esta trilha não tem simulado.</p>
 
   <ng-container *ngIf="info">
-    <section class="faixa mb-4">
+    <section *ngIf="curso" class="painel mb-4">
+      <h1 class="titulo">Simulado de {{ info.titulo }}</h1>
+      <p class="subtitulo mb-3">{{ temSemestre ? 'As matérias do seu semestre já estão marcadas. Mude se quiser.' : 'Escolha as matérias que entram.' }}</p>
+
+      <p *ngIf="erroMaterias">Não foi possível carregar as matérias.
+        <button type="button" class="btn btn-link p-0 align-baseline" (click)="carregarMaterias()">Tentar de novo</button></p>
+      <p *ngIf="!materias.length && !erroMaterias" class="text-muted" role="status">Carregando matérias...</p>
+
+      <ng-container *ngIf="materias.length">
+        <div class="opcoes" role="group" aria-label="Matérias do simulado">
+          <button *ngFor="let m of materias" type="button" [class.ativo]="escolhidas.has(m.slug)" [attr.aria-pressed]="escolhidas.has(m.slug)"
+                  (click)="alternar(m.slug)">{{ m.titulo }}</button>
+        </div>
+        <h2 class="secao mt-4 mb-2" id="titulo-tamanho">Quantas questões?</h2>
+        <div class="opcoes" role="group" aria-labelledby="titulo-tamanho">
+          <button *ngFor="let t of tamanhos" type="button" class="tamanho" [class.ativo]="questoes === t" [attr.aria-pressed]="questoes === t"
+                  (click)="questoes = t">{{ t }}</button>
+        </div>
+        <button type="button" class="btn btn-cor btn-lg rounded-pill px-4 mt-4" [disabled]="gerando !== null || escolhidas.size === 0" (click)="comecarDoCurso()">
+          {{ gerando ? 'Sorteando questões...' : 'Começar simulado' }}
+        </button>
+        <p *ngIf="escolhidas.size === 0" class="detalhe mt-2 mb-0">Escolha pelo menos uma matéria.</p>
+      </ng-container>
+    </section>
+
+    <section *ngIf="!curso" class="faixa mb-4">
       <h1 class="titulo">Simulado {{ info.titulo }}</h1>
       <ul class="provas">
         <li *ngFor="let prova of info.provas">
@@ -34,7 +59,7 @@
 
     <ul class="regras">
       <li><strong>Sempre diferente.</strong> As questões são sorteadas na hora, e as que você ainda não viu vêm primeiro.</li>
-      <li><strong>Divisão das questões.</strong> {{ info.divisaoSimulado }}</li>
+      <li><strong>Divisão das questões.</strong> {{ curso ? 'As matérias escolhidas dividem as questões por igual.' : info.divisaoSimulado }}</li>
       <li><strong>Correção só no fim.</strong> Você vê seu resultado por matéria e quais temas estudar.</li>
       <li><strong>Pode parar e voltar.</strong> As respostas e o tempo ficam guardados neste navegador, e a prova continua em Meus Simulados.</li>
       <li><strong>Sem Premium, são 2 por mês.</strong> O limite vale junto com o gerador automático.</li>

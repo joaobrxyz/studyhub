@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { TRILHAS_COM_SIMULADO, TrilhaInfo } from '../../../trilhas/trilhas-info';
+import { TODAS_AS_TRILHAS, TrilhaInfo } from '../../../trilhas/trilhas-info';
 import { FlashcardService, MateriaFlashcards, ResumoFlashcards } from '../../services/flashcard-service';
 
 interface TrilhaFlashcards {
@@ -34,7 +34,7 @@ export class FlashcardsInicio implements OnInit {
     this.flashcardService.getResumo().subscribe({
       next: (resumo) => {
         this.resumo = resumo;
-        this.trilhas = TRILHAS_COM_SIMULADO
+        this.trilhas = TODAS_AS_TRILHAS
           .map((info) => ({ info, materias: resumo.materias.filter((m) => m.trilha === info.slug) }))
           .filter((t) => t.materias.length > 0);
         // Abre na trilha que o aluno já estuda

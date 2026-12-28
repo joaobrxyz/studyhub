@@ -290,6 +290,13 @@ export class TrilhaService {
     return this.http.post<{ id: string }>(`${this.API}/${slug}/simulado`, {}, { headers: this.getHeaders(), params: { prova } });
   }
 
+  /** Simulado de um curso superior, só com as matérias escolhidas. */
+  gerarSimuladoDoCurso(slug: string, materias: string[], questoes: number): Observable<{ id: string }> {
+    return this.http.post<{ id: string }>(`${this.API}/${slug}/simulado-do-curso`, {}, {
+      headers: this.getHeaders(), params: { materias: materias.join(','), questoes }
+    });
+  }
+
   /** Prova real, na ordem da cor escolhida. Na OAB, "ano" é o número do exame. */
   gerarProvaReal(slug: string, params: { ano: number; cor: string; dia: number; idioma?: string }): Observable<{ id: string }> {
     return this.http.post<{ id: string }>(`${this.API}/${slug}/prova-real`, {}, { headers: this.getHeaders(), params });

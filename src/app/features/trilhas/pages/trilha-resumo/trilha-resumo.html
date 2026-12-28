@@ -41,6 +41,21 @@
           </li>
         </ul>
       </section>
+      <a class="simulado mb-3" [routerLink]="['/trilhas', slug, 'simulado']">
+        <span>
+          <strong class="d-block fs-5">Simulado do semestre</strong>
+          <span class="detalhe">Só com as suas matérias, com tempo marcado e resultado por matéria.{{ premium ? '' : ' Grátis, são 2 por mês.' }}</span>
+        </span>
+        <span class="acao">Fazer simulado</span>
+      </a>
+      <a class="simulado mb-4" [routerLink]="['/trilhas', slug, 'revisao']">
+        <span>
+          <strong class="d-block fs-5">Revisão de erros <span *ngIf="!premium" class="selo-premium">Premium</span></strong>
+          <span class="detalhe">{{ trilha.revisoesPendentes === 0 ? 'Nenhum erro para rever hoje. O que você errar volta no dia seguinte.'
+            : trilha.revisoesPendentes === 1 ? '1 questão que você errou para rever hoje.' : trilha.revisoesPendentes + ' questões que você errou para rever hoje.' }}</span>
+        </span>
+        <span class="acao">Revisar</span>
+      </a>
       <button *ngIf="!todas" type="button" class="btn btn-link p-0 mb-5" (click)="todas = true">Ver todas as matérias do curso</button>
     </ng-container>
 
@@ -121,9 +136,9 @@
         </section>
       </div>
 
-      <a *ngIf="info?.provas?.length" class="simulado" [routerLink]="['/trilhas', slug, 'simulado']">
+      <a *ngIf="info" class="simulado" [routerLink]="['/trilhas', slug, 'simulado']">
         <span>
-          <strong class="d-block fs-5">{{ info?.chamadaSimulado }}</strong>
+          <strong class="d-block fs-5">{{ info.chamadaSimulado }}</strong>
           <span class="detalhe">Faça um simulado com tempo marcado e veja seu resultado por matéria.</span>
         </span>
         <span class="acao">Fazer simulado</span>

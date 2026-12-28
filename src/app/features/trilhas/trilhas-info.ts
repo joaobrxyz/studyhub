@@ -99,7 +99,7 @@ export const CURSOS: TrilhaInfo[] = [
     cor: COR_DO_CURSO,
     materias: 20,
     busca: 'direito',
-    chamadaSimulado: '',
+    chamadaSimulado: 'Teste o que você já sabe',
     divisaoSimulado: '',
     provas: []
   },
@@ -112,13 +112,12 @@ export const CURSOS: TrilhaInfo[] = [
     materias: 9,
     busca: 'engenharia de software',
     chamadaSimulado: 'Teste o que você já sabe',
-    divisaoSimulado: 'São 5 questões de cada matéria.',
-    provas: [{ slug: 'geral', titulo: 'Simulado Engenharia de Software', detalhe: '45 questões em 2h15.' }]
+    divisaoSimulado: '',
+    provas: []
   }
 ];
 
-/** As que têm simulado e flashcards próprios. O curso de Direito usa os da OAB. */
-export const TRILHAS_COM_SIMULADO = [...TRILHAS, ...CURSOS.filter((c) => c.provas.length > 0)];
+export const TODAS_AS_TRILHAS = [...TRILHAS, ...CURSOS];
 
 export interface SimuladoDescrito {
   titulo: string;
@@ -136,7 +135,7 @@ export function descreverSimulado(trilha: string, { parte, retaFinal }: { parte:
 }
 
 export function buscarTrilhaInfo(slug: string | null): TrilhaInfo | undefined {
-  return [...TRILHAS, ...CURSOS].find((t) => t.slug === slug);
+  return TODAS_AS_TRILHAS.find((t) => t.slug === slug);
 }
 
 export function ehCurso(slug: string): boolean {
