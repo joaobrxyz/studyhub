@@ -4,27 +4,49 @@ h1 { font-size: clamp(2.1rem, 6vw, 3.75rem); font-weight: 700; letter-spacing: -
 h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
 h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 
-.abertura { background: #f1f5f9; padding: clamp(2rem, 6vw, 4rem) 0 clamp(2.5rem, 6vw, 4.5rem); }
-.sobre { font-size: clamp(1.1rem, 2.5vw, 1.35rem); line-height: 1.45; color: #334155; max-width: 62ch; text-wrap: pretty; margin-bottom: 1rem; }
-.chamada { font-size: 1.05rem; font-weight: 600; margin-bottom: 1.5rem; }
+.abertura { --cor: #1d4ed8; overflow: hidden; background: color-mix(in srgb, var(--cor) 10%, #fff); padding-top: clamp(1.75rem, 5vw, 3.75rem); }
+.topo { display: grid; gap: 1.25rem; }
+.sobre { font-size: clamp(1.05rem, 2.5vw, 1.2rem); line-height: 1.5; color: #334155; max-width: 60ch; text-wrap: pretty; margin: 0; }
 
-.trilhas { display: grid; gap: 1rem; }
-.trilha { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: var(--cor); color: #fff; text-decoration: none; }
-.trilha:hover { background: color-mix(in srgb, var(--cor) 88%, #000); }
-.trilha:focus-visible { outline: 3px solid var(--cor); outline-offset: 3px; }
-.nome { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-.acao { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.acoes { display: flex; flex-direction: column; align-items: stretch; gap: 0.75rem; text-align: center; }
+.principal { background: var(--cor); color: #fff; font-size: 1.1rem; font-weight: 600; border-radius: 50rem; padding: 0.85rem 1.9rem; }
+.principal:hover { background: color-mix(in srgb, var(--cor) 85%, #000); color: #fff; }
+.secundaria { padding: 0.4rem; color: var(--cor); font-weight: 600; text-underline-offset: 4px; }
 
-.monte { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: #0f172a; color: #fff; text-decoration: none; }
-.monte:hover { background: #1e293b; }
-.monte:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
-.monte strong { display: block; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 0.25rem; }
-.monte strong + span { color: #cbd5e1; }
+.abas { display: flex; gap: 1.6rem; margin-top: 1.5rem; padding: 0 0.75rem; margin-inline: -0.75rem; overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -2px color-mix(in srgb, var(--cor) 22%, #fff); }
+.abas button { flex: none; min-height: 48px; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; color: #475569; font-size: 1.05rem; font-weight: 600; }
+.abas button:hover { color: #0f172a; }
+.abas .ativa, .abas .ativa:hover { color: var(--cor); border-color: var(--cor); }
+.abertura a:focus-visible, .abas button:focus-visible { outline: 3px solid var(--cor); outline-offset: -3px; border-radius: 4px; }
+.abertura .principal:focus-visible { outline-offset: 3px; border-radius: 50rem; }
 
-.provas-oab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; padding: 1.5rem; border-radius: 1.25rem; background: #fff; }
-.provas-oab h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
-.provas-oab p { color: #475569; margin: 0; }
-.provas-oab .btn { font-weight: 600; }
+/* O caminho: em pé em telas estreitas, deitado nas largas. Os textos são HTML para não encolher com o desenho */
+.caminho { position: relative; width: 351px; max-width: 100%; }
+.caminho svg { display: block; width: 100%; height: auto; overflow: visible; }
+.caminho .em-pe { overflow: hidden; }
+.deitado { display: none !important; }
+.linha { fill: none; stroke: color-mix(in srgb, var(--cor) 38%, #fff); stroke-width: 16; stroke-linecap: round; }
+.feita { stroke: var(--cor); }
+circle { fill: #fff; stroke: color-mix(in srgb, var(--cor) 60%, #fff); stroke-width: 6; }
+.atual { stroke: var(--cor); }
+.bandeira { fill: #facc15; stroke: #0f172a; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+
+.caminho ol { list-style: none; margin: 0; padding: 0; }
+.caminho li { position: absolute; line-height: 1.3; }
+.caminho li strong { display: block; font-size: 1.1rem; text-wrap: balance; }
+.caminho li span { color: #475569; font-size: 0.95rem; }
+.caminho li:nth-child(1) { left: 15%; right: 0; top: 9.5%; }
+.caminho li:nth-child(2) { left: 8%; right: 16%; top: 52%; transform: translateY(-50%); text-align: right; }
+.caminho li:nth-child(3) { display: none; }
+.caminho .chegada { left: 50%; right: 0; top: 85%; }
+.caminho .chegada strong { font-size: 1.3rem; }
+
+.numeros { background: #1d4ed8; padding: 0.75rem 0; }
+.numeros a { display: block; padding: 0.75rem 0; color: #fff; text-decoration: none; }
+.numeros strong { display: block; font-size: 1.3rem; letter-spacing: -0.02em; }
+.numeros a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.numeros a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.numeros span { color: #dbeafe; }
 
 .recursos { padding-top: clamp(3rem, 8vw, 6rem); padding-bottom: clamp(3rem, 8vw, 6rem); }
 .recursos h2 { margin-bottom: 2.5rem; }
@@ -33,11 +55,11 @@ h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 .recurso p { color: #475569; font-size: 1.1rem; margin: 0; max-width: 36ch; }
 .recurso img { display: block; width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 1.25rem; }
 
-.busca { background: #1e3a8a; color: #fff; padding: clamp(2.5rem, 6vw, 4rem) 0; }
+.busca { background: #0f1f4d; color: #fff; padding: clamp(2.5rem, 6vw, 4rem) 0; }
 .busca p { color: #dbeafe; font-size: 1.1rem; margin-bottom: 1.5rem; }
 .busca form { display: flex; gap: 0.75rem; max-width: 640px; }
 .busca input { border: 0; border-radius: 50rem; padding: 0.75rem 1.5rem; min-width: 0; }
-.busca .btn { background: #fff; border-color: #fff; color: #1e3a8a; font-weight: 600; }
+.busca .btn { background: #fff; border-color: #fff; color: #0f1f4d; font-weight: 600; }
 
 .planos { padding-top: clamp(3rem, 8vw, 6rem); padding-bottom: clamp(3rem, 8vw, 6rem); }
 .opcoes { display: grid; gap: 2rem; margin-top: 2rem; }
@@ -46,21 +68,28 @@ h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
 .opcao .btn { font-weight: 600; }
 .nota { color: #64748b; }
 
-/* No celular, o plano vem antes das trilhas e, até a prova, a faixa da OAB também */
-@media (max-width: 767.98px) {
-  .abertura .container { display: flex; flex-direction: column; }
-  .monte { margin: 0.25rem 0 1.75rem; }
-  .chamada, .trilhas, .provas-oab { order: 1; }
-  .antes-do-exame .provas-oab { order: 0; margin: 0 0 1.75rem; }
-  .antes-do-exame .monte { margin-bottom: 1rem; }
-}
-
 @media (min-width: 768px) {
-  .trilhas { grid-template-columns: repeat(6, 1fr); }
-  .trilha { grid-column: span 3; }
-  .trilha:nth-child(n + 3) { grid-column: span 2; }
-  .trilha:nth-child(-n + 2) .nome { font-size: 2rem; }
+  .topo { grid-template-columns: 1fr auto; align-items: end; gap: 2.5rem; }
+  .topo h1 { max-width: 11em; }
+  .numeros { padding: 1.5rem 0; }
+  .numeros .container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
   .recurso { grid-template-columns: 2fr 3fr; gap: 3.5rem; }
   .opcoes { grid-template-columns: 1fr 1fr; gap: 0; }
   .opcao + .opcao { border-left: 1px solid #e2e8f0; padding-left: 3rem; }
+}
+
+@media (min-width: 992px) {
+  .caminho { width: 100%; }
+  .deitado { display: block !important; }
+  .em-pe { display: none !important; }
+  .linha { stroke-width: 22; }
+  .deitado circle { stroke-width: 7; }
+  .deitado .bandeira { stroke-width: 6; }
+  .caminho li, .caminho li:nth-child(n) { display: block; right: auto; width: 250px; text-align: center; transform: translateX(-50%); }
+  .caminho li strong { font-size: 1.2rem; }
+  .caminho li:nth-child(1) { left: 13.8%; top: auto; bottom: 76%; }
+  .caminho li:nth-child(2) { left: 41%; top: 78%; }
+  .caminho li:nth-child(3) { left: 69%; top: auto; bottom: 76%; }
+  .caminho .chegada:nth-child(n) { left: 91%; top: 64%; bottom: auto; width: 200px; }
+  .caminho .chegada strong { font-size: 1.6rem; }
 }

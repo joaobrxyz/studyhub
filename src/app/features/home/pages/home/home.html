@@ -1,40 +1,57 @@
-<section class="abertura" [class.antes-do-exame]="antesDoExame">
+<section class="abertura" [style.--cor]="trilha.cor">
   <div class="container">
-    <h1>Para qual prova você estuda?</h1>
-    @if (!logado) {
-      <p class="sobre">Provas antigas com gabarito, questões com resolução, trilhas de estudo e flashcards para a OAB, o ENEM, concursos e muito mais.</p>
-    }
-    <p class="chamada">
-      {{ logado ? 'Escolha uma trilha e continue de onde parou.' : 'Escolha uma trilha e responda 5 questões agora, sem criar conta.' }}
-    </p>
+    <div class="topo">
+      <div>
+        <h1>De hoje até a prova, um tema por vez</h1>
+        @if (!logado) {
+          <p class="sobre">Provas antigas com gabarito, questões com resolução, trilhas de estudo e flashcards para a OAB, o ENEM, concursos e muito mais.</p>
+        }
+      </div>
+      <div class="acoes">
+        @if (logado) {
+          <a class="btn principal" [routerLink]="['/trilhas', trilha.slug]">Abrir trilha</a>
+          <a class="secundaria" routerLink="/dashboard">Ver plano de hoje</a>
+        } @else {
+          <a class="btn principal" routerLink="/plano" [queryParams]="{ prova: trilha.slug }">Montar meu plano</a>
+          <a class="secundaria" [routerLink]="['/experimentar', trilha.slug]">Responder 5 questões</a>
+        }
+      </div>
+    </div>
 
-    <div class="trilhas">
+    <div class="abas" role="group" aria-label="Escolha a prova">
       @for (t of trilhas; track t.slug) {
-        <a class="trilha" [style.--cor]="t.cor" [routerLink]="[logado ? '/trilhas' : '/experimentar', t.slug]">
-          <span class="nome">{{ t.titulo }}</span>
-          <app-trilha-caminho [paradas]="t.materias"></app-trilha-caminho>
-          <span class="acao">{{ logado ? 'Abrir trilha' : 'Responder 5 questões' }}</span>
-        </a>
+        <button type="button" [class.ativa]="t === trilha" [attr.aria-pressed]="t === trilha" (click)="escolher(t, $event)">{{ t.titulo }}</button>
       }
     </div>
 
-    @if (!logado) {
-      <a class="monte" routerLink="/plano">
-        <span>
-          <strong>Monte seu plano de estudos</strong>
-          <span>Escolha a prova e os dias em que você pode estudar. O StudyHub divide os temas para você.</span>
-        </span>
-        <span class="acao">Montar plano</span>
-      </a>
-    }
-
-    <div class="provas-oab">
-      <div>
-        <h2>{{ antesDoExame ? '48º Exame da OAB: 10 de janeiro' : '44 provas da OAB com gabarito' }}</h2>
-        <p>{{ antesDoExame ? 'Treine com as 44 provas anteriores, no tempo real da prova.' : 'Do 4º ao 47º Exame, para treinar no tempo real da prova.' }}</p>
-      </div>
-      <a class="btn btn-primary rounded-pill px-4 py-2" routerLink="/provas/oab">Ver provas da OAB</a>
+    <div class="caminho">
+      <svg class="deitado" viewBox="0 0 1140 420" aria-hidden="true" focusable="false">
+        <path class="linha" d="M-1400 300H-130C-20 300 20 130 157 130S330 300 467 300S650 130 787 130S950 290 1077 230" />
+        <path class="linha feita" d="M-1400 300H-130C-20 300 20 130 157 130" />
+        <path class="bandeira" d="M1077 230V90l-84 32 84 32" />
+        <circle cx="157" cy="130" r="20" class="atual" /><circle cx="467" cy="300" r="20" /><circle cx="787" cy="130" r="20" />
+      </svg>
+      <svg class="em-pe" viewBox="0 0 351 520" aria-hidden="true" focusable="false">
+        <path class="linha" d="M24 -20V80C24 150 110 162 190 172S316 200 316 270S250 368 170 382S24 402 24 446S56 496 104 496" />
+        <path class="linha feita" d="M24 -20V70" />
+        <path class="bandeira" d="M104 496V406l54 21-54 21" />
+        <circle cx="24" cy="72" r="15" class="atual" /><circle cx="316" cy="270" r="15" />
+      </svg>
+      <ol>
+        @for (t of temas; track t.titulo; let primeiro = $first) {
+          <li><strong>{{ t.titulo }}</strong><span>{{ primeiro ? 'Hoje, ' : '' }}{{ t.materia }}</span></li>
+        }
+        <li class="chegada"><strong>Dia da prova</strong><span>{{ diaDaProva }}</span></li>
+      </ol>
     </div>
+  </div>
+</section>
+
+<section class="numeros">
+  <div class="container">
+    <a routerLink="/questoes"><strong>Mais de 8 mil questões</strong><span>Da OAB, do ENEM e de concursos, com gabarito</span></a>
+    <a routerLink="/provas"><strong>Provas antigas inteiras</strong><span>44 da OAB e as do ENEM, no tempo da prova real</span></a>
+    <a [routerLink]="logado ? '/flashcards' : '/experimentar/' + trilha.slug"><strong>Mais de 1.300 flashcards</strong><span>O que você esquece volta antes</span></a>
   </div>
 </section>
 
