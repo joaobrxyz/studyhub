@@ -99,7 +99,7 @@ export const CURSOS: TrilhaInfo[] = [
     titulo: 'Direito',
     descricao: 'Do começo do curso às matérias da OAB, com questões separadas por tema.',
     cor: COR_DO_CURSO,
-    materias: 23,
+    materias: 26,
     busca: 'direito',
     chamadaSimulado: 'Teste o que você já sabe',
     divisaoSimulado: '',
