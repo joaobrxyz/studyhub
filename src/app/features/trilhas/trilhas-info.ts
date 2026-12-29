@@ -22,6 +22,8 @@ export interface TrilhaInfo {
   cor: string;
   /** Número de matérias, uma parada no desenho do caminho. */
   materias: number;
+  /** Cursos que usam a trilha, quando o título não diz todos. */
+  inclui?: string;
   /** Texto usado para procurar aulas no YouTube quando o tema não tem uma cadastrada. */
   busca: string;
   /** Convite para o simulado, na página da trilha. */
@@ -104,13 +106,15 @@ export const CURSOS: TrilhaInfo[] = [
     provas: []
   },
   {
+    // Endereço do primeiro curso de TI: o progresso e os planos das pessoas são guardados com ele
     slug: 'engenharia-de-software',
     area: 'Curso superior',
-    titulo: 'Engenharia de Software',
-    descricao: 'Algoritmos, SQL, Java, Python, web, redes, sistemas operacionais, UML, testes, arquitetura e outras matérias do curso.',
+    titulo: 'Tecnologia da Informação (TI)',
+    descricao: 'Programação, banco de dados, redes, nuvem, inteligência artificial e outras matérias dos cursos de TI.',
     cor: COR_DO_CURSO,
-    materias: 18,
-    busca: 'engenharia de software',
+    materias: 24,
+    inclui: 'Engenharia de Software, Ciência da Computação, Sistemas de Informação, ADS e outros',
+    busca: 'informática',
     chamadaSimulado: 'Teste o que você já sabe',
     divisaoSimulado: '',
     provas: []
