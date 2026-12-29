@@ -59,7 +59,7 @@
 
 /* --- CSS NUCLEAR DO MARKDOWN --- */
 :host ::ng-deep .alternativa-markdown {
-  display: flex; align-items: center; width: 100%; margin: 0; padding: 0; min-height: auto !important; 
+  display: flex; flex-wrap: wrap; align-items: center; width: 100%; min-width: 0; margin: 0; padding: 0; min-height: auto !important; 
 }
 :host ::ng-deep .alternativa-markdown ol,
 :host ::ng-deep .alternativa-markdown ul {
@@ -69,7 +69,7 @@
   margin: 0 !important; padding: 0 !important; display: list-item !important; text-align: left;
 }
 :host ::ng-deep .alternativa-markdown p {
-  margin: 0 !important; padding: 0 !important; display: inline-block; 
+  margin: 0 !important; padding: 0 !important; width: 100%;
 }
 :host ::ng-deep .alternativa-markdown p:empty { display: none !important; }
 :host ::ng-deep .alternativa-markdown ol { list-style-type: decimal !important; }

@@ -12,8 +12,10 @@ declare const katex: any;
 // Só caracteres ASCII: o sanitizador troca os outros por entidades
 const MARCA = /{{ktx:([0-9a-f]*)}}/g;
 
+/** O cifrão de "R$ 10" e "US$ 10" não abre fórmula: senão o texto entre dois preços viraria uma. */
 export function marcarFormulas(texto: string): string {
-  return texto.replace(/\$(.*?)\$/g, (_, formula: string) => `{{ktx:${paraHex(formula)}}}`);
+  return texto.replace(/(?<![A-Za-zÀ-ú\\])(?:R|US)\$|\$(.*?)\$/g,
+    (trecho, formula?: string) => formula === undefined ? trecho : `{{ktx:${paraHex(formula)}}}`);
 }
 
 export function desenharFormulas(html: string): string {
