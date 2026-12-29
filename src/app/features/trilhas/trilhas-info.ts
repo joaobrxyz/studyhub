@@ -118,6 +118,18 @@ export const CURSOS: TrilhaInfo[] = [
     chamadaSimulado: 'Teste o que você já sabe',
     divisaoSimulado: '',
     provas: []
+  },
+  {
+    slug: 'administracao',
+    area: 'Curso superior',
+    titulo: 'Administração',
+    descricao: 'Teorias da administração, marketing, pessoas, finanças, produção e estratégia, com questões por tema.',
+    cor: COR_DO_CURSO,
+    materias: 7,
+    busca: 'administração',
+    chamadaSimulado: 'Teste o que você já sabe',
+    divisaoSimulado: '',
+    provas: []
   }
 ];
 
