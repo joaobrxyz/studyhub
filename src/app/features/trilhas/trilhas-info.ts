@@ -112,7 +112,7 @@ export const CURSOS: TrilhaInfo[] = [
     titulo: 'Tecnologia da Informação (TI)',
     descricao: 'Programação, banco de dados, redes, nuvem, inteligência artificial e outras matérias dos cursos de TI.',
     cor: COR_DO_CURSO,
-    materias: 24,
+    materias: 27,
     inclui: 'Engenharia de Software, Ciência da Computação, Sistemas de Informação, ADS e outros',
     busca: 'informática',
     chamadaSimulado: 'Teste o que você já sabe',
