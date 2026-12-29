@@ -12,8 +12,11 @@ declare const katex: any;
 // Só caracteres ASCII: o sanitizador troca os outros por entidades
 const MARCA = /{{ktx:([0-9a-f]*)}}/g;
 
+/** O cifrão de "R$ 10" e "US$ 10" não abre fórmula: senão o texto entre dois preços viraria uma. */
 export function marcarFormulas(texto: string): string {
-  return texto.replace(/\$(.*?)\$/g, (_, formula: string) => `{{ktx:${paraHex(formula)}}}`);
+  // As palavras são consumidas inteiras para só valer "R$" solto. Sem lookbehind, que o Safari antigo não aceita
+  return texto.replace(/(?:R|US)\$|[A-Za-zÀ-ú\\]+|\$(.*?)\$/g,
+    (trecho, formula?: string) => formula === undefined ? trecho : `{{ktx:${paraHex(formula)}}}`);
 }
 
 export function desenharFormulas(html: string): string {
