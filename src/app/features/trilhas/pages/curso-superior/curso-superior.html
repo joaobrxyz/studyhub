@@ -1,28 +1,37 @@
 <div class="container pagina" [style.--cor]="cor">
   <nav class="migalhas" aria-label="Você está em">
-    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span> <span aria-current="page">Curso superior</span>
+    <a routerLink="/trilhas">Trilhas</a> <span aria-hidden="true">/</span>
+    @if (curso) {
+      <a routerLink="/trilhas/curso-superior">Curso superior</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ curso.titulo }}</span>
+    } @else {
+      <span aria-current="page">Curso superior</span>
+    }
   </nav>
-  <h1 class="titulo">O que você está estudando neste semestre?</h1>
-  <p class="subtitulo">Marque as matérias da sua grade. Você pode mudar quando quiser.</p>
 
-  <section class="painel" aria-labelledby="titulo-curso">
-    <h2 id="titulo-curso" class="secao">Seu curso</h2>
-    <div class="cursos">
-      @for (c of cursos; track c.slug) {
-        <button type="button" [class.ativo]="curso === c" [attr.aria-pressed]="curso === c" (click)="escolherCurso(c)">
-          <strong>{{ c.titulo }}</strong>
-          @if (c.inclui) { <span>{{ c.inclui }}</span> }
-          <span class="detalhe">{{ c.materias }} matérias</span>
-        </button>
-      }
-    </div>
-  </section>
+  @if (curso) {
+    <h1 class="titulo">O que você está estudando neste semestre?</h1>
+    <p class="subtitulo">Marque as matérias da sua grade de <strong>{{ curso.titulo }}</strong>. <a class="text-nowrap" routerLink="/trilhas/curso-superior">Trocar de curso</a></p>
+  } @else {
+    <h1 class="titulo">Qual é o seu curso?</h1>
+    <p class="subtitulo">Depois você marca as matérias deste semestre.</p>
+    @if (!carregando) {
+      <div class="cursos">
+        @for (c of cursos; track c.slug) {
+          <a routerLink="/trilhas/curso-superior" [queryParams]="{ curso: c.slug }">
+            <strong>{{ c.titulo }}</strong>
+            @if (c.inclui) { <span>{{ c.inclui }}</span> }
+            <span class="detalhe">{{ c.materias }} matérias</span>
+          </a>
+        }
+      </div>
+    }
+  }
 
-  @if (carregando) { <p class="text-muted text-center py-4" role="status">Carregando matérias...</p> }
+  @if (carregando) { <p class="text-muted text-center py-4" role="status">{{ curso ? 'Carregando matérias...' : 'Carregando...' }}</p> }
   @if (erroMaterias) {
     <div class="painel text-center">
       <p class="mb-3">Não foi possível carregar as matérias.</p>
-      <button type="button" class="btn btn-cor rounded-pill px-4" (click)="escolherCurso(curso!)">Tentar de novo</button>
+      <button type="button" class="btn btn-cor rounded-pill px-4" (click)="abrirCurso(curso)">Tentar de novo</button>
     </div>
   }
 
@@ -69,7 +78,7 @@
     </div>
     @if (erro) { <p class="text-danger mt-3 mb-0" role="alert">{{ erro }}</p> }
     @if (curso?.slug === 'direito') {
-      <p class="detalhe mt-3 mb-0">As questões são da 1ª fase da OAB, separadas por matéria e tema. O que você responder aqui também conta na trilha da OAB.</p>
+      <p class="detalhe mt-3 mb-0">As matérias que caem na OAB usam questões da 1ª fase, e o que você responder nelas também conta na trilha da OAB.</p>
     }
   }
 </div>

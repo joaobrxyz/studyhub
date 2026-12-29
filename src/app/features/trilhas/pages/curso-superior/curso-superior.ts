@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ViewportScroller } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription, catchError, finalize, forkJoin, of } from 'rxjs';
+import { Observable, Subscription, catchError, filter, finalize, forkJoin, of, switchMap } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
 import { Medicao } from '../../../../core/services/medicao';
 import { Visitante } from '../../../../core/services/visitante';
@@ -11,7 +12,10 @@ import { COR_DO_CURSO, CURSOS, TrilhaInfo } from '../../trilhas-info';
 
 const TODOS = [1, 2, 3, 4, 5, 6, 7];
 
-/** Escolha do curso, das matérias do semestre e da data de cada prova. Pública: o visitante salva ao criar a conta. */
+/**
+ * Primeiro a escolha do curso e, depois, das matérias do semestre e da data de cada prova. O curso fica no endereço,
+ * para o botão voltar do navegador funcionar. Pública: o visitante salva ao criar a conta.
+ */
 @Component({
   selector: 'app-curso-superior',
   standalone: true,
@@ -24,6 +28,7 @@ export class CursoSuperior {
   private visitante = inject(Visitante);
   private medicao = inject(Medicao);
   private router = inject(Router);
+  private tela = inject(ViewportScroller);
 
   readonly logado = inject(Auth).isLoggedIn();
   readonly cursos = CURSOS;
@@ -48,32 +53,41 @@ export class CursoSuperior {
   private pedido?: Subscription;
 
   constructor() {
-    inject(ViewportScroller).scrollToPosition([0, 0]);
-    const pedido = CURSOS.find((c) => c.slug === inject(ActivatedRoute).snapshot.queryParamMap.get('curso'));
-    if (this.logado) this.carregarSalvos(pedido);
-    else if (pedido) this.escolherCurso(pedido);
-  }
-
-  private carregarSalvos(pedido?: TrilhaInfo): void {
-    this.carregando = true;
-    // Sem a resposta, a pessoa só escolhe de novo
-    forkJoin(CURSOS.map((c) => this.trilhaService.getTrilha(c.slug).pipe(catchError(() => of(null))))).subscribe((trilhas) => {
-      this.carregando = false;
-      trilhas.forEach((t) => {
-        if (t?.semestre) this.salvos[t.slug] = t.semestre;
-      });
-      const comSemestre = Object.keys(this.salvos);
-      if (pedido) this.escolherCurso(pedido);
-      else if (comSemestre.length === 1) this.router.navigate(['/trilhas', comSemestre[0]], { replaceUrl: true });
+    const rota = inject(ActivatedRoute);
+    const salvos = this.logado ? this.carregarSalvos(rota.snapshot.queryParamMap.has('curso')) : of(null);
+    salvos.pipe(switchMap(() => rota.queryParamMap), takeUntilDestroyed()).subscribe((params) => {
+      this.tela.scrollToPosition([0, 0]);
+      this.abrirCurso(CURSOS.find((c) => c.slug === params.get('curso')));
     });
   }
 
-  escolherCurso(curso: TrilhaInfo): void {
+  /** Quem já tem um semestre vai direto para ele, a não ser que tenha vindo mudar as matérias. */
+  private carregarSalvos(veioMudar: boolean): Observable<unknown> {
+    this.carregando = true;
+    // Sem a resposta, a pessoa só escolhe de novo
+    return forkJoin(CURSOS.map((c) => this.trilhaService.getTrilha(c.slug).pipe(catchError(() => of(null))))).pipe(
+      filter((trilhas) => {
+        trilhas.forEach((t) => {
+          if (t?.semestre) this.salvos[t.slug] = t.semestre;
+        });
+        const comSemestre = Object.keys(this.salvos);
+        if (veioMudar || comSemestre.length !== 1) return true;
+        this.router.navigate(['/trilhas', comSemestre[0]], { replaceUrl: true });
+        return false;
+      })
+    );
+  }
+
+  abrirCurso(curso?: TrilhaInfo): void {
     this.pedido?.unsubscribe();
+    this.carregando = false;
     this.curso = curso;
     this.erro = '';
     this.erroMaterias = false;
     this.grupos = [];
+    this.materias = [];
+    if (!curso) return;
+
     const salvo = this.salvos[curso.slug];
     this.escolhidas = new Set(salvo?.materias);
     this.provas = { ...salvo?.provas };
