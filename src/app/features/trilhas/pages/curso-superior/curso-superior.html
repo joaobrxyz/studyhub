@@ -10,7 +10,9 @@
     <div class="cursos">
       @for (c of cursos; track c.slug) {
         <button type="button" [class.ativo]="curso === c" [attr.aria-pressed]="curso === c" (click)="escolherCurso(c)">
-          <strong>{{ c.titulo }}</strong><span class="detalhe">{{ c.materias }} matérias</span>
+          <strong>{{ c.titulo }}</strong>
+          @if (c.inclui) { <span>{{ c.inclui }}</span> }
+          <span class="detalhe">{{ c.materias }} matérias</span>
         </button>
       }
     </div>

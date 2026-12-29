@@ -118,7 +118,7 @@ export const routes: Routes = [
   {
     path: 'trilhas/curso-superior',
     title: 'Curso superior: matérias do semestre',
-    data: { descricao: 'Escolha as matérias do semestre e a data de cada prova da faculdade e veja o que estudar em cada dia. Para Direito e Engenharia de Software. Grátis.' },
+    data: { descricao: 'Escolha as matérias do semestre e a data de cada prova da faculdade e veja o que estudar em cada dia. Para Direito e cursos de TI. Grátis.' },
     loadComponent: () =>
       import('./features/trilhas/pages/curso-superior/curso-superior').then((c) => c.CursoSuperior)
   },
