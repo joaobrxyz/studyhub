@@ -100,3 +100,7 @@
   z-index: 20;
   pointer-events: none;
 }
+/* Texto longo sem espaço (endereço IPv6, URL) quebra a linha em vez de alargar a tela do celular. */
+:host ::ng-deep .alternativa-markdown,
+:host ::ng-deep .alternativa-markdown p { min-width: 0; overflow-wrap: anywhere; }
+:host ::ng-deep .alternativa-markdown :not(pre) > code { overflow-wrap: anywhere; }
